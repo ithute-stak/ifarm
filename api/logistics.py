@@ -12,6 +12,7 @@ from pydantic import BaseModel, AwareDatetime, Field, model_validator
 from sqlalchemy import text
 
 from api.access import DB
+from api.reviews import scores
 from api.health import Command, Name
 
 router = APIRouter(prefix="/v1/logistics", tags=["Logistics"])
@@ -139,6 +140,12 @@ def book(db: DB):
     data, calls, manifests, demo, issues = db.execute(text(
         "SELECT ifarm.logistics_book(), ifarm.freight_board(), ifarm.manifests(), ifarm.demo_book(), ifarm.dispute_board()"
     )).one()
+    vehicles = [r for r in data["resources"] if r["kind"] == "vehicle"]
+    bids = [b for c in calls if c["sale"] for b in c["bids"]]
+    for kind, entries in (("vehicle", vehicles), ("bid", bids)):
+        ratings = scores(db, kind, (item["id"] for item in entries))
+        for item in entries:
+            item["rating"] = ratings.get(item["id"])
     data["calls"] = calls
     demo["issues"] = issues
     data["demo"] = demo
