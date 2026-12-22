@@ -22,9 +22,10 @@ from api.insights import router as insights_router
 from api.labs import router as labs_router
 from api.cooperatives import router as coop_router
 from api.logistics import router as logistics_router
+from api.finance import router as finance_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.11.0")
+app = FastAPI(title="iFarm Lesotho", version="0.12.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -35,6 +36,7 @@ app.include_router(insights_router)
 app.include_router(labs_router)
 app.include_router(coop_router)
 app.include_router(logistics_router)
+app.include_router(finance_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -59,6 +61,15 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path.startswith("/v1/finance") and (
+        code == "23505" or message in {"stage", "sale changed"}
+    ):
+        return JSONResponse(
+            {
+                "detail": "Refresh finance and check the current request, sale total or simulation history."
+            },
+            409,
+        )
     if request.url.path.startswith("/v1/logistics"):
         hints = {
             "busy": "This resource is already booked. Choose another time.",

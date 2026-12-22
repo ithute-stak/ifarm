@@ -2172,6 +2172,37 @@
         "title": "Refer",
         "type": "object"
       },
+      "Referral": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "withdraw",
+              "review",
+              "close"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "referral": {
+            "format": "uuid",
+            "title": "Referral",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "referral"
+        ],
+        "title": "Referral",
+        "type": "object"
+      },
       "Register": {
         "additionalProperties": false,
         "properties": {
@@ -2394,75 +2425,6 @@
         "title": "RequestSample",
         "type": "object"
       },
-      "Review": {
-        "additionalProperties": false,
-        "properties": {
-          "action": {
-            "const": "review",
-            "title": "Action",
-            "type": "string"
-          },
-          "assessment": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Assessment",
-            "type": "string"
-          },
-          "day": {
-            "format": "date",
-            "title": "Day",
-            "type": "string"
-          },
-          "due": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Due"
-          },
-          "kind": {
-            "enum": [
-              "examination",
-              "vaccination",
-              "treatment"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "record": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Record",
-            "type": "string"
-          },
-          "referral": {
-            "format": "uuid",
-            "title": "Referral",
-            "type": "string"
-          },
-          "request_id": {
-            "format": "uuid",
-            "title": "Request Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "request_id",
-          "action",
-          "referral",
-          "assessment",
-          "kind",
-          "record",
-          "day"
-        ],
-        "title": "Review",
-        "type": "object"
-      },
       "Search": {
         "additionalProperties": false,
         "properties": {
@@ -2541,6 +2503,109 @@
           "offer"
         ],
         "title": "Share",
+        "type": "object"
+      },
+      "Simulation": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "simulate",
+            "title": "Action",
+            "type": "string"
+          },
+          "expected": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9007199254740990.0,
+            "title": "Expected",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "sale": {
+            "format": "uuid",
+            "title": "Sale",
+            "type": "string"
+          },
+          "scenario": {
+            "enum": [
+              "match",
+              "mismatch",
+              "decline"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "sale",
+          "expected",
+          "scenario"
+        ],
+        "title": "Simulation",
+        "type": "object"
+      },
+      "Submit": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "submit",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "consent": {
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "loan",
+              "insurance"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "partner": {
+            "format": "uuid",
+            "title": "Partner",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "crops",
+              "livestock",
+              "equipment",
+              "inputs"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "partner",
+          "kind",
+          "purpose",
+          "amount",
+          "consent"
+        ],
+        "title": "Submit",
         "type": "object"
       },
       "Switch": {
@@ -2730,6 +2795,102 @@
           "referral"
         ],
         "title": "Withdraw",
+        "type": "object"
+      },
+      "api__finance__Review": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "reconcile",
+            "title": "Action",
+            "type": "string"
+          },
+          "payment": {
+            "format": "uuid",
+            "title": "Payment",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "payment"
+        ],
+        "title": "Review",
+        "type": "object"
+      },
+      "api__health__Review": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "review",
+            "title": "Action",
+            "type": "string"
+          },
+          "assessment": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Assessment",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "kind": {
+            "enum": [
+              "examination",
+              "vaccination",
+              "treatment"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "record": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Record",
+            "type": "string"
+          },
+          "referral": {
+            "format": "uuid",
+            "title": "Referral",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "referral",
+          "assessment",
+          "kind",
+          "record",
+          "day"
+        ],
+        "title": "Review",
         "type": "object"
       },
       "api__labs__Report": {
@@ -2965,7 +3126,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.11.0"
+    "version": "0.12.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3429,6 +3590,97 @@
         "summary": "Add Farm"
       }
     },
+    "/v1/finance": {
+      "get": {
+        "operationId": "book_v1_finance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book",
+        "tags": [
+          "Finance pilot"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_finance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "close": "#/components/schemas/Referral",
+                    "reconcile": "#/components/schemas/api__finance__Review",
+                    "review": "#/components/schemas/Referral",
+                    "simulate": "#/components/schemas/Simulation",
+                    "submit": "#/components/schemas/Submit",
+                    "withdraw": "#/components/schemas/Referral"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Submit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Referral"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Simulation"
+                  },
+                  {
+                    "$ref": "#/components/schemas/api__finance__Review"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Finance pilot"
+        ]
+      }
+    },
     "/v1/forecasts": {
       "post": {
         "operationId": "forecast_v1_forecasts_post",
@@ -3503,7 +3755,7 @@
                   "mapping": {
                     "apply": "#/components/schemas/Apply",
                     "refer": "#/components/schemas/Refer",
-                    "review": "#/components/schemas/Review",
+                    "review": "#/components/schemas/api__health__Review",
                     "withdraw": "#/components/schemas/Withdraw"
                   },
                   "propertyName": "action"
@@ -3519,7 +3771,7 @@
                     "$ref": "#/components/schemas/Withdraw"
                   },
                   {
-                    "$ref": "#/components/schemas/Review"
+                    "$ref": "#/components/schemas/api__health__Review"
                   }
                 ],
                 "title": "Body"

@@ -332,6 +332,42 @@ def run():
         for page in (owner, buyer):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS equipment listing, quote and provider acceptance")
+        reviewer, finance_email, _ = create("buyer", 390)
+        with create_engine(os.environ["MIGRATION_URL"]).begin() as db:
+            db.execute(
+                text(
+                    "insert into ifarm.finance_partner(person,title,kind,valid_to) select person,'Pilot lender','loan',current_date+60 from ifarm.login_profile where email=:email"
+                ),
+                {"email": finance_email},
+            )
+        owner.get_by_role("button", name="Refresh", exact=True).click()
+        owner.get_by_role("button", name="Orders", exact=True).click()
+        for action in ["confirmed", "collected"]:
+            owner.once("dialog", lambda d: d.accept())
+            owner.get_by_text("Mark " + action, exact=True).click()
+        owner.get_by_text("seller · collected", exact=True).wait_for()
+        owner.get_by_role("button", name="Finance", exact=True).click()
+        owner.locator('select[name="partner"]').select_option(label="Pilot lender")
+        owner.get_by_label("Loan amount").fill("1500.25")
+        owner.get_by_label("I agree to share this request").check()
+        owner.get_by_text("Submit enquiry", exact=True).click()
+        owner.get_by_text("Withdraw enquiry").wait_for()
+        reviewer.get_by_role("button", name="Finance", exact=True).click()
+        reviewer.get_by_text("Start review", exact=True).click()
+        reviewer.get_by_text("Close without decision").click()
+        reviewer.get_by_text("Saved in the pilot.").wait_for()
+        buyer.get_by_role("button", name="Finance", exact=True).click()
+        buyer.locator('select[name="scenario"]').select_option("mismatch")
+        buyer.get_by_text("Simulate M120.00", exact=True).click()
+        buyer.get_by_text("Unresolved discrepancy").wait_for()
+        owner.get_by_text("Refresh finance", exact=True).click()
+        owner.get_by_text("Review complete. No credit or cover issued.").wait_for()
+        owner.get_by_text("Mark comparison reviewed").click()
+        owner.get_by_text("Reviewed ", exact=False).wait_for()
+        owner.get_by_text("Unresolved discrepancy").wait_for()
+        for page in (owner, buyer, reviewer):
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS synthetic finance review and discrepancy tracking")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 
