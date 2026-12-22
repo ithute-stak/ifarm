@@ -26,9 +26,10 @@ from api.finance import router as finance_router
 from api.weather import router as weather_router
 from api.learning import router as learning_router
 from api.districts import router as districts_router
+from api.accounting import router as accounting_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.15.0")
+app = FastAPI(title="iFarm Lesotho", version="0.16.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -43,6 +44,7 @@ app.include_router(finance_router)
 app.include_router(weather_router)
 app.include_router(learning_router)
 app.include_router(districts_router)
+app.include_router(accounting_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -67,6 +69,13 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path.startswith("/v1/accounting"):
+        if message == "future cash":
+            return JSONResponse({"detail": "Use the budget for future amounts."}, 422)
+        if message == "stale plan":
+            return JSONResponse(
+                {"detail": "The plan changed. Refresh before editing."}, 409
+            )
     if request.url.path.startswith("/v1/weather"):
         if code == "22023":
             return JSONResponse(

@@ -441,6 +441,32 @@ def run():
             page.get_by_text("Sharing ended", exact=True).wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS district selection and voluntary seller and buyer surveys")
+        owner.get_by_role("button", name="Accounting", exact=True).click()
+        owner.get_by_label("Reporting month").fill("2025-03")
+        owner.get_by_text("Cash profit and loss · 2025-03").wait_for()
+        owner.get_by_label("Cash category").fill("Wages")
+        owner.get_by_label("Allocate to product").select_option("EGG")
+        owner.get_by_label("Cash amount").fill("120.50")
+        owner.get_by_text("Record transaction", exact=True).click()
+        owner.get_by_text("Net cash −M120.50", exact=True).wait_for()
+        owner.get_by_label("Opening balance").fill("250")
+        owner.get_by_label("Expected receipts").fill("500")
+        owner.get_by_label("Expense budget").fill("100")
+        owner.get_by_text("Save monthly plan", exact=True).click()
+        for expected in [
+            "Planned closing M650.00",
+            "Recorded balance M129.50",
+            "Over budget M20.50",
+        ]:
+            owner.get_by_text(expected, exact=True).wait_for()
+        owner.get_by_label("Reporting month").fill("2025-04")
+        owner.get_by_text("Cash profit and loss · 2025-04").wait_for()
+        owner.get_by_text("Net cash M0.00", exact=True).wait_for()
+        owner.get_by_label("Reporting month").fill("2025-03")
+        owner.get_by_text("Over budget M20.50", exact=True).wait_for()
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not staff.get_by_role("button", name="Accounting", exact=True).count()
+        print("PASS monthly cash, budget, period switching and worker isolation")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

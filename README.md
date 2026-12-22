@@ -86,3 +86,7 @@ Open **Learn** with a registered account to study egg packing, maize stock and w
 ## District outlook
 
 Open **Districts** to compare four completed weeks across Lesotho’s ten districts. The [district guide](docs/DISTRICTS.md) explains voluntary market reports, review and coverage. Gaps reflect synthetic survey participants only.
+
+## Farm accounting
+
+Registered owners and managers can open **Accounting** to record cash, review monthly income and expenses, allocate costs to products and compare a plan with recorded cash. [Farm accounting](docs/ACCOUNTING.md) explains the shared Production cashbook, unit costs and separate cooperative order figures.

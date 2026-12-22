@@ -102,3 +102,9 @@ GET /v1/learning returns lessons, personal progress, eligible advisers, the call
 ## Districts
 
 GET /v1/districts returns the last completed Monday (latest), product units, districts, reviewed market and permitted production cells, and the caller's own survey history. Empty cells mean unknown. POST /v1/districts accepts action report with code, district, week (latest Monday), amount in product base units, consent true and, for sellers only, price_minor per unit in lisente. Action withdraw takes report (UUID). Success returns id. After an uncertain response refresh mine before retrying. Each workspace may report once per week and product, including withdrawn entries.
+
+## Farm accounting
+
+GET /v1/accounting returns the current Africa/Maseru month. GET /v1/accounting/2026-12-01 selects December 2026. Use a month’s first day. Both require a registered owner or manager. The response includes farms, product choices and host-owner cooperative summaries. Money is in lisente. Computed perUnit can include fractional lisente.
+
+POST /v1/accounting accepts a request_id UUID, farm UUID and day. Reuse the same UUID and payload when retrying. Action entry takes direction (income or expense), category, positive integer amount and optional product code. Action plan takes the first day of the month, opening, expected receipts in expected, expense limit in budget and revision. Start with revision 0. Refresh after a 409 before making another change. A successful write returns id.
