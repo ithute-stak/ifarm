@@ -1,4 +1,5 @@
 "use client";
+import { DeliveryPayment, MyShares, type Demo } from "./delivery-payment";
 import { FormEvent, useEffect, useState, useRef } from "react";
 type Slot = { start: string; end: string };
 type Resource = {
@@ -67,7 +68,7 @@ type Job = Slot & {
   started: string | null;
   finished: string | null;
 };
-type Book = { calls: FreightCall[]; resources: Resource[]; sales: Load[]; bookings: Job[] };
+type Book = { demo: Demo; calls: FreightCall[]; resources: Resource[]; sales: Load[]; bookings: Job[] };
 type Save = (body: object, form?: HTMLFormElement) => Promise<void>;
 const money = (n: number) => "M" + (n / 100).toFixed(2);
 const stamp = (v: string) => new Date(v).toLocaleString();
@@ -337,7 +338,7 @@ function Listing({
     </article>
   );
 }
-function Booking({ j, save }: { j: Job; save: Save }) {
+function Booking({ j, save, demo }: { j: Job; save: Save; demo: Demo }) {
   const vehicle = j.kind === "vehicle";
   const act = (action: string) => save({ action, booking: j.id });
   const state =
@@ -373,6 +374,7 @@ function Booking({ j, save }: { j: Job; save: Save }) {
       )}
       {j.sale && !j.stops && <small>Order {j.sale}</small>}
       {j.reference && <small>Tracking reference {j.reference}</small>}
+      <DeliveryPayment demo={demo} booking={j} save={save} />
       {j.started && (
         <small>
           {vehicle ? "Dispatched" : "Issued"} {stamp(j.started)}
@@ -553,9 +555,10 @@ export default function Logistics({
       {book && (
         <>
           <Freight book={book} districts={districts} save={load} />
+          <MyShares demo={book.demo} />
           {!!book.bookings.length && <h2>My bookings</h2>}
           {book.bookings.map((j) => (
-            <Booking key={j.id} j={j} save={load} />
+            <Booking key={j.id} j={j} demo={book.demo} save={load} />
           ))}
           <article>
             <h3>Find a provider</h3>

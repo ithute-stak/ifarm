@@ -161,3 +161,7 @@ Refresh after a conflict. See [transport quotes](FREIGHT.md) for expiry and disp
 ### Multiple pickups
 
 The invite action accepts an optional additional_sales array of up to 19 distinct confirmed sale UUIDs after the first sale. The order determines the displayed itinerary. Calls and bookings for combined trips include stops with pickup, product, packs, state, collected_at and a buyer-only sale ID. The top-level packs field covers the whole trip. Use stops for individual product names and pickup areas. Dispatch requires every handover. The web client generates the text receipt from a completed booking. The single-sale request remains compatible.
+
+### Simulated delivery escrow
+
+GET /v1/logistics includes demo.quotes and demo.payments keyed by buyer booking ID, plus demo.shares restricted to the recipient. POST /v1/logistics accepts action demo_hold, request_id, booking and expected (positive integer lisente). No client-supplied recipients or allocations are accepted. Reuse the same key and body on retry. Refresh on 409. The booking transition controls release, refund or review. See [escrow simulation](ESCROW.md).

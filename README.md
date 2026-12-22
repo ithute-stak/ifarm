@@ -2,6 +2,10 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 24 · Simulated delivery escrow
+
+Open an accepted vehicle booking in **Logistics** to preview one simulated payment for produce and transport. See [the M950 example](docs/ESCROW.md) for release, refund and review rules.
+
 ## Phase 23 · Multi-farm collections
 
 In **Logistics**, combine confirmed orders into one vehicle booking, follow each handover and download one receipt after delivery. See [the 15-tray trip](docs/FREIGHT.md).
