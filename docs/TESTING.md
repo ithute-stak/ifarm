@@ -63,3 +63,5 @@ Phase 19 adds no schema migration. tests/browser_accounts.py verifies desktop mo
 Revision 020 installs database/022_nearby.sql. tests/test_nearby.py exercises independent egg suppliers, two competing buyers, stale prices and quantities, grade and pack mismatches, radius boundaries, isolation, shared checkout references and maize price versus distance. The account browser journey seeds two independent sellers in a separate search area, checks the mobile pickup plan and reserves 15 trays for M900.
 
 Revision 021 installs database/023_routes.sql. tests/test_routes.py checks visibility, stale revisions, eligibility, grouping, confirmed destinations and simulated road service requests. tests/browser_accounts.py publishes and hides a pin, plans two stops at phone width, compares a quote with fuel, then checks the confirmed link without opening it.
+
+Revision 022 installs database/024_freight.sql. tests/test_freight.py covers separate provider views, capacity, price checks, replay, competing awards, direct calendar conflicts, sale cancellation and delivery. The browser journey invites a listed vehicle, quotes M50 and checks the awarded booking and reference.

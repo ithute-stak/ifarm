@@ -474,3 +474,8 @@ label + p {
   background-size: 32px 32px;
 }
 .pickupPlot .leaflet-tooltip { padding: 2px 6px; font-weight: bold; }
+
+.carrierChoice { display: flex; align-items: center; gap: .7rem; margin: .8rem 0; overflow-wrap: anywhere; }
+.livestock .carrierChoice input { width: 1.3rem; height: 1.3rem; min-height: 0; flex: none; }
+.freightBid { border-top: 1px solid #d2dfd7; padding: 1rem 0; overflow-wrap: anywhere; }
+.freightBid form { margin-bottom: 1rem; }
