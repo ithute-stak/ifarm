@@ -19,3 +19,5 @@ The pilot returns up to 20 plans with up to 50 offers each. Only positive LSL pr
 ## Pilot limits
 
 Use synthetic data. A plan is a preview. Existing reservation deadlines still apply. Check individual statuses after checkout. Refresh the workspace after a lost response before trying a new checkout. The web retry key lasts for the current search only. The pre-existing workspace view displays the latest 100 order lines. Public pickup areas are approximate and do not provide turn-by-turn directions.
+
+See [pickup routes](ROUTES.md) for optional maps and fuel estimates before checkout.

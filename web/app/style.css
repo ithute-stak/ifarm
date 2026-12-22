@@ -459,3 +459,18 @@ label + p {
   .summaryCards button {padding:12px}
   .summaryCards button:last-child:nth-child(odd) {grid-column:1/-1}
 }
+
+.pickupPlanner { overflow-wrap: anywhere; min-width: 0; }
+.pickupPlanner fieldset, .pickupPlanner label, .pickupPlanner select { min-width: 0; max-width: 100%; }
+.pickupPlanner .routeToggle { display: flex; align-items: center; gap: .65rem; margin: 1rem 0; }
+.pickupPlanner .routeToggle input { width: 1.2rem; height: 1.2rem; min-height: 0; flex: none; }
+.pickupPlot.leaflet-container {
+  isolation: isolate;
+  height: clamp(280px, 45vh, 440px);
+  margin: 1rem 0;
+  border-radius: 14px;
+  background-color: #eff6ef;
+  background-image: linear-gradient(#dfeadf 1px, transparent 1px), linear-gradient(90deg, #dfeadf 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.pickupPlot .leaflet-tooltip { padding: 2px 6px; font-weight: bold; }

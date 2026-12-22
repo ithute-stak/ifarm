@@ -16,6 +16,7 @@ import Health from "./health";
 import Livestock from "./livestock";
 import Production from "./production";
 import dynamic from "next/dynamic";
+const PickupMap = dynamic(() => import("./pickup-map"), { ssr: false });
 const Land = dynamic(() => import("./land"), { ssr: false });
 import { useState, FormEvent } from "react";
 import { Entry, Account, Recovery, type Profile } from "./accounts";
@@ -28,7 +29,8 @@ type Data = {
   products: Row[];
   districts: string[];
   lots: Row[];
-  orders: (Row & { pickup?: Pickup })[];
+  map_settings?: { id: string; site: string; area: string; lat: number; lon: number; visible: boolean; revision: number }[];
+  orders: (Row & { pickup?: Pickup; destination?: { area: string; lat: number; lon: number } })[];
   forecasts: Row[];
 };
 const cost = (v: unknown) => "M" + (Number(v) / 100).toFixed(2);
@@ -605,6 +607,25 @@ export default function Home() {
                       <button>Save farm</button>
                     </form>
                   </details>
+                  {!!data.map_settings?.length && (
+                    <details>
+                      <summary>Pickup map privacy</summary>
+                      <p>Only publish a safe meeting point. Buyers can see its exact coordinates before ordering. Hiding a point cannot recall copies already seen.</p>
+                      {data.map_settings.map(p => (
+                        <article key={p.id}>
+                          <h3>{p.site} · {p.area}</h3>
+                          <p>{p.lat}, {p.lon} · {p.visible ? "Published" : "Hidden"}</p>
+                          <button onClick={() => {
+                            if (!p.visible && !confirm("Publish these exact pickup coordinates to buyers?")) return;
+                            run(async () => {
+                              await api("pickups/visibility", { pickup: p.id, revision: p.revision, visible: !p.visible });
+                              await refresh();
+                            });
+                          }}>{p.visible ? "Hide pickup pin" : "Publish pickup pin"}</button>
+                        </article>
+                      ))}
+                    </details>
+                  )}
                   {data.sites.length > 0 && (
                     <details>
                       <summary>Add a stock lot</summary>
@@ -705,8 +726,23 @@ export default function Home() {
                   {field("Longitude", "lon", "27.9", "number")}
                   {field("Latitude", "lat", "-28.9", "number")}
                   <button>Search nearby</button>
+                  <button type="button" onClick={e => {
+                    const form = e.currentTarget.form;
+                    run(async () => {
+                      if (!navigator.geolocation) throw Error("Location unavailable. Enter coordinates manually.");
+                      const position = await new Promise<GeolocationPosition>((resolve, reject) =>
+                        navigator.geolocation.getCurrentPosition(resolve, () => reject(Error("Location unavailable. Enter coordinates manually.")), { timeout: 10000 })
+                      );
+                      if (!form?.isConnected) return;
+                      (form.elements.namedItem("lon") as HTMLInputElement).value = position.coords.longitude.toFixed(6);
+                      (form.elements.namedItem("lat") as HTMLInputElement).value = position.coords.latitude.toFixed(6);
+                      show(undefined);
+                      warn("Check your coordinates before searching.");
+                    });
+                  }}>Use my location</button>
                 </form>
               </article>
+              {split && offers && <PickupMap key={split.requestId} search={split} offers={offers} api={api} />}
               {split && (
                 <NearbyPlans
                   search={split}
@@ -786,6 +822,12 @@ export default function Home() {
                   <h2>
                     {o.packs} packs · {o.product} · {cost(o.total_minor)}
                   </h2>
+                  {o.destination && (
+                    <p><a target="_blank" rel="noopener noreferrer"
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${o.destination.lat},${o.destination.lon}&travelmode=driving`}>
+                      Open {o.destination.area} in Google Maps
+                    </a></p>
+                  )}
                   {o.pickup && (
                     <p>
                       Pickup at {o.pickup.area} · {o.pickup.pack} of{" "}

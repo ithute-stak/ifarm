@@ -137,3 +137,9 @@ GET /v1/machinery returns the local date, permission flag, sites, unlinked equip
 POST /v1/nearby/plans takes the same product, packs, lon, lat and metres as /v1/search. It returns an array of complete multi-offer allocations with token, strategy, pack, size, unit, grade, total in lisente and lines. Each line contains offer, area, km, packs and price in lisente per pack. The result can be empty.
 
 POST /v1/nearby/reserve takes those original search fields plus the selected token and a fresh request_id UUID. The server selects a matching current plan and creates all orders in one transaction. Success returns checkout and orders (UUIDs). Retry the identical body after an uncertain outcome. An unavailable plan or reuse with changed input returns 409. The buyer's GET /v1/workspace order rows include pickup details and the shared checkout ID for these reservations. See [Nearby pickups](NEARBY.md).
+
+## Phase 21 pickup planning
+
+Owner workspace map_settings carries pickup IDs, coordinates, publication state and revisions. POST /v1/pickups/visibility accepts pickup, revision and visible. Reload after a 409. Buyer orders include destination only while confirmed and published.
+
+POST /v1/nearby/map takes the nearby search body and returns pins and road_enabled. POST /v1/nearby/trip adds exactly one plan token or offer UUID (field offer), returning (default true), roads and consent (both default false). The path uses latitude then longitude. Stops group offers by coordinate. Distance is in metres and seconds is null for straight lines. On 409 check visibility and repeat search. See [route guidance](ROUTES.md).
