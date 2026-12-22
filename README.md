@@ -78,3 +78,7 @@ Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.dem
 - [Local verification instructions](docs/TESTING.md)
 
 The web pilot includes local farmer and buyer accounts, recovery codes, staff invitations and site-specific production permissions.  The schema covers later services whose APIs and screens are still pending. Mailbox verification and production hardening remain pending. No partner APIs, SMS, funds or live infrastructure are connected.
+
+## Farmer knowledge centre
+
+Open **Learn** with a registered account to study egg packing, maize stock and weather records in English or Sesotho. Save a guide, try its quiz or ask an enrolled adviser a private question. See [Learning and extension](docs/LEARNING.md) for the walkthrough and pilot limits.

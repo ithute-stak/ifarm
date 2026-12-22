@@ -94,3 +94,7 @@ GET /v1/finance returns scoped partner options, requests, reviewer inbox, eligib
 ## Farm weather
 
 GET /v1/weather returns the Lesotho date and permitted site forecasts, limits, harvest windows and per-account read status. POST /v1/weather accepts manual, limits, seen or refresh with the latest site revision. Refresh requires an activated service and explicit owner consent. A stale edit returns 409. See [Weather](WEATHER.md) for data handling.
+
+## Learning
+
+GET /v1/learning returns lessons, personal progress, eligible advisers, the caller's questions and assigned open questions. POST /v1/learning takes a request_id UUID and one action. Use bookmark (lesson, saved), quiz (lesson, zero-based choice), ask (lesson, adviser UUID, language en or st, message, consent true), answer (ticket UUID, message) or withdraw (ticket UUID). Messages accept 1–500 characters. The result is a ticket UUID for ask, correctness for quiz and true for other successful actions. Retry the same payload with the original UUID. Read again for current access and status.

@@ -1,4 +1,5 @@
 "use client";
+import Learning from "./learning";
 import Weather from "./weather";
 import Finance from "./finance";
 import Logistics from "./logistics";
@@ -191,7 +192,7 @@ export default function Home() {
       "Animal health",
       "Soil tests",
     );
-  if (data.profile) tabs.push("Account");
+  if (data.profile) tabs.push("Learn", "Account");
   async function command(path: string, body: object) {
     let code: string | undefined;
     await run(async () => {
@@ -328,6 +329,13 @@ export default function Home() {
         )}
         {tab === "Soil tests" && care && data.profile && (
           <Labs api={api} key={data.profile.current + landVersion} />
+        )}
+        {tab === "Learn" && data.profile && (
+          <Learning
+            api={api}
+            locale={data.profile.locale}
+            key={data.profile.current + landVersion}
+          />
         )}
         {tab === "Weather" && (data.manager || worker) && data.profile && (
           <Weather api={api} key={data.profile.current + landVersion} />

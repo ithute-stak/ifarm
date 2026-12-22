@@ -24,9 +24,10 @@ from api.cooperatives import router as coop_router
 from api.logistics import router as logistics_router
 from api.finance import router as finance_router
 from api.weather import router as weather_router
+from api.learning import router as learning_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.13.0")
+app = FastAPI(title="iFarm Lesotho", version="0.14.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -39,6 +40,7 @@ app.include_router(coop_router)
 app.include_router(logistics_router)
 app.include_router(finance_router)
 app.include_router(weather_router)
+app.include_router(learning_router)
 
 
 @app.exception_handler(RequestValidationError)
