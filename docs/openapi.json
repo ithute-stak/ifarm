@@ -628,6 +628,62 @@
         "title": "Breeding",
         "type": "object"
       },
+      "BusinessPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "contribution": {
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Contribution",
+            "type": "integer"
+          },
+          "customers": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Customers",
+            "type": "string"
+          },
+          "objective": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Objective",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "risks": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Risks",
+            "type": "string"
+          },
+          "scenario": {
+            "format": "uuid",
+            "title": "Scenario",
+            "type": "string"
+          },
+          "spending": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Spending",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "scenario",
+          "objective",
+          "customers",
+          "spending",
+          "risks",
+          "contribution"
+        ],
+        "title": "BusinessPlan",
+        "type": "object"
+      },
       "Cancel": {
         "additionalProperties": false,
         "properties": {
@@ -5156,7 +5212,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.29.0"
+    "version": "0.30.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -7701,6 +7757,72 @@
           }
         ],
         "summary": "Save Scenario",
+        "tags": [
+          "Production planning"
+        ]
+      }
+    },
+    "/v1/planning/business-plans": {
+      "get": {
+        "operationId": "business_plans_v1_planning_business_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Business Plans",
+        "tags": [
+          "Production planning"
+        ]
+      },
+      "post": {
+        "operationId": "create_business_plan_v1_planning_business_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusinessPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Business Plan",
         "tags": [
           "Production planning"
         ]

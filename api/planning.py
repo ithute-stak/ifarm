@@ -89,3 +89,25 @@ def save_scenario(body: SaveScenario, db: DB):
         "SELECT ifarm.planning_save(:req,CAST(:inputs AS jsonb),CAST(:result AS jsonb))"),
         {"req":body.request_id, "inputs":body.model_dump_json(exclude={"request_id"}),
          "result":json.dumps(result)}), "result":result}
+
+
+class BusinessPlan(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    request_id: UUID
+    scenario: UUID
+    objective: str = Field(min_length=1, max_length=400)
+    customers: str = Field(min_length=1, max_length=400)
+    spending: str = Field(min_length=1, max_length=400)
+    risks: str = Field(min_length=1, max_length=400)
+    contribution: int = Field(strict=True, ge=0, le=9007199254740991)
+
+
+@router.get("/business-plans")
+def business_plans(db: DB):
+    return db.scalar(text("SELECT ifarm.business_list()"))
+
+
+@router.post("/business-plans")
+def create_business_plan(body: BusinessPlan, db: DB):
+    return db.scalar(text("SELECT ifarm.business_save(:req,CAST(:inputs AS jsonb))"),
+                     {"req": body.request_id, "inputs": body.model_dump_json(exclude={"request_id"})})

@@ -36,7 +36,7 @@ from api.workforce import router as workforce_router
 from api.machinery import router as machinery_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.29.0")
+app = FastAPI(title="iFarm Lesotho", version="0.30.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -82,6 +82,8 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if message == "invalid contribution":
+        return JSONResponse({"detail": "Contribution cannot exceed the production cost."}, 422)
     if message == "stale map":
         return JSONResponse({"detail": "Refresh before changing pickup visibility."}, 409)
     if request.url.path == "/v1/nearby/reserve" and code == "P0001":
