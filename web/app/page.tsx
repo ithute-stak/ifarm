@@ -1,4 +1,5 @@
 "use client";
+import Production from "./production";
 import dynamic from "next/dynamic";
 const Land = dynamic(() => import("./land"), { ssr: false });
 import { useState, FormEvent } from "react";
@@ -166,9 +167,9 @@ export default function Home() {
     );
   const worker = data.profile?.role === "worker";
   const tabs = data.manager
-    ? ["Farm", "Land", "Crops", "Market", "Orders"]
+    ? ["Farm", "Production", "Land", "Crops", "Market", "Orders"]
     : worker
-      ? ["Farm"]
+      ? ["Farm", "Production"]
       : ["Market", "Orders"];
   if (data.profile) tabs.push("Account");
   async function command(path: string, body: object) {
@@ -295,6 +296,14 @@ export default function Home() {
             command={command}
           />
         )}
+        {tab === "Production" && (data.manager || worker) && (
+          <Production
+            key={landVersion}
+            api={api}
+            refresh={refresh}
+            manager={data.manager}
+          />
+        )}
         {tab === "Land" && data.manager && (
           <Land
             key={landVersion}
@@ -318,30 +327,51 @@ export default function Home() {
                   <b>{l.reserved} reserved</b>
                   {!worker && <b>{l.available_packs} packs offered</b>}
                 </div>
-                <form
-                  className="grid"
-                  onSubmit={submit("lots/" + l.id + "/events", (v) => ({
-                    ...v,
-                    request_id: id(),
-                    occurred: new Date().toISOString(),
-                  }))}
-                >
-                  <label>
-                    Movement
-                    <select name="kind">
-                      <option value="production">Production</option>
-                      {!worker && (
-                        <>
-                          <option value="direct_sale">Direct sale</option>
-                          <option value="loss">Loss</option>
-                          <option value="use">Household use</option>
-                        </>
-                      )}
-                    </select>
-                  </label>
-                  {field("Quantity in " + l.unit, "amount", "", "number")}
-                  <button>Record</button>
-                </form>
+                {!!l.production_status && (
+                  <p>
+                    Measured batch · {l.production_status}. Record new output in
+                    Production.
+                  </p>
+                )}
+                {(!worker || !l.production_status) && (
+                  <form
+                    className="grid"
+                    onSubmit={submit("lots/" + l.id + "/events", (v) => ({
+                      ...v,
+                      request_id: id(),
+                      occurred: new Date().toISOString(),
+                    }))}
+                  >
+                    <label>
+                      Movement
+                      <select
+                        name="kind"
+                        required
+                        defaultValue={l.production_status ? "" : "production"}
+                      >
+                        {l.production_status ? (
+                          <option value="" disabled>
+                            Choose a movement
+                          </option>
+                        ) : (
+                          <option value="production">Production</option>
+                        )}
+                        {!worker && (
+                          <>
+                            {(!l.production_status ||
+                              l.production_status === "released") && (
+                              <option value="direct_sale">Direct sale</option>
+                            )}
+                            <option value="loss">Loss</option>
+                            <option value="use">Household use</option>
+                          </>
+                        )}
+                      </select>
+                    </label>
+                    {field("Quantity in " + l.unit, "amount", "", "number")}
+                    <button>Record</button>
+                  </form>
+                )}
               </article>
             ))}
             {worker && data.lots.length === 0 && (

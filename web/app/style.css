@@ -315,3 +315,42 @@ p[role="alert"] {
 label + p {
   margin-top: 16px;
 }
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 12px;
+}
+.metricGrid article {
+  background: #123f35;
+  color: white;
+}
+.metricGrid span,
+.metricGrid small {
+  color: #efce83;
+}
+.production meter {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin-bottom: 10px;
+}
+.production small {
+  display: block;
+  margin-top: 10px;
+}
+.production summary + label,
+.production summary + p,
+.production .grid + small {
+  margin-top: 16px;
+}
+.production details {
+  margin-top: 12px;
+}
+.production .grid {
+  margin-top: 12px;
+}
+.production [role="status"]:not(:empty) {
+  padding: 12px;
+  background: #fff1c9;
+  border-radius: 10px;
+}

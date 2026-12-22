@@ -27,3 +27,5 @@ Run mobile verification as described in mobile/README.md. Verify the Compose sta
 For the account and staff browser test, run PYTHONPATH=. IFARM_DEMO=1 python tests/browser_accounts.py with the same servers. It creates two independent synthetic users and a staff invitation.
 
 Revision 004 installs database/006_land.sql. The browser account check now exercises map clicks, field area, soil observations, PDF round trips and narrow layouts. Test the API file directory in disposable storage.
+
+Apply revision 005 for production. tests/test_production.py covers concurrent retries, group counts, harvests, pending stock, access and cash. The Chromium account check includes worker entry, manager release and dashboard totals.

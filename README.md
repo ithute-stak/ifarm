@@ -18,6 +18,10 @@ Wait for migrate to exit successfully. Open http://localhost:3000 and choose Cre
 
 Open **Land** in an owner or manager workspace to map field boundaries, calculate hectares, record soil and irrigation activities and plan crops. Owners can attach sample PDFs. See the [land guide](docs/LAND.md) for access rules and map settings.
 
+## Production
+
+Open [Production](docs/PRODUCTION.md) to register flocks or herds, record feed, output, deaths and harvests, review net stock and publish eligible packs. Farm cash totals use manual entries.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.
