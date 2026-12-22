@@ -368,6 +368,25 @@ def run():
         for page in (owner, buyer, reviewer):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS synthetic finance review and discrepancy tracking")
+        owner.get_by_role("button", name="Weather", exact=True).click()
+        owner.get_by_text("Enter a daily forecast").click()
+        for label, value in [
+            ("Minimum (°C)", "-2"),
+            ("Maximum (°C)", "20"),
+            ("Daily precipitation (mm)", "0"),
+            ("Maximum wind (km/h)", "12"),
+        ]:
+            owner.get_by_label(label, exact=True).fill(value)
+        owner.get_by_text("Save forecast", exact=True).click()
+        owner.get_by_text("Low temperature", exact=True).wait_for()
+        owner.get_by_text("Mark alert read").click()
+        owner.get_by_text("Read by you").wait_for()
+        staff.get_by_role("button", name="Weather", exact=True).click()
+        staff.get_by_text("Mark alert read").wait_for()
+        assert staff.get_by_text("Enter a daily forecast").count() == 0
+        for page in (owner, staff):
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS manual forecast and independent worker alerts")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

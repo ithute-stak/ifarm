@@ -8,3 +8,4 @@ argon2-cffi==25.1.0
 email-validator==2.3.0
 qrcode==8.2
 pillow==13.0.0
+httpx==0.28.1

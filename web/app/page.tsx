@@ -1,4 +1,5 @@
 "use client";
+import Weather from "./weather";
 import Finance from "./finance";
 import Logistics from "./logistics";
 import Cooperatives from "./cooperatives";
@@ -180,6 +181,7 @@ export default function Home() {
       : ["Market", "Orders"];
   if (data.profile && !worker) tabs.push("Livestock");
   const care = data.profile && ["owner", "buyer"].includes(data.profile.role);
+  if ((data.manager || worker) && data.profile) tabs.push("Weather");
   if (data.manager && data.profile) tabs.push("Insights");
   if (care)
     tabs.push(
@@ -326,6 +328,9 @@ export default function Home() {
         )}
         {tab === "Soil tests" && care && data.profile && (
           <Labs api={api} key={data.profile.current + landVersion} />
+        )}
+        {tab === "Weather" && (data.manager || worker) && data.profile && (
+          <Weather api={api} key={data.profile.current + landVersion} />
         )}
         {tab === "Insights" && data.manager && data.profile && (
           <Insights api={api} key={data.profile.current + landVersion} />
