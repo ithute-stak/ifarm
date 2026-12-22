@@ -217,6 +217,15 @@ def run():
         for page in (owner, vet):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS provider application, referral, visit and schedule")
+        owner.get_by_role("button", name="Insights", exact=True).click()
+        owner.get_by_text("Research sharing is off.").wait_for()
+        owner.get_by_text("Highland layers", exact=True).wait_for()
+        owner.get_by_label("I agree to include").check()
+        owner.get_by_text("Join research pilot", exact=True).click()
+        owner.get_by_text("Withdraw research consent").click()
+        owner.get_by_text("Research sharing is off.").wait_for()
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS insights, explicit research consent and withdrawal")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

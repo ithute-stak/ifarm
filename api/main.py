@@ -18,15 +18,17 @@ from api.production import router as production_router
 from api.passports import router as passport_router
 from api.health import router as health_router
 from api.pharmacy import router as pharmacy_router
+from api.insights import router as insights_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.7.0")
+app = FastAPI(title="iFarm Lesotho", version="0.8.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
 app.include_router(passport_router)
 app.include_router(health_router)
 app.include_router(pharmacy_router)
+app.include_router(insights_router)
 
 
 @app.exception_handler(RequestValidationError)

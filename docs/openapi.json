@@ -379,6 +379,27 @@
         "title": "Cash",
         "type": "object"
       },
+      "Choice": {
+        "additionalProperties": false,
+        "properties": {
+          "opt_in": {
+            "title": "Opt In",
+            "type": "boolean"
+          },
+          "revision": {
+            "maximum": 2147483646.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "opt_in",
+          "revision"
+        ],
+        "title": "Choice",
+        "type": "object"
+      },
       "Credentials": {
         "additionalProperties": false,
         "properties": {
@@ -2216,7 +2237,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2741,6 +2762,74 @@
           }
         ],
         "summary": "Reserve"
+      }
+    },
+    "/v1/insights": {
+      "get": {
+        "operationId": "dashboard_v1_insights_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dashboard",
+        "tags": [
+          "Research Information Tank"
+        ]
+      }
+    },
+    "/v1/insights/consent": {
+      "post": {
+        "operationId": "consent_v1_insights_consent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Choice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Consent",
+        "tags": [
+          "Research Information Tank"
+        ]
       }
     },
     "/v1/land": {

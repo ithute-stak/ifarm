@@ -70,3 +70,7 @@ See [Animal health](HEALTH.md) for credential approval and privacy boundaries.
 ## Clinic pharmacy
 
 GET /v1/pharmacy returns enabled=false for an owner or buyer without a verified provider credential. Verified providers see their clinic catalogue, batches, active authorisations and dispensing history. POST /v1/pharmacy accepts receive, quarantine, authorise, cancel or dispense. Supply a new UUID request_id per command and reuse it only for an identical retry. See [Clinic pharmacy](PHARMACY.md) for dispensing and hold semantics.
+
+## Insights
+
+GET /v1/insights returns the current workspace's weekly production, outlook, crop plans, reviewed district totals and participation state. Registered owners and managers only. POST /v1/insights/consent accepts a strict boolean opt_in and the latest integer revision. Only owners can change it. After a conflict refresh before deciding again. See [Research Information Tank](INSIGHTS.md) for the methodology and review process.
