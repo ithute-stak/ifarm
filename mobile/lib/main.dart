@@ -36,12 +36,59 @@ class FarmCubit extends Cubit<ViewState> {
 
   bool get hasPending => _pending != null;
 
-  void logout() {
+  Future<void> login(String email, String password) async {
     if (state.busy) return;
+    emit(const ViewState(busy: true));
+    try {
+      final response = await client.post(Uri.parse('$api/v1/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email.trim(), 'password': password}),
+      ).timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200) throw const FormatException();
+      if (isClosed) return;
+      final token = (jsonDecode(response.body) as Json)['token'] as String;
+      emit(const ViewState());
+      await load(pass: token);
+    } catch (_) {
+      if (!isClosed) emit(const ViewState(message: 'Sign-in failed. Check your credentials and connection.'));
+    }
+  }
+
+  Future<void> switchTo(String id) async {
+    if (state.busy || hasPending) return;
+    emit(const ViewState(busy: true));
+    try {
+      final response = await client.post(Uri.parse('$api/v1/account/switch'),
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $_pass'},
+        body: jsonEncode({'workspace': id}),
+      ).timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200) throw const FormatException();
+      if (isClosed) return;
+      emit(const ViewState());
+      await load();
+    } catch (_) {
+      _pass = '';
+      if (!isClosed) emit(const ViewState(message: 'Workspace unavailable. Sign in again.'));
+    }
+  }
+
+  Future<void> logout() async {
+    if (state.busy) return;
+    final oldPass = _pass;
     _pass = '';
     _pending = null;
     _lot = null;
-    emit(const ViewState());
+    emit(const ViewState(busy: true));
+    var revoked = false;
+    try {
+      final response = await client.post(Uri.parse('$api/v1/auth/logout'),
+        headers: {'Authorization': 'Bearer $oldPass'},
+      ).timeout(const Duration(seconds: 12));
+      revoked = response.statusCode == 200 || response.statusCode == 401;
+    } catch (_) {
+      revoked = false;
+    }
+    if (!isClosed) emit(ViewState(message: revoked ? null : 'Signed out locally. Server revocation unconfirmed.'));
   }
 
   Future<void> load({String? pass, String? lot, int? amount}) async {
@@ -97,9 +144,12 @@ class FarmScreen extends StatefulWidget {
 
 class _FarmScreenState extends State<FarmScreen> {
   final secret = TextEditingController();
+  final email = TextEditingController();
+  bool demo = false;
 
   @override
   void dispose() {
+    email.dispose();
     secret.dispose();
     super.dispose();
   }
@@ -128,6 +178,7 @@ class _FarmScreenState extends State<FarmScreen> {
     final cubit = context.read<FarmCubit>();
     final state = context.watch<FarmCubit>().state;
     final data = state.data;
+    final profile = data?['profile'] as Json?;
     return Scaffold(
       appBar: AppBar(title: const Text('iFarm · Lesotho'), actions: [
         if (data != null) TextButton(onPressed: state.busy || cubit.hasPending ? null : cubit.logout,
@@ -138,13 +189,32 @@ class _FarmScreenState extends State<FarmScreen> {
         if (state.busy) const LinearProgressIndicator(),
         if (state.message != null) Text(state.message!),
         if (data == null) ...[
+          if (!demo) TextField(controller: email,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(labelText: 'Email')),
           TextField(controller: secret, obscureText: true,
-            decoration: const InputDecoration(labelText: 'Demo pass')),
+            decoration: InputDecoration(labelText: demo ? 'Demo pass' : 'Password')),
           FilledButton(onPressed: state.busy ? null : () {
-            cubit.load(pass: secret.text);
+            if (demo) {
+              cubit.load(pass: secret.text);
+            } else {
+              cubit.login(email.text, secret.text);
+            }
+            email.clear();
             secret.clear();
           }, child: const Text('Continue')),
+          TextButton(onPressed: state.busy ? null : () {
+            secret.clear();
+            setState(() => demo = !demo);
+          }, child: Text(demo ? 'Use email' : 'Use demo pass')),
+          const Text('Register or recover your account in the web portal.'),
         ] else ...[
+          if (profile != null)
+            for (final w in (profile['workspaces'] as List).cast<Json>())
+              if (w['id'] != profile['current'])
+                TextButton(onPressed: state.busy || cubit.hasPending ? null :
+                  () => cubit.switchTo(w['id'] as String),
+                  child: Text('Switch to ${w["name"]}')),
           Text(data['name'] as String, style: Theme.of(context).textTheme.headlineMedium),
           OutlinedButton(onPressed: state.busy ? null : () => cubit.load(),
             child: Text(cubit.hasPending ? 'Retry entry' : 'Refresh')),

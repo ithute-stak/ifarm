@@ -11,7 +11,7 @@ Set standard PostgreSQL PGUSER, PGPASSWORD, PGHOST, PGPORT and PGDATABASE variab
     IFARM_DEMO=1 python -m pytest -q
     (cd web && npm ci && npm run build)
 
-The restricted role must pass tests for workspace isolation, event replay, stock competition, scoped history and collection. Database scripts 001 and 002 are embedded in Alembic. 004 is applied by revision 002. Do not apply the standalone SQL files again. To check migration state run alembic current.
+The restricted role must pass tests for workspace isolation, event replay, stock competition, scoped history and collection. Database scripts 001 and 002 are embedded in Alembic. 004 is applied by revision 002. Revision 003 installs 005_identity.sql. Do not apply the standalone SQL files again. To check migration state run alembic current.
 
 ## Browser journey
 
@@ -24,3 +24,4 @@ The test signs in two independent users on desktop and narrow layouts. It reserv
 ## Testing limits
 
 Run mobile verification as described in mobile/README.md. Verify the Compose stack on a Docker host before relying on it. No real identity provider, national animal registry, external payments or clinical actions are connected.
+For the account and staff browser test, run PYTHONPATH=. IFARM_DEMO=1 python tests/browser_accounts.py with the same servers. It creates two independent synthetic users and a staff invitation.

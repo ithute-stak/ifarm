@@ -1,6 +1,6 @@
 # API pilot / version 1
 
-Use the interactive local reference at http://127.0.0.1:8000/docs. The static [OpenAPI contract](openapi.json) can also be imported by a client. Except for health and API documentation, use an Authorization bearer header with a short-lived demo pass. Do not place passes in URLs or logs.
+Use the interactive local reference at http://127.0.0.1:8000/docs. The static [OpenAPI contract](openapi.json) can also be imported by a client. Health, API documentation, registration, login and recovery are public. Use an Authorization bearer header with a session token for the remaining routes. Do not place passes in URLs or logs.
 
 | Request | User and result |
 |---|---|
@@ -27,3 +27,23 @@ Read the offer ID, size and price from the selected result. A 30-egg pack priced
 ## Retries
 
 For uncertain stock or hold submissions reuse the entire original payload, including request_id and timestamp or checkout. If receipt is uncertain in the browser, refresh first and inspect orders and stock. The pilot web interface does not persist an offline queue. Never send a new request key until the outcome is known. An invalid or expired pass returns 401. A denied operation can return 403. On 409 recheck stock, ownership or existing submissions. Correct invalid input on 422. If unavailable, preserve pending work and retry safely.
+
+## Account endpoints
+
+All commands below accept POST. Consult the generated OpenAPI schema for field types. Treat response tokens, recovery codes and invitation codes as secrets. Never log them.
+
+| Path | Behaviour |
+|---|---|
+| /v1/auth/register | Create a personal identity and new farmer or buyer workspace, return a token and one recovery code |
+| /v1/auth/login | Sign in to the home workspace |
+| /v1/auth/logout | Revoke this session. Set the everywhere query parameter to true on the API for all sessions |
+| /v1/auth/password | Verify the old password, replace credentials, revoke sessions and issue a new recovery code |
+| /v1/auth/recover | Consume the saved recovery code, replace credentials and require a new sign-in |
+| /v1/account/profile | Update display name and language preference |
+| /v1/account/switch | Select an active organisation membership for this session |
+| /v1/team/invite | Create a recipient-bound invitation for a manager or site worker |
+| /v1/team/accept | Redeem once. Reload workspace and switch explicitly |
+| /v1/team/invite/{id}/remove | Cancel a pending invitation |
+| /v1/team/member/{id}/remove | Revoke a staff membership using its membership ID |
+
+GET /v1/workspace includes a profile for registered users. Demo accounts have a null profile. See [Accounts](ACCOUNTS.md).

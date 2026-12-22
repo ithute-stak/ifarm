@@ -1,24 +1,30 @@
 """Pilot endpoints. All tenant data is behind narrowly granted database functions."""
 
-import hashlib
-import os
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
-from sqlalchemy import Connection, create_engine, text
+from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-app = FastAPI(title="iFarm Lesotho", version="0.1.0")
-engine = create_engine(
-    os.environ["DATABASE_URL"], pool_pre_ping=True, hide_parameters=True
-)
-bearer = HTTPBearer()
+from api.access import DB, engine
+from api.identity import router
+from fastapi.exceptions import RequestValidationError
+
+app = FastAPI(title="iFarm Lesotho", version="0.2.0")
+app.include_router(router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request, exc):
+    # Validation errors must not echo secrets or private locations.
+    return JSONResponse(
+        {"detail": "Check the submitted values and required fields."}, 422
+    )
 
 
 @app.middleware("http")
@@ -44,24 +50,6 @@ async def db_failure(request, exc):
     return JSONResponse({"detail": "Database operation unavailable."}, 503)
 
 
-def session(auth: HTTPAuthorizationCredentials = Depends(bearer)):
-    digest = hashlib.sha256(auth.credentials.encode()).digest()
-    with engine.begin() as conn:
-        identity = conn.execute(
-            text("SELECT * FROM ifarm.authenticate(:d)"), {"d": digest}
-        ).first()
-        if not identity:
-            raise HTTPException(401, "Pass expired or invalid")
-        conn.execute(
-            text(
-                "SELECT set_config('app.actor_id',:u,true),set_config('app.org_id',:o,true)"
-            ),
-            {"u": str(identity.person), "o": str(identity.tenant)},
-        )
-        yield conn
-
-
-DB = Annotated[Connection, Depends(session, scope="function")]
 Label = Annotated[str, Field(min_length=1, max_length=100)]
 Amount = Annotated[Decimal, Field(gt=0, max_digits=18, decimal_places=4)]
 Lon = Annotated[float, Field(ge=-180, le=180)]
@@ -141,6 +129,9 @@ def health():
 @app.get("/v1/workspace")
 def workspace(db: DB):
     data = db.scalar(text("SELECT ifarm.workspace()"))
+    data["profile"] = db.scalar(text("SELECT ifarm.my_profile()"))
+    if (data["profile"] or {}).get("role") == "worker":
+        data["lots"] = db.scalar(text("SELECT ifarm.worker_stock()"))
     data["products"] = (
         db.execute(text("SELECT code,name,base_unit FROM ifarm.product ORDER BY code"))
         .mappings()

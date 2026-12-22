@@ -14,6 +14,7 @@ def run():
             page = browser.new_page(viewport={"width": width, "height": 850})
             page.set_default_timeout(7000)
             page.goto("http://127.0.0.1:3000")
+            page.get_by_text("Demo pass", exact=True).click()
             page.get_by_label("Private demo pass").fill(tokens[role])
             page.get_by_text("Continue").click()
             return page
