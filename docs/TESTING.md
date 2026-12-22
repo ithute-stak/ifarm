@@ -67,3 +67,5 @@ Revision 021 installs database/023_routes.sql. tests/test_routes.py checks visib
 Revision 022 installs database/024_freight.sql. tests/test_freight.py covers separate provider views, capacity, price checks, replay, competing awards, direct calendar conflicts, sale cancellation and delivery. The browser journey invites a listed vehicle, quotes M50 and checks the awarded booking and reference.
 
 Revision 023 installs database/025_manifests.sql. tests/test_manifests.py covers combined capacity, duplicate and foreign orders, replay, partial pickup, concurrent direct booking and secondary cancellation. Chromium uses a synthetic two-farm checkout, advances its booking window in the isolated database and reads back the downloaded receipt.
+
+Revision 024 installs database/026_escrow.sql. tests/test_escrow.py covers authorization, stale totals, duplicate attempts, isolated recipients, release on delivery, refund, review and exclusion from single-order simulations. Chromium checks the M950 split and delivery transition. No payment service or credentials are used.

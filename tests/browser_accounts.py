@@ -649,6 +649,14 @@ def run():
         buyer.once("dialog", lambda dialog: dialog.accept())
         buyer.get_by_text("Book for M50.00").click()
         buyer.get_by_text(vehicle + " · M50.00").wait_for()
+        panel = buyer.get_by_role("region", name="Simulated trip payment")
+        panel.get_by_text("M480.00", exact=True).wait_for()
+        panel.get_by_text("M420.00", exact=True).wait_for()
+        panel.get_by_text("M50.00", exact=True).wait_for()
+        buyer.once("dialog", lambda dialog: dialog.accept())
+        panel.get_by_text("Simulate holding M950.00").click()
+        panel.get_by_text("Simulation · Held until delivery").wait_for()
+        assert buyer.evaluate("document.documentElement.scrollWidth <= innerWidth")
         buyer.get_by_text("Tracking reference LS-", exact=False).first.wait_for()
         for page in (owner, buyer):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -659,6 +667,8 @@ def run():
         assert north.post(f"/v1/orders/{order}/collected").is_success
         owner.get_by_role("button", name="Refresh logistics", exact=True).click()
         owner.get_by_text("1 of 2 pickups confirmed").wait_for()
+        owner.get_by_text("My simulated allocations").wait_for()
+        assert owner.get_by_role("region", name="Simulated trip payment").count() == 0
         assert owner.get_by_role("button", name="Dispatch order").count() == 0
         assert south.post(f"/v1/orders/{second_order}/collected").is_success
         owner.get_by_role("button", name="Refresh logistics", exact=True).click()
@@ -666,6 +676,8 @@ def run():
         owner.get_by_text("Providing · In transit").wait_for()
         buyer.get_by_role("button", name="Refresh logistics", exact=True).click()
         buyer.get_by_role("button", name="Confirm delivery").click()
+        panel.get_by_text("Simulation · Released after delivery").wait_for()
+        print("PASS simulated M950 escrow and delivery release")
         with buyer.expect_download() as download:
             buyer.get_by_text("Download combined delivery receipt").click()
         receipt = download.value.path().read_text()
