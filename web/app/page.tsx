@@ -1,4 +1,5 @@
 "use client";
+import Navigation from "./navigation";
 import Machinery from "./machinery";
 import Workforce from "./workforce";
 import Accounting from "./accounting";
@@ -31,6 +32,8 @@ type Data = {
 };
 const cost = (v: unknown) => "M" + (Number(v) / 100).toFixed(2);
 const id = () => crypto.randomUUID();
+const countLabel = (n: number, label: string) =>
+  n + " " + label + (n === 1 ? "" : "s");
 function field(label: string, name: string, value = "", type = "text") {
   return (
     <label>
@@ -199,6 +202,14 @@ export default function Home() {
       "Soil tests",
     );
   if (data.profile) tabs.push("Learn", "Account");
+  tabs.unshift("Overview");
+  function navigate(x: string) {
+    if (!tabs.includes(x)) return;
+    go(x);
+    warn("");
+    show(undefined);
+    window.scrollTo(0, 0);
+  }
   async function command(path: string, body: object) {
     let code: string | undefined;
     await run(async () => {
@@ -253,420 +264,534 @@ export default function Home() {
     ["held", "confirmed"].includes(String(x.state)),
   ).length;
   return (
-    <main>
+    <main className="workspaceShell">
+      <Navigation
+        key={data.profile?.current ?? "demo"}
+        tabs={tabs}
+        current={tab}
+        busy={busy}
+        open={navigate}
+      />
       <header>
         {brand}
-        <nav>
-          {tabs.map((x) => (
+        <div className="sessionTools">
+          {data.profile && (
             <button
               disabled={busy}
-              key={x}
-              className={tab === x ? "active" : ""}
-              onClick={() => {
-                go(x);
-                warn("");
-                show(undefined);
-              }}
+              aria-current={tab === "Account" ? "page" : undefined}
+              onClick={() => navigate("Account")}
             >
-              {x}
+              Account
             </button>
-          ))}
-        </nav>
-        <button
-          disabled={busy}
-          onClick={() =>
-            run(async () => {
-              try {
-                await api("auth/logout", {});
-              } finally {
-                clearSession();
-              }
-            })
-          }
-        >
-          Sign out
-        </button>
-      </header>
-      <section className="banner">
-        <span>
-          LESOTHO &nbsp; / &nbsp;{" "}
-          {data.profile?.role.toUpperCase() || "DEMO WORKSPACE"}
-        </span>
-        <h1>{data.name}</h1>
-        <div>
-          {open} active orders{" "}
-          {data.manager ? " · " + data.lots.length + " stock lots" : ""}
+          )}
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                try {
+                  await api("auth/logout", {});
+                } finally {
+                  clearSession();
+                }
+              })
+            }
+          >
+            Sign out
+          </button>
         </div>
-      </section>
-      <div className="bar">
-        <h2>{tab}</h2>
-        <button
-          disabled={busy}
-          onClick={() =>
-            run(async () => {
-              show(undefined);
-              await refresh();
-              reloadLand((i) => i + 1);
-            })
-          }
-        >
-          Refresh
-        </button>
-      </div>
-      {notice}
-      <fieldset disabled={busy}>
-        {tab === "Finance" && care && data.profile && (
-          <Finance api={api} key={data.profile.current + landVersion} />
-        )}
-        {tab === "Logistics" && care && data.profile && (
-          <Logistics
-            api={api}
-            sites={data.sites}
-            districts={data.districts}
-            key={data.profile.current + landVersion}
-          />
-        )}
-        {tab === "Cooperatives" && care && data.profile && (
-          <Cooperatives
-            api={api}
-            refresh={refresh}
-            key={data.profile.current + landVersion}
-          />
-        )}
-        {tab === "Soil tests" && care && data.profile && (
-          <Labs api={api} key={data.profile.current + landVersion} />
-        )}
-        {tab === "Learn" && data.profile && (
-          <Learning
-            api={api}
-            locale={data.profile.locale}
-            key={data.profile.current + landVersion}
-          />
-        )}
-        {tab === "Weather" && (data.manager || worker) && data.profile && (
-          <Weather api={api} key={data.profile.current + landVersion} />
-        )}
-        {tab === "Districts" && data.profile && !worker && (
-          <Districts api={api} key={data.profile.current + landVersion} />
-        )}
-        {tab === "Machinery" && data.manager && data.profile && (
-          <Machinery api={api} key={data.profile.current + landVersion} />
-        )}
-        {tab === "Workforce" && data.manager && data.profile && (
-          <Workforce api={api} key={data.profile.current + landVersion} />
-        )}
-        {tab === "Accounting" && data.manager && data.profile && (
-          <Accounting api={api} key={data.profile.current + landVersion} />
-        )}
-        {tab === "Insights" && data.manager && data.profile && (
-          <Insights api={api} key={data.profile.current + landVersion} />
-        )}
-        {tab === "Account" && data.profile && (
-          <Account
-            key={data.profile.current}
-            p={data.profile}
-            sites={data.sites}
-            command={command}
-          />
-        )}
-        {tab === "Animal health" && care && data.profile && (
-          <Health
-            key={data.profile.current + landVersion}
-            api={api}
-            districts={data.districts}
-          />
-        )}
-        {tab === "Livestock" && data.profile && !worker && (
-          <Livestock
-            key={data.profile.current + landVersion}
-            api={api}
-            role={data.profile.role}
-          />
-        )}
-        {tab === "Production" && (data.manager || worker) && (
-          <Production
-            key={landVersion}
-            api={api}
-            refresh={refresh}
-            manager={data.manager}
-          />
-        )}
-        {tab === "Land" && data.manager && (
-          <Land
-            key={landVersion}
-            api={api}
-            refresh={refresh}
-            owner={data.profile?.role === "owner"}
-          />
-        )}
-        {tab === "Farm" && (
-          <>
-            {data.lots.map((l) => (
-              <article key={l.id}>
-                <span>
-                  {l.site} · {l.product}
-                </span>
-                <h2>{l.batch}</h2>
-                <div className="stats">
-                  <b>
-                    {l.free} free ({l.unit})
-                  </b>
-                  <b>{l.reserved} reserved</b>
-                  {!worker && <b>{l.available_packs} packs offered</b>}
-                </div>
-                {!!l.production_status && (
+      </header>
+      <div className="workspaceBody">
+        <section className="banner">
+          <span>
+            LESOTHO &nbsp; / &nbsp;{" "}
+            {data.profile?.role.toUpperCase() || "DEMO WORKSPACE"}
+          </span>
+          <h1>{data.name}</h1>
+          <div>
+            {worker
+              ? countLabel(data.lots.length, "assigned lot")
+              : countLabel(open, "active order")}
+            {data.manager
+              ? " · " + countLabel(data.lots.length, "stock lot")
+              : ""}
+          </div>
+          {tab !== "Overview" && (
+            <button
+              className="seeOverview"
+              disabled={busy}
+              onClick={() => navigate("Overview")}
+            >
+              View overview →
+            </button>
+          )}
+        </section>
+        <div className="bar">
+          <h2>{tab}</h2>
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                show(undefined);
+                await refresh();
+                reloadLand((i) => i + 1);
+              })
+            }
+          >
+            Refresh
+          </button>
+        </div>
+        {notice}
+        <fieldset disabled={busy}>
+          {tab === "Overview" && (
+            <>
+              <div className="summaryCards">
+                {(data.manager || worker) && (
+                  <button onClick={() => navigate("Farm")}>
+                    <span>Stock lots</span>
+                    <strong>{data.lots.length}</strong>View inventory →
+                  </button>
+                )}
+                {!worker && (
+                  <button onClick={() => navigate("Orders")}>
+                    <span>Active orders</span>
+                    <strong>{open}</strong>Review orders →
+                  </button>
+                )}
+                {data.manager && (
+                  <button onClick={() => navigate("Crops")}>
+                    <span>Crop forecasts</span>
+                    <strong>{data.forecasts.length}</strong>View crop plans →
+                  </button>
+                )}
+              </div>
+              <article>
+                <h3>What needs attention</h3>
+                {data.manager && !data.sites.length && (
+                  <p>Register your first farm to start recording production.</p>
+                )}
+                {open > 0 && !worker && (
                   <p>
-                    Measured batch · {l.production_status}. Record new output in
-                    Production.
+                    {data.orders.filter((x) => x.state === "held").length} held
+                    ·{" "}
+                    {data.orders.filter((x) => x.state === "confirmed").length}{" "}
+                    confirmed. Check collection dates in Orders.
                   </p>
                 )}
-                {(!worker || !l.production_status) && (
-                  <form
-                    className="grid"
-                    onSubmit={submit("lots/" + l.id + "/events", (v) => ({
-                      ...v,
-                      request_id: id(),
-                      occurred: new Date().toISOString(),
-                    }))}
-                  >
-                    <label>
-                      Movement
-                      <select
-                        name="kind"
-                        required
-                        defaultValue={l.production_status ? "" : "production"}
-                      >
-                        {l.production_status ? (
-                          <option value="" disabled>
-                            Choose a movement
-                          </option>
-                        ) : (
-                          <option value="production">Production</option>
-                        )}
-                        {!worker && (
-                          <>
-                            {(!l.production_status ||
-                              l.production_status === "released") && (
-                              <option value="direct_sale">Direct sale</option>
-                            )}
-                            <option value="loss">Loss</option>
-                            <option value="use">Household use</option>
-                          </>
-                        )}
-                      </select>
-                    </label>
-                    {field("Quantity in " + l.unit, "amount", "", "number")}
-                    <button>Record</button>
-                  </form>
+                {!open && !worker && <p>No active orders.</p>}
+                {worker && (
+                  <p>Use Production for daily records at your assigned site.</p>
                 )}
+                {data.manager &&
+                  data.lots.some((l) => l.production_status === "pending") && (
+                    <p>
+                      Review pending batches in Production before listing them.
+                    </p>
+                  )}
+                <div className="row">
+                  {data.manager && !data.sites.length && (
+                    <button onClick={() => navigate("Farm")}>
+                      Set up a farm
+                    </button>
+                  )}
+                  {tabs.includes("Production") && (
+                    <button onClick={() => navigate("Production")}>
+                      Record output
+                    </button>
+                  )}
+                  {tabs.includes("Market") && (
+                    <button onClick={() => navigate("Market")}>
+                      Find nearby produce
+                    </button>
+                  )}
+                  {care && (
+                    <button onClick={() => navigate("Cooperatives")}>
+                      Combine farm offers
+                    </button>
+                  )}
+                </div>
               </article>
-            ))}
-            {worker && data.lots.length === 0 && (
-              <article>No lots at your assigned site yet.</article>
-            )}
-            {!worker && (
-              <>
-                <details>
-                  <summary>Register a farm</summary>
-                  <form className="grid" onSubmit={submit("farms", (v) => v)}>
-                    {field("Farm name", "name")}
-                    {field("Village", "village")}
-                    <label>
-                      District
-                      <select name="district">
-                        {data.districts.map((d) => (
-                          <option key={d}>{d}</option>
-                        ))}
-                      </select>
-                    </label>
-                    {field("Private longitude", "lon", "", "number")}
-                    {field("Private latitude", "lat", "", "number")}
-                    {field("Public pickup area", "pickup")}
-                    {field("Pickup longitude", "pickup_lon", "", "number")}
-                    {field("Pickup latitude", "pickup_lat", "", "number")}
-                    <button>Save farm</button>
-                  </form>
-                </details>
-                {data.sites.length > 0 && (
-                  <details>
-                    <summary>Add a stock lot</summary>
+              {data.lots.length > 0 && (
+                <article>
+                  <h3>Latest stock lots</h3>
+                  {data.lots.slice(0, 5).map((l) => (
+                    <div key={l.id} className="lotLine">
+                      <b>
+                        {l.product} · {l.batch}
+                      </b>
+                      <div>
+                        {l.free} {l.unit} free · {l.reserved} reserved
+                      </div>
+                    </div>
+                  ))}
+                </article>
+              )}
+            </>
+          )}
+          {tab === "Finance" && care && data.profile && (
+            <Finance api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Logistics" && care && data.profile && (
+            <Logistics
+              api={api}
+              sites={data.sites}
+              districts={data.districts}
+              key={data.profile.current + landVersion}
+            />
+          )}
+          {tab === "Cooperatives" && care && data.profile && (
+            <Cooperatives
+              api={api}
+              refresh={refresh}
+              key={data.profile.current + landVersion}
+            />
+          )}
+          {tab === "Soil tests" && care && data.profile && (
+            <Labs api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Learn" && data.profile && (
+            <Learning
+              api={api}
+              locale={data.profile.locale}
+              key={data.profile.current + landVersion}
+            />
+          )}
+          {tab === "Weather" && (data.manager || worker) && data.profile && (
+            <Weather api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Districts" && data.profile && !worker && (
+            <Districts api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Machinery" && data.manager && data.profile && (
+            <Machinery api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Workforce" && data.manager && data.profile && (
+            <Workforce api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Accounting" && data.manager && data.profile && (
+            <Accounting api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Insights" && data.manager && data.profile && (
+            <Insights api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Account" && data.profile && (
+            <Account
+              key={data.profile.current}
+              p={data.profile}
+              sites={data.sites}
+              command={command}
+            />
+          )}
+          {tab === "Animal health" && care && data.profile && (
+            <Health
+              key={data.profile.current + landVersion}
+              api={api}
+              districts={data.districts}
+            />
+          )}
+          {tab === "Livestock" && data.profile && !worker && (
+            <Livestock
+              key={data.profile.current + landVersion}
+              api={api}
+              role={data.profile.role}
+            />
+          )}
+          {tab === "Production" && (data.manager || worker) && (
+            <Production
+              key={landVersion}
+              api={api}
+              refresh={refresh}
+              manager={data.manager}
+            />
+          )}
+          {tab === "Land" && data.manager && (
+            <Land
+              key={landVersion}
+              api={api}
+              refresh={refresh}
+              owner={data.profile?.role === "owner"}
+            />
+          )}
+          {tab === "Farm" && (
+            <>
+              {data.lots.map((l) => (
+                <article key={l.id}>
+                  <span>
+                    {l.site} · {l.product}
+                  </span>
+                  <h2>{l.batch}</h2>
+                  <div className="stats">
+                    <b>
+                      {l.free} free ({l.unit})
+                    </b>
+                    <b>{l.reserved} reserved</b>
+                    {!worker && <b>{l.available_packs} packs offered</b>}
+                  </div>
+                  {!!l.production_status && (
+                    <p>
+                      Measured batch · {l.production_status}. Record new output
+                      in Production.
+                    </p>
+                  )}
+                  {(!worker || !l.production_status) && (
                     <form
                       className="grid"
-                      onSubmit={submit("lots", (v) => ({
+                      onSubmit={submit("lots/" + l.id + "/events", (v) => ({
                         ...v,
-                        until: new Date(v.until).toISOString(),
+                        request_id: id(),
+                        occurred: new Date().toISOString(),
                       }))}
                     >
-                      {site}
-                      {products}
-                      {field("Unique batch name", "batch")}
-                      {field("Pack name", "pack", "tray")}
-                      {field("Base units per pack", "size", "30", "number")}
-                      {field(
-                        "Price in lisente",
-                        "price_minor",
-                        "6000",
-                        "number",
-                      )}
-                      {field(
-                        "Offer until (local)",
-                        "until",
-                        "",
-                        "datetime-local",
-                      )}
-                      <button>Create lot</button>
+                      <label>
+                        Movement
+                        <select
+                          name="kind"
+                          required
+                          defaultValue={l.production_status ? "" : "production"}
+                        >
+                          {l.production_status ? (
+                            <option value="" disabled>
+                              Choose a movement
+                            </option>
+                          ) : (
+                            <option value="production">Production</option>
+                          )}
+                          {!worker && (
+                            <>
+                              {(!l.production_status ||
+                                l.production_status === "released") && (
+                                <option value="direct_sale">Direct sale</option>
+                              )}
+                              <option value="loss">Loss</option>
+                              <option value="use">Household use</option>
+                            </>
+                          )}
+                        </select>
+                      </label>
+                      {field("Quantity in " + l.unit, "amount", "", "number")}
+                      <button>Record</button>
+                    </form>
+                  )}
+                </article>
+              ))}
+              {worker && data.lots.length === 0 && (
+                <article>No lots at your assigned site yet.</article>
+              )}
+              {!worker && (
+                <>
+                  <details>
+                    <summary>Register a farm</summary>
+                    <form className="grid" onSubmit={submit("farms", (v) => v)}>
+                      {field("Farm name", "name")}
+                      {field("Village", "village")}
+                      <label>
+                        District
+                        <select name="district">
+                          {data.districts.map((d) => (
+                            <option key={d}>{d}</option>
+                          ))}
+                        </select>
+                      </label>
+                      {field("Private longitude", "lon", "", "number")}
+                      {field("Private latitude", "lat", "", "number")}
+                      {field("Public pickup area", "pickup")}
+                      {field("Pickup longitude", "pickup_lon", "", "number")}
+                      {field("Pickup latitude", "pickup_lat", "", "number")}
+                      <button>Save farm</button>
                     </form>
                   </details>
-                )}
-              </>
-            )}
-          </>
-        )}
-        {tab === "Crops" && (
-          <>
-            <article>
-              <h3>Estimate a harvest</h3>
-              <p>Forecasts stay separate from stock for sale.</p>
-              <form className="grid" onSubmit={submit("forecasts", (v) => v)}>
-                {site}
-                {field("Field name", "field")}
-                {field("Hectares", "hectares", "", "number")}
-                <label>
-                  Crop
-                  <select name="product">
-                    <option value="MAIZE">Maize (kg)</option>
-                    <option value="CABBAGE">Cabbage (heads)</option>
-                  </select>
-                </label>
-                {field("Variety", "variety")}
-                {field("Quantity", "amount", "", "number")}
-                {field("Planting date", "planted", "", "date")}
-                {field("Harvest from", "start", "", "date")}
-                {field("Harvest to", "end", "", "date")}
-                <button>Save forecast</button>
-              </form>
-            </article>
-            {data.forecasts.map((f) => (
-              <article key={f.id}>
-                <b>
-                  {f.field} · {f.product} · {f.amount} {f.unit}
-                </b>
-                <p>
-                  {f.start} – {f.end}
-                </p>
-              </article>
-            ))}
-          </>
-        )}
-        {tab === "Market" && (
-          <>
-            <article>
-              <h3>Find nearby produce</h3>
-              <form
-                className="grid"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const v = Object.fromEntries(new FormData(e.currentTarget));
-                  show(undefined);
-                  run(async () => {
-                    const result = await api("search", v);
-                    quantity(Number(v.packs));
-                    show(result);
-                  });
-                }}
-              >
-                {products}
-                {field("Packs", "packs", "15", "number")}
-                {field("Radius (metres)", "metres", "20000", "number")}
-                {field("Longitude", "lon", "27.9", "number")}
-                {field("Latitude", "lat", "-28.9", "number")}
-                <button>Search nearby</button>
-              </form>
-            </article>
-            {offers?.length === 0 && (
-              <article>
-                No matching packs. Try a wider radius or smaller quantity.
-              </article>
-            )}
-            {offers?.map((a) => (
-              <article key={a.offer_id}>
-                <span>
-                  {a.km} KM · {a.available_packs} AVAILABLE
-                </span>
-                <h2>{a.area}</h2>
-                <p>
-                  {cost(a.price_minor)} per {a.pack_name} of {a.pack_size} ·{" "}
-                  {packs} packs for {cost(Number(a.price_minor) * packs)}
-                </p>
-                <button
-                  onClick={() =>
-                    run(async () => {
-                      await api("holds", {
-                        offer: a.offer_id,
-                        packs,
-                        price_minor: a.price_minor,
-                        size: a.pack_size,
-                        request_id: id(),
-                        checkout: id(),
-                      });
-                      show(undefined);
-                      await refresh();
-                      go("Orders");
-                    })
-                  }
-                >
-                  Reserve {packs} packs
-                </button>
-              </article>
-            ))}
-          </>
-        )}
-        {tab === "Orders" && (
-          <>
-            {!data.orders.length && <article>No orders yet.</article>}
-            {data.orders.map((o) => (
-              <article key={o.id}>
-                <span>
-                  {o.side} · {o.state}
-                </span>
-                <h2>
-                  {o.packs} packs · {o.product} · {cost(o.total_minor)}
-                </h2>
-                {o.state === "held" && (
-                  <p>Hold ends {new Date(o.until).toLocaleString()}</p>
-                )}
-                <small>{o.id}</small>
-                {o.side === "seller" && (
-                  <div className="row">
-                    {(o.state === "held"
-                      ? ["confirmed", "cancelled"]
-                      : o.state === "confirmed"
-                        ? ["collected", "disputed", "cancelled"]
-                        : []
-                    ).map((a) => (
-                      <button
-                        key={a}
-                        onClick={() => {
-                          if (confirm("Mark this order " + a + "?"))
-                            run(async () => {
-                              await api("orders/" + o.id + "/" + a, {});
-                              await refresh();
-                            });
-                        }}
+                  {data.sites.length > 0 && (
+                    <details>
+                      <summary>Add a stock lot</summary>
+                      <form
+                        className="grid"
+                        onSubmit={submit("lots", (v) => ({
+                          ...v,
+                          until: new Date(v.until).toISOString(),
+                        }))}
                       >
-                        Mark {a}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                        {site}
+                        {products}
+                        {field("Unique batch name", "batch")}
+                        {field("Pack name", "pack", "tray")}
+                        {field("Base units per pack", "size", "30", "number")}
+                        {field(
+                          "Price in lisente",
+                          "price_minor",
+                          "6000",
+                          "number",
+                        )}
+                        {field(
+                          "Offer until (local)",
+                          "until",
+                          "",
+                          "datetime-local",
+                        )}
+                        <button>Create lot</button>
+                      </form>
+                    </details>
+                  )}
+                </>
+              )}
+            </>
+          )}
+          {tab === "Crops" && (
+            <>
+              <article>
+                <h3>Estimate a harvest</h3>
+                <p>Forecasts stay separate from stock for sale.</p>
+                <form className="grid" onSubmit={submit("forecasts", (v) => v)}>
+                  {site}
+                  {field("Field name", "field")}
+                  {field("Hectares", "hectares", "", "number")}
+                  <label>
+                    Crop
+                    <select name="product">
+                      <option value="MAIZE">Maize (kg)</option>
+                      <option value="CABBAGE">Cabbage (heads)</option>
+                    </select>
+                  </label>
+                  {field("Variety", "variety")}
+                  {field("Quantity", "amount", "", "number")}
+                  {field("Planting date", "planted", "", "date")}
+                  {field("Harvest from", "start", "", "date")}
+                  {field("Harvest to", "end", "", "date")}
+                  <button>Save forecast</button>
+                </form>
               </article>
-            ))}
-          </>
-        )}
-      </fieldset>
-      <footer>
-        iFarm & RIT · Training data only · No funds are transferred
-      </footer>
+              {data.forecasts.map((f) => (
+                <article key={f.id}>
+                  <b>
+                    {f.field} · {f.product} · {f.amount} {f.unit}
+                  </b>
+                  <p>
+                    {f.start} – {f.end}
+                  </p>
+                </article>
+              ))}
+            </>
+          )}
+          {tab === "Market" && (
+            <>
+              <article>
+                <h3>Find nearby produce</h3>
+                <form
+                  className="grid"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = Object.fromEntries(new FormData(e.currentTarget));
+                    show(undefined);
+                    run(async () => {
+                      const result = await api("search", v);
+                      quantity(Number(v.packs));
+                      show(result);
+                    });
+                  }}
+                >
+                  {products}
+                  {field("Packs", "packs", "15", "number")}
+                  {field("Radius (metres)", "metres", "20000", "number")}
+                  {field("Longitude", "lon", "27.9", "number")}
+                  {field("Latitude", "lat", "-28.9", "number")}
+                  <button>Search nearby</button>
+                </form>
+              </article>
+              {offers?.length === 0 && (
+                <article>
+                  No single offer matches. Try a wider radius or fewer packs.
+                  {care && (
+                    <>
+                      <p>
+                        Cooperatives can combine matching packs from several
+                        farms. Check each pickup area and enter your quantity
+                        again.
+                      </p>
+                      <button onClick={() => navigate("Cooperatives")}>
+                        Check cooperative offers
+                      </button>
+                    </>
+                  )}
+                </article>
+              )}
+              {offers?.map((a) => (
+                <article key={a.offer_id}>
+                  <span>
+                    {a.km} KM · {a.available_packs} AVAILABLE
+                  </span>
+                  <h2>{a.area}</h2>
+                  <p>
+                    {cost(a.price_minor)} per {a.pack_name} of {a.pack_size} ·{" "}
+                    {packs} packs for {cost(Number(a.price_minor) * packs)}
+                  </p>
+                  <button
+                    onClick={() =>
+                      run(async () => {
+                        await api("holds", {
+                          offer: a.offer_id,
+                          packs,
+                          price_minor: a.price_minor,
+                          size: a.pack_size,
+                          request_id: id(),
+                          checkout: id(),
+                        });
+                        show(undefined);
+                        await refresh();
+                        go("Orders");
+                      })
+                    }
+                  >
+                    Reserve {packs} packs
+                  </button>
+                </article>
+              ))}
+            </>
+          )}
+          {tab === "Orders" && (
+            <>
+              {!data.orders.length && <article>No orders yet.</article>}
+              {data.orders.map((o) => (
+                <article key={o.id}>
+                  <span>
+                    {o.side} · {o.state}
+                  </span>
+                  <h2>
+                    {o.packs} packs · {o.product} · {cost(o.total_minor)}
+                  </h2>
+                  {o.state === "held" && (
+                    <p>Hold ends {new Date(o.until).toLocaleString()}</p>
+                  )}
+                  <small>{o.id}</small>
+                  {o.side === "seller" && (
+                    <div className="row">
+                      {(o.state === "held"
+                        ? ["confirmed", "cancelled"]
+                        : o.state === "confirmed"
+                          ? ["collected", "disputed", "cancelled"]
+                          : []
+                      ).map((a) => (
+                        <button
+                          key={a}
+                          onClick={() => {
+                            if (confirm("Mark this order " + a + "?"))
+                              run(async () => {
+                                await api("orders/" + o.id + "/" + a, {});
+                                await refresh();
+                              });
+                          }}
+                        >
+                          Mark {a}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </>
+          )}
+        </fieldset>
+        <footer>
+          iFarm & RIT · Training data only · No funds are transferred
+        </footer>
+      </div>
     </main>
   );
 }

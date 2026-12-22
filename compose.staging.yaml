@@ -1,0 +1,31 @@
+# Overlay for a dedicated disposable host. Use the project and env file in docs/STAGING.md.
+name: ifarm-staging
+services:
+  database:
+    restart: unless-stopped
+  api:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      IFARM_OPEN_METEO: "0"
+      IFARM_DEMO: "0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+  web:
+    ports: !override ["127.0.0.1:3190:3000"]
+    restart: unless-stopped
+    build:
+      args:
+        NEXT_PUBLIC_LAND_TILES: ""
+        NEXT_PUBLIC_LAND_ATTRIBUTION: ""
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "Promise.all(['/', '/service/health'].map(async p=>{const r=await fetch('http://127.0.0.1:3000'+p); if(!r.ok) throw Error('unhealthy'); await r.text()})).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      retries: 6
