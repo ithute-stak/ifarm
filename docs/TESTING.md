@@ -47,3 +47,5 @@ Revision 012 installs database/014_logistics.sql. tests/test_logistics.py checks
 Revision 013 applies database/015_finance.sql. tests/test_finance.py covers loan and insurance enquiries, explicit consent, access boundaries, withdrawal, expiry, concurrent retries, stale amounts, simulated declines and unresolved discrepancies. The phone-width browser journey uses a test reviewer and a collected cooperative order.
 
 Revision 014 installs database/016_weather.sql. tests/test_weather.py covers date bounds, alert thresholds, site isolation, per-account reads, revisions, harvest overlap, stale data and mocked provider responses. The browser test checks owner and worker views. Automated tests neither require nor contact a live forecast service.
+
+Revision 015 installs database/017_learning.sql. tests/test_learning.py checks progress, consent, retry behaviour, question isolation, withdrawal, expiry and competing replies. tests/browser_accounts.py switches languages, bookmarks and completes a lesson and checks the question and reply across two phone-sized sessions.

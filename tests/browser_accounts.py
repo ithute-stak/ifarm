@@ -387,6 +387,39 @@ def run():
         for page in (owner, staff):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS manual forecast and independent worker alerts")
+        with create_engine(os.environ["MIGRATION_URL"]).begin() as db:
+            db.execute(
+                text(
+                    "UPDATE ifarm.soil_provider SET extension_enabled=true WHERE title='Demo Adviser'"
+                )
+            )
+        owner.set_viewport_size({"width": 375, "height": 850})
+        owner.get_by_role("button", name="Learn", exact=True).click()
+        owner.get_by_label("Lesson language").select_option("st")
+        owner.get_by_text("Ho bala literei tsa mahe").wait_for()
+        owner.get_by_label("Lesson language").select_option("en")
+        owner.get_by_label("Search lessons").fill("egg trays")
+        owner.get_by_text("Save lesson", exact=True).click()
+        owner.get_by_text("Remove bookmark").wait_for()
+        owner.get_by_role("button", name="3", exact=True).click()
+        owner.get_by_text("Lesson completed", exact=True).wait_for()
+        owner.get_by_text("Ask an extension adviser").click()
+        owner.get_by_role("combobox", name="Extension adviser").select_option(
+            label="Demo Adviser"
+        )
+        owner.get_by_label("Your question").fill("What about loose eggs?")
+        owner.get_by_label("Share my question").check()
+        owner.get_by_text("Send question", exact=True).click()
+        owner.get_by_text("Withdraw question").wait_for()
+        adviser.get_by_role("button", name="Learn", exact=True).click()
+        adviser.get_by_label("Adviser reply").fill("Count them separately.")
+        adviser.get_by_text("Send reply", exact=True).click()
+        adviser.get_by_text("Saved.", exact=True).wait_for()
+        owner.get_by_text("Refresh lessons").click()
+        owner.get_by_text("Reply — Count them separately.").wait_for()
+        for page in (owner, adviser):
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS bilingual lesson, progress and private adviser reply")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

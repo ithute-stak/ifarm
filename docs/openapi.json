@@ -116,6 +116,40 @@
         "title": "Advice",
         "type": "object"
       },
+      "Answer": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "answer",
+            "title": "Action",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "ticket": {
+            "format": "uuid",
+            "title": "Ticket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "ticket",
+          "message"
+        ],
+        "title": "Answer",
+        "type": "object"
+      },
       "Apply": {
         "additionalProperties": false,
         "properties": {
@@ -190,6 +224,60 @@
           "until"
         ],
         "title": "Apply",
+        "type": "object"
+      },
+      "Ask": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "ask",
+            "title": "Action",
+            "type": "string"
+          },
+          "adviser": {
+            "format": "uuid",
+            "title": "Adviser",
+            "type": "string"
+          },
+          "consent": {
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "st"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "lesson": {
+            "maxLength": 40,
+            "title": "Lesson",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "lesson",
+          "language",
+          "adviser",
+          "message",
+          "consent"
+        ],
+        "title": "Ask",
         "type": "object"
       },
       "Authorise": {
@@ -301,6 +389,38 @@
           "end"
         ],
         "title": "Booking",
+        "type": "object"
+      },
+      "Bookmark": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "bookmark",
+            "title": "Action",
+            "type": "string"
+          },
+          "lesson": {
+            "maxLength": 40,
+            "title": "Lesson",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "lesson",
+          "saved"
+        ],
+        "title": "Bookmark",
         "type": "object"
       },
       "Boundary": {
@@ -2143,6 +2263,40 @@
         "title": "Quarantine",
         "type": "object"
       },
+      "Quiz": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "quiz",
+            "title": "Action",
+            "type": "string"
+          },
+          "choice": {
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Choice",
+            "type": "integer"
+          },
+          "lesson": {
+            "maxLength": 40,
+            "title": "Lesson",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "lesson",
+          "choice"
+        ],
+        "title": "Quiz",
+        "type": "object"
+      },
       "Receive": {
         "additionalProperties": false,
         "properties": {
@@ -2995,6 +3149,33 @@
         "title": "Withdraw",
         "type": "object"
       },
+      "WithdrawQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "withdraw",
+            "title": "Action",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "ticket": {
+            "format": "uuid",
+            "title": "Ticket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "ticket"
+        ],
+        "title": "WithdrawQuestion",
+        "type": "object"
+      },
       "api__finance__Review": {
         "additionalProperties": false,
         "properties": {
@@ -3324,7 +3505,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.13.0"
+    "version": "0.14.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4544,6 +4725,99 @@
         "summary": "Forecast",
         "tags": [
           "Land"
+        ]
+      }
+    },
+    "/v1/learning": {
+      "get": {
+        "operationId": "book_v1_learning_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book",
+        "tags": [
+          "Learning"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_learning_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "answer": "#/components/schemas/Answer",
+                    "ask": "#/components/schemas/Ask",
+                    "bookmark": "#/components/schemas/Bookmark",
+                    "quiz": "#/components/schemas/Quiz",
+                    "withdraw": "#/components/schemas/WithdrawQuestion"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Bookmark"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Quiz"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Ask"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Answer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WithdrawQuestion"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Learning"
         ]
       }
     },
