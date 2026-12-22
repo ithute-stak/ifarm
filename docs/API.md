@@ -174,3 +174,9 @@ GET /v1/logistics returns demo.issues scoped to the buyer and eligible reviewers
 - resolve_issue accepts escrow, reason and booking_state from the current case, decision and lines. Supply every allocation id exactly once with refund in whole lisente. Zero releases a share in full. On conflict refresh the case.
 
 See [the review walkthrough](DISPUTES.md) for permissions, outcomes and limitations.
+
+### Verified reviews
+
+GET /v1/reviews returns eligible transactions and the signed-in workspace's sent and received feedback. POST /v1/reviews takes request_id, kind (farm or carrier), target (sale or booking UUID), stars (integer 1–5), optional note (1–400 characters), and quality (integer 1–5, farm only). Repeat the original payload and request ID for a retry. A second review conflicts.
+
+Search offers, vehicle resources and buyer-visible freight bids include rating. Combined plans carry ratings keyed by offer ID outside the reservation token. A missing score is null. See [reviews](REVIEWS.md) for scope and averaging.

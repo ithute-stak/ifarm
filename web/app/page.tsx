@@ -1,4 +1,5 @@
 "use client";
+import Reviews, { Score, type Rating } from "./reviews";
 import NearbyPlans, { type Pickup, type SplitSearch } from "./nearby";
 import Navigation from "./navigation";
 import Machinery from "./machinery";
@@ -21,6 +22,7 @@ const Land = dynamic(() => import("./land"), { ssr: false });
 import { useState, FormEvent } from "react";
 import { Entry, Account, Recovery, type Profile } from "./accounts";
 type Row = Record<string, string | number>;
+type Offer = Row & { rating?: Rating | null };
 type Data = {
   profile: Profile | null;
   name: string;
@@ -57,12 +59,12 @@ export default function Home() {
     [err, warn] = useState(""),
     [busy, lock] = useState(false);
   const [tab, go] = useState("Market"),
-    [offers, setOffers] = useState<Row[]>(),
+    [offers, setOffers] = useState<Offer[]>(),
     [split, setSplit] = useState<SplitSearch>(),
     [packs, quantity] = useState(15);
   const [landVersion, reloadLand] = useState(0);
   const [backup, setBackup] = useState("");
-  function show(result: Row[] | undefined) {
+  function show(result: Offer[] | undefined) {
     setOffers(result);
     if (!result) setSplit(undefined);
   }
@@ -784,6 +786,7 @@ export default function Home() {
                     {a.km} KM · {a.available_packs} AVAILABLE
                   </span>
                   <h2>{a.area}</h2>
+                  <Score value={a.rating} />
                   <p>
                     {cost(a.price_minor)} per {a.pack_name} of {a.pack_size} ·{" "}
                     {packs} packs for {cost(Number(a.price_minor) * packs)}
@@ -813,6 +816,7 @@ export default function Home() {
           )}
           {tab === "Orders" && (
             <>
+              {(care || data.manager) && <Reviews key={String(data.profile?.current) + landVersion} api={api} />}
               {!data.orders.length && <article>No orders yet.</article>}
               {data.orders.map((o) => (
                 <article key={o.id}>

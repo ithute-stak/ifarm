@@ -2,6 +2,10 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 26 · Verified buyer reviews
+
+Open **Orders → View and write reviews** for farm and carrier feedback. Market and Logistics show averages with sample counts. See [how ratings work](docs/REVIEWS.md).
+
 ## Phase 25 · Buyer disputes and simulated refunds
 
 In **Logistics**, report a delivery problem before confirming receipt. An independent reviewer can refund all or part of each simulated allocation. See [disputes and evidence](docs/DISPUTES.md).

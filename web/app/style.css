@@ -497,3 +497,11 @@ label + p {
 .caseFile textarea, .deliveryPayment textarea { font: inherit; padding: .7rem; min-height: 6rem; width: 100%; min-width: 0; border-radius: .6rem; resize: vertical; }
 .caseFile label, .deliveryPayment label { margin: .8rem 0; }
 .deliveryPayment input[type=file] { width: 100%; min-width: 0; }
+
+.tradeScore { display: block; color: #235840; margin: .35rem 0; white-space: normal; overflow-wrap: anywhere; }
+.tradeReviews { overflow-wrap: anywhere; }
+.tradeReviews label { margin: .8rem 0; }
+.tradeReviews textarea { padding: .75rem; min-width: 0; width: 100%; resize: vertical; font: inherit; border: 1px solid #a8b9ad; border-radius: .6rem; }
+.reviewEvent { border-top: 1px solid #d8e2da; padding: .8rem 0; }
+.reviewEvent small { display: block; }
+.reviewEvent p { margin: .4rem 0; }
