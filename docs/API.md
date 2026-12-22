@@ -188,3 +188,13 @@ GET /v1/notifications returns unread and items for the authenticated account and
 ### Market intelligence
 
 GET /v1/market-intelligence returns districts, productionAllowed and products with four weeks ordered oldest first. A week's price is the mean of reviewed district medians in maloti per base unit. Change uses adjacent matched districts only. Coverage and matched count reporting districts. A district balance is wanted minus offered. Missing values are null or omitted. Production fields are omitted for buyers. See [market intelligence](MARKET_INTELLIGENCE.md).
+
+## Production planning
+
+Owners and managers can use these routes within their active workspace.
+
+- `GET /v1/planning` returns eligible sites, product units, recent usable output, reviewed market gaps and up to 50 saved plans.
+- `POST /v1/planning/preview` calculates a scenario without saving it. Supply the full period's yield and costs. Monetary inputs and calculated monetary results are integer lisente. Survey prices are in maloti.
+- `POST /v1/planning` accepts the same assumptions plus a UUID `request_id`. The server recalculates the snapshot. Reuse the key only for an identical retry.
+
+See [Production planning](PLANNING.md) for units and examples.

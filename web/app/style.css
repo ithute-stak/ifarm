@@ -539,3 +539,14 @@ label + p {
 .volume i { height: 9px; background: #297458; border-radius: 4px; }
 .volume.demand i { background: #bf7d22; }
 .volume b { text-align:right; }
+
+.planner { min-width: 0; overflow-wrap: anywhere; }
+.planner label, .planner select, .planner input { min-width: 0; max-width: 100%; }
+.planContext, .riskCase { border-radius: 14px; padding: 1rem; background: #eaf3e8; margin: 1rem 0; }
+.planContext small { display: block; margin: .5rem 0; }
+.planContext p, .riskCase p { margin: .5rem 0; }
+.projection { border-top: 1px solid #cbdbd2; padding-top: 1rem; }
+.planFigures { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(160px,100%),1fr)); gap: .6rem; margin: 1rem 0; }
+.planFigures div { background: #153e33; color: #e2efe7; padding: 1rem; border-radius: 12px; font-size: .88rem; }
+.planFigures b { display: block; margin-top: .4rem; font-size: 1.18rem; color: white; }
+.riskCase { background: #fff4d9; border-left: 4px solid #c49027; }

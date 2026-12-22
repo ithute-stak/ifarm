@@ -77,3 +77,7 @@ Revision 026 installs database/028_reviews.sql. tests/test_reviews.py covers buy
 Revision 027 installs database/029_notifications.sql. tests/test_notifications.py covers scoped worker weather, forecast replacement, planting, stock changes, personal read state, veterinary follow-ups and trade visibility. Chromium checks the review notification filter, persistence after refresh and opening Orders.
 
 Phase 28 uses existing schema revision 027. Market intelligence tests cover changing district participation, missing weeks, unit isolation, buyer and worker permissions and withdrawal after publication. Chromium publishes a synthetic five-seller, five-buyer survey in the disposable database and checks price, quantity gap, product selection and phone-width layout.
+
+## Phase 29
+
+Run `python -m pytest tests/test_planning.py` with the database fixture above. The mobile account workflow also calculates a weekly egg plan, checks the downside, saves and reloads the snapshot, reuses the inputs and verifies that changing to maize clears the egg assumptions.

@@ -484,6 +484,29 @@ def run():
             page.get_by_label("Survey product").select_option("MAIZE")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS mobile market intelligence, reviewed prices, missing weeks and restricted output")
+        module(owner, "Production planner")
+        owner.get_by_text("Quthing · 150 eggs more requested", exact=False).wait_for()
+        for label, value in [
+            ("Scenario name", "Weekly trays"), ("Period in days", "7"),
+            ("Sales target", "150"), ("Gross yield per laying hen", "6"),
+            ("Expected loss", "10"), ("Selling price per egg", "2"),
+            ("Input cost per laying hen", "5"), ("Fixed costs", "50"), ("Transport costs", "10"),
+        ]:
+            owner.get_by_label(label).fill(value)
+        owner.get_by_text("Calculate scenario", exact=True).click()
+        owner.get_by_text("28 laying hens", exact=True).wait_for()
+        owner.get_by_text("Downside profit · M16.00", exact=True).wait_for()
+        owner.get_by_text("Save scenario", exact=True).click()
+        owner.get_by_text("Scenario saved.", exact=True).wait_for()
+        owner.get_by_role("button", name="Refresh", exact=True).click()
+        owner.locator(".planner summary").filter(has_text="profit M100.00").click()
+        owner.get_by_text("Use assumptions in a new scenario").click()
+        assert owner.get_by_label("Sales target").input_value() == "150"
+        owner.get_by_label("Plan product").select_option("MAIZE")
+        owner.get_by_label("Gross yield per hectare").wait_for()
+        assert owner.get_by_label("Sales target").input_value() == ""
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS mobile production planner, saved scenario, downside and crop switch")
         module(owner, "Accounting")
         owner.get_by_label("Reporting month").fill("2025-03")
         owner.get_by_text("Cash profit and loss · 2025-03").wait_for()

@@ -6,6 +6,7 @@ import Navigation from "./navigation";
 import Machinery from "./machinery";
 import Workforce from "./workforce";
 import Accounting from "./accounting";
+import Planning from "./planning";
 import MarketIntelligence from "./market-intelligence";
 import Districts from "./districts";
 import Learning from "./learning";
@@ -203,7 +204,7 @@ export default function Home() {
   const care = data.profile && ["owner", "buyer"].includes(data.profile.role);
   if ((data.manager || worker) && data.profile) tabs.push("Weather");
   if (data.manager && data.profile)
-    tabs.push("Insights", "Accounting", "Workforce", "Machinery");
+    tabs.push("Production planner", "Insights", "Accounting", "Workforce", "Machinery");
   if (data.profile && !worker) tabs.push("Districts", "Market intelligence");
   if (care)
     tabs.push(
@@ -475,6 +476,9 @@ export default function Home() {
           )}
           {tab === "Weather" && (data.manager || worker) && data.profile && (
             <Weather api={api} key={data.profile.current + landVersion} />
+          )}
+          {tab === "Production planner" && data.manager && data.profile && (
+            <Planning api={api} key={data.profile.current + landVersion} open={navigate} />
           )}
           {tab === "Market intelligence" && data.profile && !worker && (
             <MarketIntelligence api={api} key={data.profile.current + landVersion} survey={() => navigate("Districts")} />

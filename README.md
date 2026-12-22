@@ -2,6 +2,10 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 29 · Production planning
+
+Open **Management → Production planner** to estimate the land or animals needed for a sales target, compare costs and test a lower yield and price. Try the [egg and maize examples](docs/PLANNING.md).
+
 ## Phase 28 · Agricultural market intelligence
 
 Open **Market intelligence** for four weeks of reviewed asking prices, demand, supply and role-restricted production summaries. See [how to read the comparisons](docs/MARKET_INTELLIGENCE.md).
