@@ -26,6 +26,10 @@ Open [Production](docs/PRODUCTION.md) to register flocks or herds, record feed, 
 
 Sign in with a farmer account and open **Livestock** to register an individual animal. Follow the [passport and sale walkthrough](docs/LIVESTOCK.md) with a separate buyer account. A transfer needs both confirmations and a manual review in the test database.
 
+## Animal health
+
+Open **Animal health** as a farmer owner or buyer to find a provider by district and species, share observations and view passport visits and follow-up dates. See the [veterinary pilot walkthrough](docs/HEALTH.md) for manual credential review and data sharing limits.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.

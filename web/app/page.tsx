@@ -1,4 +1,5 @@
 "use client";
+import Health from "./health";
 import Livestock from "./livestock";
 import Production from "./production";
 import dynamic from "next/dynamic";
@@ -173,6 +174,8 @@ export default function Home() {
       ? ["Farm", "Production"]
       : ["Market", "Orders"];
   if (data.profile && !worker) tabs.push("Livestock");
+  const care = data.profile && ["owner", "buyer"].includes(data.profile.role);
+  if (care) tabs.push("Animal health");
   if (data.profile) tabs.push("Account");
   async function command(path: string, body: object) {
     let code: string | undefined;
@@ -296,6 +299,13 @@ export default function Home() {
             p={data.profile}
             sites={data.sites}
             command={command}
+          />
+        )}
+        {tab === "Animal health" && care && data.profile && (
+          <Health
+            key={data.profile.current + landVersion}
+            api={api}
+            districts={data.districts}
           />
         )}
         {tab === "Livestock" && data.profile && !worker && (
