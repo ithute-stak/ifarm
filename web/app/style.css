@@ -415,3 +415,47 @@ label + p {
     break-inside: avoid;
   }
 }
+
+/* Workspace navigation and role-scoped summary */
+.workspaceShell {
+  max-width: 1320px;
+  display: grid;
+  grid-template-columns: 210px minmax(0,1fr);
+  grid-template-areas: "head head" "rail body";
+  gap: 0 28px;
+}
+.workspaceShell > header {grid-area:head;padding:14px 0}
+.workspaceBody {grid-area:body;min-width:0}
+.sessionTools {display:flex;align-items:center;gap:4px}
+.moduleRail {grid-area:rail;position:sticky;top:12px;align-self:start;overflow:auto;max-height:calc(100dvh - 24px);padding:0 8px 6px 0}
+.moduleList {display:block}
+.moduleList span {margin:19px 10px 5px;color:#59716b;font-size:11px}
+.moduleList button {display:block;width:100%;background:transparent;text-align:left;color:#254a3d;padding:8px 12px;font-size:15px}
+.moduleList button:hover,.sessionTools button[aria-current] {background:#e2eddf}
+.moduleList button[aria-current] {background:#103f36;color:white;box-shadow:inset 4px 0 #f7cb6e}
+.moduleToggle {display:none}
+.moduleDrawer {width:min(92vw,380px);max-height:90dvh;border:0;border-radius:18px;padding:20px;color:inherit}
+.moduleDrawer::backdrop {background:#0c281ec2}
+.moduleDrawer .row {justify-content:space-between;margin:0 0 15px}
+.moduleDrawer .moduleList button {padding:12px}
+.workspaceBody .banner {padding:24px 28px;overflow-wrap:anywhere}
+.workspaceBody .banner h1 {font-size:clamp(27px,4vw,44px);max-width:75%;margin:8px 0}
+.seeOverview {margin-top:14px;padding:8px 12px;background:#f7cb6e;color:#103f36}
+.seeOverview:hover {background:#ffe5a8}
+.summaryCards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px;margin-bottom:18px}
+.summaryCards button {background:white;border:1px solid #cbded0;color:#165744;text-align:left;padding:20px;border-radius:16px;font-size:14px}
+.summaryCards button:hover {background:#e6f2e5}
+.summaryCards strong {display:block;font:normal 36px Georgia,serif;margin-bottom:14px}
+.lotLine {display:flex;flex-wrap:wrap;justify-content:space-between;border-top:1px solid #dfebe3;padding:14px 0;gap:6px}
+@media(max-width:900px){
+  .workspaceShell {grid-template-columns:auto minmax(0,1fr);grid-template-areas:"toggle head" "body body";gap:0 10px}
+  .moduleRail {display:none}
+  .moduleToggle {display:block;grid-area:toggle;align-self:center;padding:10px;font-size:14px}
+  .workspaceBody .banner {padding:18px}
+  .workspaceShell > header {gap:3px}
+  .sessionTools button {padding:9px 5px}
+  .workspaceShell .logo {font-size:21px}
+  .summaryCards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .summaryCards button {padding:12px}
+  .summaryCards button:last-child:nth-child(odd) {grid-column:1/-1}
+}

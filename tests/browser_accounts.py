@@ -6,6 +6,13 @@ from uuid import uuid4
 from playwright.sync_api import sync_playwright
 
 
+def module(page, name):
+    toggle = page.get_by_role("button", name="Modules", exact=True)
+    if page.viewport_size["width"] <= 900:
+        toggle.click()
+    page.get_by_role("navigation").get_by_role("button", name=name, exact=True).click()
+
+
 def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
@@ -28,6 +35,12 @@ def run():
             return page, mail, secret
 
         owner, mail, password = create("farmer", 1180)
+        owner.get_by_role("searchbox", name="Find a module").fill("tractor")
+        assert owner.get_by_role("navigation").get_by_role("button").count() == 1
+        owner.get_by_role("button", name="Machinery", exact=True).click()
+        owner.get_by_text("Register a farm first.").wait_for()
+        module(owner, "Overview")
+        owner.get_by_text("Set up a farm").click()
         owner.get_by_text("Register a farm").click()
         for label, value in [
             ("Farm name", "Highland"),
@@ -42,7 +55,7 @@ def run():
         owner.get_by_text("Save farm").click()
         owner.get_by_text("Add a stock lot").wait_for()
         # Land workspace
-        owner.get_by_role("button", name="Land", exact=True).click()
+        module(owner, "Land")
         owner.locator(".plotMap").wait_for()
         owner.locator(".plotMap").click(position={"x": 130, "y": 140})
         owner.get_by_text("Undo point").click()
@@ -88,14 +101,14 @@ def run():
         staff.get_by_text("No lots at your assigned site yet.").wait_for()
         assert staff.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert staff.get_by_text("Register a farm").count() == 0
-        owner.get_by_role("button", name="Production", exact=True).click()
+        module(owner, "Production")
         owner.get_by_text("Register a flock or herd").click()
         owner.get_by_label("Group name").fill("Highland layers")
         owner.get_by_label("Opening headcount").fill("100")
         owner.get_by_label("Opening laying hens").fill("80")
         owner.get_by_text("Register group", exact=True).click()
         owner.get_by_text("Daily animal production").wait_for()
-        staff.get_by_role("button", name="Production", exact=True).click()
+        module(staff, "Production")
         staff.get_by_label("Feed used (kg)").fill("10")
         staff.get_by_label("Gross eggs").fill("93")
         staff.get_by_label("Rejected eggs").fill("3")
@@ -116,7 +129,7 @@ def run():
         owner.get_by_label("Amount (lisente)").fill("5000")
         owner.get_by_text("Save cash entry").click()
         owner.get_by_text("Costs M50.00").wait_for()
-        owner.get_by_role("button", name="Farm", exact=True).click()
+        module(owner, "Farm")
         owner.get_by_text("3 packs offered").wait_for()
         owner.get_by_text("Sign out").click()
         owner.get_by_label("Email", exact=True).fill(mail)
@@ -124,7 +137,7 @@ def run():
         owner.get_by_role("button", name="Sign in").click()
         owner.get_by_text("Add a stock lot").wait_for()
         owner.set_viewport_size({"width": 375, "height": 800})
-        owner.get_by_role("button", name="Livestock", exact=True).click()
+        module(owner, "Livestock")
         owner.get_by_text("Register an animal", exact=True).click()
         tag = str(uuid4())
         for label, value in [
@@ -147,7 +160,7 @@ def run():
         from sqlalchemy import create_engine, text
 
         vet, _, _ = create("buyer", 390)
-        vet.get_by_role("button", name="Animal health", exact=True).click()
+        module(vet, "Animal health")
         vet.get_by_text("Register as a veterinary provider").click()
         licence = str(uuid4())
         for label, val in [
@@ -168,7 +181,7 @@ def run():
                 ),
                 dict(licence=licence, email=reviewer_email),
             )
-        owner.get_by_role("button", name="Animal health", exact=True).click()
+        module(owner, "Animal health")
         owner.get_by_label("Service district").select_option("Leribe")
         owner.get_by_label("Verified provider").select_option(
             label="Sample Leribe · Leribe · cattle"
@@ -217,7 +230,7 @@ def run():
         for page in (owner, vet):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS provider application, referral, visit and schedule")
-        owner.get_by_role("button", name="Insights", exact=True).click()
+        module(owner, "Insights")
         owner.get_by_text("Research sharing is off.").wait_for()
         owner.get_by_text("Highland layers", exact=True).wait_for()
         owner.get_by_label("I agree to include").check()
@@ -239,7 +252,7 @@ def run():
                     ),
                     {"role": role, "title": title, "email": email},
                 )
-        owner.get_by_role("button", name="Soil tests", exact=True).click()
+        module(owner, "Soil tests")
         owner.get_by_label("Farm field").select_option(index=1)
         owner.get_by_role("combobox", name="Laboratory").select_option(
             label="Demo Soil Lab"
@@ -251,14 +264,14 @@ def run():
         owner.get_by_text("Request test", exact=True).click()
         owner.get_by_text("Mark collected", exact=True).click()
         owner.get_by_text("Collected", exact=True).wait_for()
-        lab.get_by_role("button", name="Soil tests", exact=True).click()
+        module(lab, "Soil tests")
         lab.get_by_text("Confirm receipt").click()
         lab.get_by_text("Record laboratory results").click()
         lab.get_by_label("Method reference").fill("Pilot A")
         lab.get_by_label("Reported pH").fill("6.5")
         lab.get_by_text("Submit report", exact=True).click()
         lab.get_by_text("pH 6.5", exact=True).wait_for()
-        adviser.get_by_role("button", name="Soil tests", exact=True).click()
+        module(adviser, "Soil tests")
         adviser.get_by_label("Feedback for farmer").fill("Pilot feedback")
         adviser.get_by_label("Review on").fill("2099-02-01")
         adviser.get_by_text("Send advice").click()
@@ -276,7 +289,7 @@ def run():
         member, _, _ = create("farmer", 390)
         buyer, _, _ = create("buyer", 390)
         title = "Leribe pilot " + str(uuid4())[:8]
-        owner.get_by_role("button", name="Cooperatives", exact=True).click()
+        module(owner, "Cooperatives")
         owner.get_by_text("Start a cooperative").click()
         owner.get_by_label("Public cooperative name").fill(title)
         owner.get_by_text("Create cooperative", exact=True).click()
@@ -284,7 +297,7 @@ def run():
         owner.get_by_text("Share offer", exact=True).click()
         owner.get_by_text("Stop sharing", exact=True).wait_for()
         for page in (member, buyer):
-            page.get_by_role("button", name="Cooperatives", exact=True).click()
+            module(page, "Cooperatives")
             page.locator("select").filter(
                 has=page.locator("option", has_text=title)
             ).select_option(label=title)
@@ -309,14 +322,14 @@ def run():
         for page in (owner, member, buyer):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS membership, shared stock, purchasing rounds and checkout")
-        owner.get_by_role("button", name="Logistics", exact=True).click()
+        module(owner, "Logistics")
         owner.get_by_text("List a vehicle or equipment").click()
         tractor = "Tractor " + str(uuid4())[:8]
         owner.get_by_label("Listing name").fill(tractor)
         owner.get_by_label("Hourly rate (lisente)").fill("5500")
         owner.get_by_text("Publish listing", exact=True).click()
         owner.get_by_text(tractor, exact=True).wait_for()
-        buyer.get_by_role("button", name="Logistics", exact=True).click()
+        module(buyer, "Logistics")
         service = buyer.locator("article").filter(has_text=tractor)
         service.get_by_text("Request equipment").click()
         service.get_by_label("Start time").fill("2098-02-01T08:00")
@@ -341,22 +354,22 @@ def run():
                 {"email": finance_email},
             )
         owner.get_by_role("button", name="Refresh", exact=True).click()
-        owner.get_by_role("button", name="Orders", exact=True).click()
+        module(owner, "Orders")
         for action in ["confirmed", "collected"]:
             owner.once("dialog", lambda d: d.accept())
             owner.get_by_text("Mark " + action, exact=True).click()
         owner.get_by_text("seller · collected", exact=True).wait_for()
-        owner.get_by_role("button", name="Finance", exact=True).click()
+        module(owner, "Finance")
         owner.locator('select[name="partner"]').select_option(label="Pilot lender")
         owner.get_by_label("Loan amount").fill("1500.25")
         owner.get_by_label("I agree to share this request").check()
         owner.get_by_text("Submit enquiry", exact=True).click()
         owner.get_by_text("Withdraw enquiry").wait_for()
-        reviewer.get_by_role("button", name="Finance", exact=True).click()
+        module(reviewer, "Finance")
         reviewer.get_by_text("Start review", exact=True).click()
         reviewer.get_by_text("Close without decision").click()
         reviewer.get_by_text("Saved in the pilot.").wait_for()
-        buyer.get_by_role("button", name="Finance", exact=True).click()
+        module(buyer, "Finance")
         buyer.locator('select[name="scenario"]').select_option("mismatch")
         buyer.get_by_text("Simulate M120.00", exact=True).click()
         buyer.get_by_text("Unresolved discrepancy").wait_for()
@@ -368,7 +381,7 @@ def run():
         for page in (owner, buyer, reviewer):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS synthetic finance review and discrepancy tracking")
-        owner.get_by_role("button", name="Weather", exact=True).click()
+        module(owner, "Weather")
         owner.get_by_text("Enter a daily forecast").click()
         for label, value in [
             ("Minimum (°C)", "-2"),
@@ -381,7 +394,7 @@ def run():
         owner.get_by_text("Low temperature", exact=True).wait_for()
         owner.get_by_text("Mark alert read").click()
         owner.get_by_text("Read by you").wait_for()
-        staff.get_by_role("button", name="Weather", exact=True).click()
+        module(staff, "Weather")
         staff.get_by_text("Mark alert read").wait_for()
         assert staff.get_by_text("Enter a daily forecast").count() == 0
         for page in (owner, staff):
@@ -394,7 +407,7 @@ def run():
                 )
             )
         owner.set_viewport_size({"width": 375, "height": 850})
-        owner.get_by_role("button", name="Learn", exact=True).click()
+        module(owner, "Learn")
         owner.get_by_label("Lesson language").select_option("st")
         owner.get_by_text("Ho bala literei tsa mahe").wait_for()
         owner.get_by_label("Lesson language").select_option("en")
@@ -411,7 +424,7 @@ def run():
         owner.get_by_label("Share my question").check()
         owner.get_by_text("Send question", exact=True).click()
         owner.get_by_text("Withdraw question").wait_for()
-        adviser.get_by_role("button", name="Learn", exact=True).click()
+        module(adviser, "Learn")
         adviser.get_by_label("Adviser reply").fill("Count them separately.")
         adviser.get_by_text("Send reply", exact=True).click()
         adviser.get_by_text("Saved.", exact=True).wait_for()
@@ -421,7 +434,7 @@ def run():
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS bilingual lesson, progress and private adviser reply")
         for page in (owner, adviser):
-            page.get_by_role("button", name="Districts", exact=True).click()
+            module(page, "Districts")
             page.get_by_role("button", name="Mafeteng").click()
             page.get_by_role("heading", name="Mafeteng · Chicken eggs").wait_for()
             page.get_by_label("District product").select_option("MAIZE")
@@ -441,7 +454,7 @@ def run():
             page.get_by_text("Sharing ended", exact=True).wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS district selection and voluntary seller and buyer surveys")
-        owner.get_by_role("button", name="Accounting", exact=True).click()
+        module(owner, "Accounting")
         owner.get_by_label("Reporting month").fill("2025-03")
         owner.get_by_text("Cash profit and loss · 2025-03").wait_for()
         owner.get_by_label("Cash category").fill("Wages")
@@ -465,9 +478,13 @@ def run():
         owner.get_by_label("Reporting month").fill("2025-03")
         owner.get_by_text("Over budget M20.50", exact=True).wait_for()
         assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        staff.get_by_role("button", name="Modules", exact=True).click()
         assert not staff.get_by_role("button", name="Accounting", exact=True).count()
+        assert not staff.get_by_role("button", name="Workforce", exact=True).count()
+        staff.keyboard.press("Escape")
+        staff.get_by_role("dialog").wait_for(state="hidden")
         print("PASS monthly cash, budget, period switching and worker isolation")
-        owner.get_by_role("button", name="Workforce", exact=True).click()
+        module(owner, "Workforce")
         owner.get_by_text("Register employee", exact=True).click()
         for label, value in [
             ("Staff number", "P-001"),
@@ -502,11 +519,11 @@ def run():
         owner.get_by_text("Post wages to cashbook", exact=True).click()
         owner.get_by_text("Payment recorded", exact=False).wait_for()
         assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        owner.get_by_role("button", name="Accounting", exact=True).click()
+        module(owner, "Accounting")
         owner.get_by_text("In M0.00 · Out M205.00", exact=True).wait_for()
         assert not staff.get_by_role("button", name="Workforce", exact=True).count()
         print("PASS employee, attendance, tasks, printable payslip and wages")
-        owner.get_by_role("button", name="Machinery", exact=True).click()
+        module(owner, "Machinery")
         owner.get_by_text("Register machinery", exact=True).click()
         owner.get_by_label("Equipment source").select_option(index=1)
         for label, value in [
@@ -537,7 +554,7 @@ def run():
         owner.get_by_label("Activity note").fill("Stopped")
         owner.get_by_text("Mark out of service", exact=True).click()
         owner.get_by_text("Out of service", exact=True).wait_for()
-        buyer.get_by_role("button", name="Logistics", exact=True).click()
+        module(buyer, "Logistics")
         buyer.get_by_text("Hiring · accepted").wait_for()
         listing = buyer.get_by_role("heading", name=tractor, exact=True)
         assert not listing.count()
@@ -547,8 +564,18 @@ def run():
         buyer.get_by_text("Refresh logistics").click()
         listing.wait_for()
         assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        owner.get_by_role("button", name="Accounting", exact=True).click()
+        module(owner, "Accounting")
         owner.get_by_text("In M0.00 · Out M120.00", exact=True).wait_for()
+        module(owner, "Overview")
+        owner.get_by_text("Latest stock lots").wait_for()
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        module(buyer, "Market")
+        buyer.get_by_label("Packs", exact=True).fill("99999")
+        buyer.get_by_text("Search nearby", exact=True).click()
+        buyer.get_by_text("Check cooperative offers").click()
+        buyer.get_by_label("Choose cooperative").select_option(label=title)
+        buyer.get_by_text("My cooperative orders").wait_for()
+        print("PASS overview, module search and cooperative fallback")
         print("PASS machinery valuation, fuel, cost, service and rental suspension")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")

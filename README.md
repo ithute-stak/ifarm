@@ -2,6 +2,12 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 19 · Pilot review
+
+Use **View overview** after sign-in for stock, active orders and crop plans. Find a module in the desktop sidebar or open **Modules** on a phone. When a single nearby seller cannot fill a request, check cooperative offers and review each pickup separately.
+
+Read the [18-phase review](docs/REVIEW.md) and [private staging checklist](docs/STAGING.md). Deployment is on hold pending a new VPS.
+
 ## Start locally
 
 Use Docker Compose v2 and Python 3. Run from the repository root on a new installation.
