@@ -619,6 +619,8 @@ def run():
         assert "destination=-28.9,28.401" in link.get_attribute("href")
         print("PASS pickup privacy, mobile route, trip costs and confirmed navigation")
         print("PASS private independent farms, split review and two pickups")
+        second_order = workspace(south)["orders"][0]["id"]
+        assert south.post("/v1/orders/" + second_order + "/confirmed").is_success
         module(owner, "Logistics")
         owner.get_by_text("List a vehicle or equipment").click()
         vehicle = "Bakkie " + str(uuid4())[:8]
@@ -631,6 +633,8 @@ def run():
         module(buyer, "Logistics")
         buyer.get_by_text("Compare carrier prices").click()
         buyer.get_by_label("Order for quotes").select_option(order)
+        buyer.get_by_role("button", name="Add South pickup").click()
+        buyer.get_by_text("Pickup sequence · 15 packs").wait_for()
         buyer.get_by_label("Destination district").select_option(label="Leribe")
         buyer.get_by_label("Collection from").fill("2098-02-02T08:00")
         buyer.get_by_label("Delivery by").fill("2098-02-02T09:30")
@@ -648,7 +652,28 @@ def run():
         buyer.get_by_text("Tracking reference LS-", exact=False).first.wait_for()
         for page in (owner, buyer):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        print("PASS mobile carrier invitation, fixed quote, award and tracking")
+        from test_health import sql
+
+        sql("UPDATE ifarm.booking SET starts_at=now()-interval '1 minute', "
+            "ends_at=now()+interval '1 hour' WHERE sale_id=:k", k=order)
+        assert north.post(f"/v1/orders/{order}/collected").is_success
+        owner.get_by_role("button", name="Refresh logistics", exact=True).click()
+        owner.get_by_text("1 of 2 pickups confirmed").wait_for()
+        assert owner.get_by_role("button", name="Dispatch order").count() == 0
+        assert south.post(f"/v1/orders/{second_order}/collected").is_success
+        owner.get_by_role("button", name="Refresh logistics", exact=True).click()
+        owner.get_by_role("button", name="Dispatch order").click()
+        owner.get_by_text("Providing · In transit").wait_for()
+        buyer.get_by_role("button", name="Refresh logistics", exact=True).click()
+        buyer.get_by_role("button", name="Confirm delivery").click()
+        with buyer.expect_download() as download:
+            buyer.get_by_text("Download combined delivery receipt").click()
+        receipt = download.value.path().read_text()
+        assert order in receipt and second_order in receipt
+        assert receipt.index("North pickup") < receipt.index("South pickup")
+        assert "Total packs 15" in receipt and "Agreed transport M50.00" in receipt
+        assert buyer.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS mobile multi-farm trip, quote, handovers and delivery receipt")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

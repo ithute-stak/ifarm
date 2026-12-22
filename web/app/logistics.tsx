@@ -12,7 +12,45 @@ type Resource = {
   busy: Slot[];
 };
 type Load = { id: string; pickup: string; packs: number; product: string };
+type Stop = {
+  pickup: string; product: string; packs: number; state: string;
+  sale: string | null; collected_at: string | null;
+};
+
+function Itinerary({ stops, cancelled }: { stops: Stop[]; cancelled?: boolean }) {
+  const done = stops.filter(s => s.collected_at).length;
+  return <section className="tripStops">
+    <strong>{done} of {stops.length} pickups confirmed</strong>
+    <ol>{stops.map((s,i) => <li key={i}>
+      <b>{s.pickup}</b> · {s.product} · {s.packs} packs
+      {s.sale && <small>Order {s.sale}</small>}
+      <small>{s.collected_at ? "Collected " + stamp(s.collected_at) :
+        s.state === "confirmed" ? (cancelled ? "Not collected on this trip" : "Awaiting handover") : s.state}</small>
+    </li>)}</ol>
+  </section>;
+}
+
+function Receipt({ job }: { job: Job }) {
+  if (!job.stops || !job.finished || job.state !== "completed") return null;
+  const lines = [
+    "iFarm | Combined delivery receipt", "Tracking " + job.reference,
+    "Vehicle " + job.name, "Destination " + job.destination,
+    ...job.stops.flatMap((s,i) => [
+      "", (i+1) + ". " + s.pickup + " | " + s.product + " | " + s.packs + " packs",
+      ...(s.sale ? ["Order " + s.sale] : []), "Collected " + s.collected_at,
+    ]),
+    "", "Total packs " + job.packs, "Agreed transport " + money(job.quote),
+    "Dispatched " + job.started, "Delivery confirmed " + job.finished,
+    "Proof of delivery only. Payment status is outside this pilot.",
+  ];
+  return <a download={job.reference + ".txt"}
+    href={"data:text/plain;charset=utf-8," + encodeURIComponent(lines.join("\n"))}>
+    Download combined delivery receipt
+  </a>;
+}
+
 type Job = Slot & {
+  stops?: Stop[];
   id: string;
   provider: boolean;
   name: string;
@@ -41,6 +79,7 @@ type Bid = {
   unavailable: boolean;
 };
 type FreightCall = Slot & {
+  stops?: Stop[];
   id: string;
   sale: string | null;
   district: string;
@@ -52,10 +91,16 @@ type FreightCall = Slot & {
 
 function Freight({ book, districts, save }: { book: Book; districts: string[]; save: Save }) {
   const [selected, choose] = useState("");
-  const orders = book.sales.filter(s => !book.calls.some(c => c.sale === s.id));
+  const [additional, setAdditional] = useState<string[]>([]);
+  const orders = book.sales.filter(s => !book.calls.some(c =>
+    c.sale === s.id || c.stops?.some(stop => stop.sale === s.id)
+  ));
   const order = orders.find(s => s.id === selected);
+  const route = [order, ...additional.map(id => orders.find(s => s.id === id))]
+    .filter((s): s is Load => !!s);
+  const total = route.reduce((sum,s) => sum + s.packs,0);
   const vehicles = book.resources.filter(r =>
-    !r.mine && r.kind === "vehicle" && order && (r.capacity ?? 0) >= order.packs
+    !r.mine && r.kind === "vehicle" && order && (r.capacity ?? 0) >= total
   );
   function invite(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -67,21 +112,21 @@ function Freight({ book, districts, save }: { book: Book; districts: string[]; s
       return;
     }
     void save({
-      action: "invite", sale: selected, vehicles, district: data.get("district"),
+      action: "invite", sale: selected, additional_sales: route.slice(1).map(s => s.id), vehicles, district: data.get("district"),
       start: new Date(String(data.get("start"))).toISOString(),
       end: new Date(String(data.get("end"))).toISOString(),
-    }, form).then(() => choose(""));
+    }, form).then(() => { choose(""); setAdditional([]); });
   }
   return <>
     <article>
       <h3>Delivery quotes</h3>
       {orders.length ? <details>
         <summary>Compare carrier prices</summary>
-        <p>Invite up to 20 vehicles for one confirmed order. Only invited providers see the pickup area, product, packs, delivery district and time window. Check weight and load suitability separately.</p>
+        <p>Select the first order, then add pickups in travel order. Invite up to 20 vehicles for one all-in quote each. Only invited providers see the pickup area, product, packs, delivery district and time window. Check weight and load suitability separately.</p>
         <form onSubmit={invite}>
           <div className="grid">
             <label>Order for quotes
-              <select required value={order?.id ?? ""} onChange={e => choose(e.target.value)}>
+              <select required value={order?.id ?? ""} onChange={e => { choose(e.target.value); setAdditional([]); }}>
                 <option value="">Choose order</option>
                 {orders.map(s => <option key={s.id} value={s.id}>
                   {s.pickup} · {s.packs} packs · {s.product} · {s.id.slice(0,8)}
@@ -97,7 +142,19 @@ function Freight({ book, districts, save }: { book: Book; districts: string[]; s
             <label>Collection from<input type="datetime-local" required name="start" /></label>
             <label>Delivery by<input type="datetime-local" required name="end" /></label>
           </div>
-          {order && <fieldset key={order.id}>
+          {order && orders.length > 1 && <section className="tripStops">
+            <h3>Pickup sequence · {total} packs</h3>
+            <ol>{route.map((s,i) => <li key={s.id}>
+              {s.pickup} · {s.product} · {s.packs} packs
+              {i > 0 && <button type="button" onClick={() =>
+                setAdditional(additional.filter(id => id !== s.id))}>Remove {s.pickup}</button>}
+            </li>)}</ol>
+            {route.length < 20 && orders.filter(s => !route.includes(s)).map(s =>
+              <button key={s.id} type="button" onClick={() => setAdditional([...additional,s.id])}>
+                Add {s.pickup} · {s.packs} packs · {s.product} · {s.id.slice(0,8)}
+              </button>)}
+          </section>}
+          {order && <fieldset key={route.map(s => s.id).join(",")}>
             <legend>Vehicles with enough pack capacity</legend>
             {!vehicles.length && <p>No suitable listings yet.</p>}
             {vehicles.map(r => <label key={r.id} className="carrierChoice">
@@ -112,8 +169,9 @@ function Freight({ book, districts, save }: { book: Book; districts: string[]; s
     </article>
     {book.calls.map(c => <article key={c.id}>
       <span>{c.sale ? "Compare offers · " + c.sale.slice(0,8) : "Carrier invitation"}</span>
-      <h3>{c.pickup} → {c.district}</h3>
-      <p>{c.product} · {c.packs} packs<br />{stamp(c.start)} – {stamp(c.end)}</p>
+      <h3>{c.stops ? c.stops.length + " pickups" : c.pickup} → {c.district}</h3>
+      {c.stops && <Itinerary stops={c.stops} />}
+      <p>{c.stops ? "Combined load" : c.product} · {c.packs} packs<br />{stamp(c.start)} – {stamp(c.end)}</p>
       {c.bids.map(b => <div key={b.id} className="freightBid">
         <strong>{b.vehicle} · {b.capacity} packs · {b.id.slice(0,8)}</strong>
         <p>{b.unavailable ? "Unavailable" : b.amount === null ? "Awaiting price" : money(b.amount) + " all in"}</p>
@@ -301,12 +359,19 @@ function Booking({ j, save }: { j: Job; save: Save }) {
       <p>
         {stamp(j.start)} – {stamp(j.end)}
       </p>
-      {vehicle && (
+      {j.stops && <>
+        <p>{j.packs} packs → {j.destination}</p>
+        <Itinerary stops={j.stops} cancelled={j.state === "cancelled"} />
+        {j.state === "cancelled" && j.stops.some(s => s.collected_at) &&
+          <p>Trip cancelled after a handover. Coordinate the collected goods directly with the other party.</p>}
+        <Receipt job={j} />
+      </>}
+      {vehicle && !j.stops && (
         <p>
           {j.product} · {j.packs} packs · {j.pickup} → {j.destination}
         </p>
       )}
-      {j.sale && <small>Order {j.sale}</small>}
+      {j.sale && !j.stops && <small>Order {j.sale}</small>}
       {j.reference && <small>Tracking reference {j.reference}</small>}
       {j.started && (
         <small>

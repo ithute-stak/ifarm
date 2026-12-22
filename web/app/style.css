@@ -479,3 +479,9 @@ label + p {
 .livestock .carrierChoice input { width: 1.3rem; height: 1.3rem; min-height: 0; flex: none; }
 .freightBid { border-top: 1px solid #d2dfd7; padding: 1rem 0; overflow-wrap: anywhere; }
 .freightBid form { margin-bottom: 1rem; }
+
+.tripStops { background: #f1f7f2; padding: 1rem; border-radius: 12px; margin: 1rem 0; overflow-wrap: anywhere; }
+.tripStops ol { padding-left: 1.4rem; }
+.tripStops li { margin: .7rem 0; }
+.tripStops small { display: block; }
+.tripStops button { display: block; margin: .5rem 0; white-space: normal; }

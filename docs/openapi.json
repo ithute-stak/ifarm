@@ -1666,6 +1666,15 @@
             "title": "Action",
             "type": "string"
           },
+          "additional_sales": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 19,
+            "title": "Additional Sales",
+            "type": "array"
+          },
           "district": {
             "maxLength": 100,
             "minLength": 1,
@@ -4650,7 +4659,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.22.0"
+    "version": "0.23.0"
   },
   "openapi": "3.1.0",
   "paths": {
