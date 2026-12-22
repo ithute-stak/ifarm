@@ -140,6 +140,46 @@
         "title": "Boundary",
         "type": "object"
       },
+      "Breeding": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "breeding",
+            "title": "Action",
+            "type": "string"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Notes",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "day",
+          "notes"
+        ],
+        "title": "Breeding",
+        "type": "object"
+      },
       "Cash": {
         "additionalProperties": false,
         "properties": {
@@ -386,6 +426,42 @@
         "title": "Daily",
         "type": "object"
       },
+      "Deal": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "confirm",
+              "cancel"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "deal": {
+            "format": "uuid",
+            "title": "Deal",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "deal"
+        ],
+        "title": "Deal",
+        "type": "object"
+      },
       "Edit": {
         "additionalProperties": false,
         "properties": {
@@ -431,6 +507,56 @@
           "pdf"
         ],
         "title": "Evidence",
+        "type": "object"
+      },
+      "ExtraTag": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "tag",
+            "title": "Action",
+            "type": "string"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "issuer": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "tag": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Tag",
+            "type": "string"
+          },
+          "tag_kind": {
+            "enum": [
+              "ear",
+              "rfid"
+            ],
+            "title": "Tag Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "tag_kind",
+          "issuer",
+          "tag",
+          "action",
+          "animal"
+        ],
+        "title": "ExtraTag",
         "type": "object"
       },
       "Farm": {
@@ -496,6 +622,79 @@
           "pickup_lat"
         ],
         "title": "Farm",
+        "type": "object"
+      },
+      "Finish": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "withdraw",
+              "close"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "listing": {
+            "format": "uuid",
+            "title": "Listing",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "listing"
+        ],
+        "title": "Finish",
+        "type": "object"
+      },
+      "Flag": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "flag",
+            "title": "Action",
+            "type": "string"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "lost",
+              "stolen",
+              "ownership dispute"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "reason"
+        ],
+        "title": "Flag",
         "type": "object"
       },
       "Forecast": {
@@ -846,6 +1045,65 @@
         "title": "Invitation",
         "type": "object"
       },
+      "Listing": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "list",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "closes": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "amount"
+        ],
+        "title": "Listing",
+        "type": "object"
+      },
       "Lot": {
         "additionalProperties": false,
         "properties": {
@@ -956,6 +1214,49 @@
         "title": "Movement",
         "type": "object"
       },
+      "Offer": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "bid",
+              "buy"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "listing": {
+            "format": "uuid",
+            "title": "Listing",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "listing",
+          "amount"
+        ],
+        "title": "Offer",
+        "type": "object"
+      },
       "PasswordChange": {
         "additionalProperties": false,
         "properties": {
@@ -981,6 +1282,39 @@
           "password"
         ],
         "title": "PasswordChange",
+        "type": "object"
+      },
+      "Photo": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "photo",
+            "title": "Action",
+            "type": "string"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "image": {
+            "maxLength": 2796204,
+            "title": "Image",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "image"
+        ],
+        "title": "Photo",
         "type": "object"
       },
       "Publish": {
@@ -1099,6 +1433,129 @@
           "code"
         ],
         "title": "Redemption",
+        "type": "object"
+      },
+      "Register": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "register",
+            "title": "Action",
+            "type": "string"
+          },
+          "breed": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Breed",
+            "type": "string"
+          },
+          "dam": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dam"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "estimated": {
+            "default": false,
+            "title": "Estimated",
+            "type": "boolean"
+          },
+          "evidence": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Evidence",
+            "type": "string"
+          },
+          "issuer": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "markings": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Markings",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "sex": {
+            "enum": [
+              "female",
+              "male"
+            ],
+            "title": "Sex",
+            "type": "string"
+          },
+          "sire": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sire"
+          },
+          "species": {
+            "enum": [
+              "cattle",
+              "sheep",
+              "goat",
+              "horse",
+              "donkey",
+              "pig",
+              "chicken"
+            ],
+            "title": "Species",
+            "type": "string"
+          },
+          "tag": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Tag",
+            "type": "string"
+          },
+          "tag_kind": {
+            "enum": [
+              "ear",
+              "rfid"
+            ],
+            "title": "Tag Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "tag_kind",
+          "issuer",
+          "tag",
+          "action",
+          "species",
+          "breed",
+          "sex",
+          "day",
+          "markings",
+          "evidence"
+        ],
+        "title": "Register",
         "type": "object"
       },
       "Registration": {
@@ -1273,6 +1730,53 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "Weight": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "weight",
+            "title": "Action",
+            "type": "string"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,7}|(?=[\\d.]{1,11}0*$)\\d{0,7}\\.\\d{0,3}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "day",
+          "weight"
+        ],
+        "title": "Weight",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1284,7 +1788,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2057,6 +2561,168 @@
         "summary": "Forecast",
         "tags": [
           "Land"
+        ]
+      }
+    },
+    "/v1/livestock": {
+      "get": {
+        "operationId": "book_v1_livestock_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book",
+        "tags": [
+          "Livestock"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_livestock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "bid": "#/components/schemas/Offer",
+                    "breeding": "#/components/schemas/Breeding",
+                    "buy": "#/components/schemas/Offer",
+                    "cancel": "#/components/schemas/Deal",
+                    "close": "#/components/schemas/Finish",
+                    "confirm": "#/components/schemas/Deal",
+                    "flag": "#/components/schemas/Flag",
+                    "list": "#/components/schemas/Listing",
+                    "photo": "#/components/schemas/Photo",
+                    "register": "#/components/schemas/Register",
+                    "tag": "#/components/schemas/ExtraTag",
+                    "weight": "#/components/schemas/Weight",
+                    "withdraw": "#/components/schemas/Finish"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Register"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExtraTag"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Weight"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Breeding"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Flag"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Photo"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Listing"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Offer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Finish"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Deal"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Livestock"
+        ]
+      }
+    },
+    "/v1/livestock/{animal}": {
+      "get": {
+        "operationId": "detail_v1_livestock__animal__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Animal",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Detail",
+        "tags": [
+          "Livestock"
         ]
       }
     },

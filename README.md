@@ -22,6 +22,10 @@ Open **Land** in an owner or manager workspace to map field boundaries, calculat
 
 Open [Production](docs/PRODUCTION.md) to register flocks or herds, record feed, output, deaths and harvests, review net stock and publish eligible packs. Farm cash totals use manual entries.
 
+## Livestock
+
+Sign in with a farmer account and open **Livestock** to register an individual animal. Follow the [passport and sale walkthrough](docs/LIVESTOCK.md) with a separate buyer account. A transfer needs both confirmations and a manual review in the test database.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.

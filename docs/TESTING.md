@@ -29,3 +29,5 @@ For the account and staff browser test, run PYTHONPATH=. IFARM_DEMO=1 python tes
 Revision 004 installs database/006_land.sql. The browser account check now exercises map clicks, field area, soil observations, PDF round trips and narrow layouts. Test the API file directory in disposable storage.
 
 Apply revision 005 for production. tests/test_production.py covers concurrent retries, group counts, harvests, pending stock, access and cash. The Chromium account check includes worker entry, manager release and dashboard totals.
+
+Revision 006 applies database/008_passports.sql. Run tests/test_passports.py against a disposable database with both test URLs configured. It checks tag uniqueness, photo handling, lineage, auction deadlines, simultaneous purchases, reported animals and access before and after review. The account browser test registers a cow, displays a QR and records weight at 375px width.
