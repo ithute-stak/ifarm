@@ -2439,6 +2439,62 @@
         "title": "Movement",
         "type": "object"
       },
+      "NearbyReservation": {
+        "additionalProperties": false,
+        "properties": {
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "metres": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 300000.0,
+            "title": "Metres",
+            "type": "integer"
+          },
+          "packs": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Packs",
+            "type": "integer"
+          },
+          "product": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Product",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "token": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "lon",
+          "lat",
+          "metres",
+          "packs",
+          "token",
+          "request_id"
+        ],
+        "title": "NearbyReservation",
+        "type": "object"
+      },
       "Offer": {
         "additionalProperties": false,
         "properties": {
@@ -4274,7 +4330,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.18.0"
+    "version": "0.20.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6233,6 +6289,88 @@
         "tags": [
           "Machinery"
         ]
+      }
+    },
+    "/v1/nearby/plans": {
+      "post": {
+        "operationId": "nearby_plans_v1_nearby_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Search"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nearby Plans"
+      }
+    },
+    "/v1/nearby/reserve": {
+      "post": {
+        "operationId": "nearby_reserve_v1_nearby_reserve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NearbyReservation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nearby Reserve"
       }
     },
     "/v1/orders/{order}/{state}": {
