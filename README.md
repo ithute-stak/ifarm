@@ -46,6 +46,10 @@ Open **Soil tests** as a farm owner to request a test for a mapped field. The [s
 
 Open **Cooperatives** with a registered owner or buyer account. Farm owners can start a group, approve members, share eligible offers and pool supply requests. Buyers can reserve compatible packs across farms. See the [cooperative walkthrough](docs/COOPERATIVES.md).
 
+## Transport and equipment hire
+
+Open **Logistics** to find vehicles or equipment by district, request a time slot and track handovers. Providers need an owner workspace with a farm site. See [Logistics](docs/LOGISTICS.md) for the pilot rules and limitations.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.

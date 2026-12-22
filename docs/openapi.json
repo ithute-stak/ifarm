@@ -232,6 +232,77 @@
         "title": "Authorise",
         "type": "object"
       },
+      "Booking": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "book",
+            "title": "Action",
+            "type": "string"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "price": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Price",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "resource": {
+            "format": "uuid",
+            "title": "Resource",
+            "type": "string"
+          },
+          "sale": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "resource",
+          "price",
+          "start",
+          "end"
+        ],
+        "title": "Booking",
+        "type": "object"
+      },
       "Boundary": {
         "additionalProperties": false,
         "properties": {
@@ -1510,65 +1581,6 @@
         "title": "Line",
         "type": "object"
       },
-      "Listing": {
-        "additionalProperties": false,
-        "properties": {
-          "action": {
-            "const": "list",
-            "title": "Action",
-            "type": "string"
-          },
-          "amount": {
-            "exclusiveMinimum": 0.0,
-            "maximum": 100000000000.0,
-            "title": "Amount",
-            "type": "integer"
-          },
-          "animal": {
-            "format": "uuid",
-            "title": "Animal",
-            "type": "string"
-          },
-          "closes": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Closes"
-          },
-          "request_id": {
-            "format": "uuid",
-            "title": "Request Id",
-            "type": "string"
-          },
-          "step": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "maximum": 100000000000.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Step"
-          }
-        },
-        "required": [
-          "request_id",
-          "animal",
-          "action",
-          "amount"
-        ],
-        "title": "Listing",
-        "type": "object"
-      },
       "Lot": {
         "additionalProperties": false,
         "properties": {
@@ -2546,6 +2558,66 @@
         "title": "Switch",
         "type": "object"
       },
+      "Transition": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "cancel",
+              "start",
+              "return",
+              "finish"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "booking": {
+            "format": "uuid",
+            "title": "Booking",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "booking"
+        ],
+        "title": "Transition",
+        "type": "object"
+      },
+      "Unlist": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "unlist",
+            "title": "Action",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "resource": {
+            "format": "uuid",
+            "title": "Resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "resource"
+        ],
+        "title": "Unlist",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2734,6 +2806,128 @@
         "title": "Report",
         "type": "object"
       },
+      "api__logistics__Listing": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "list",
+            "title": "Action",
+            "type": "string"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "kind": {
+            "enum": [
+              "vehicle",
+              "equipment"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Price",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "site": {
+            "format": "uuid",
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "site",
+          "kind",
+          "name",
+          "price"
+        ],
+        "title": "Listing",
+        "type": "object"
+      },
+      "api__passports__Listing": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "list",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000000.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "animal": {
+            "format": "uuid",
+            "title": "Animal",
+            "type": "string"
+          },
+          "closes": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "required": [
+          "request_id",
+          "animal",
+          "action",
+          "amount"
+        ],
+        "title": "Listing",
+        "type": "object"
+      },
       "api__production__Report": {
         "additionalProperties": false,
         "properties": {
@@ -2771,7 +2965,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.10.0"
+    "version": "0.11.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3941,7 +4135,7 @@
                     "close": "#/components/schemas/Finish",
                     "confirm": "#/components/schemas/Deal",
                     "flag": "#/components/schemas/Flag",
-                    "list": "#/components/schemas/Listing",
+                    "list": "#/components/schemas/api__passports__Listing",
                     "photo": "#/components/schemas/Photo",
                     "register": "#/components/schemas/Register",
                     "tag": "#/components/schemas/ExtraTag",
@@ -3970,7 +4164,7 @@
                     "$ref": "#/components/schemas/Photo"
                   },
                   {
-                    "$ref": "#/components/schemas/Listing"
+                    "$ref": "#/components/schemas/api__passports__Listing"
                   },
                   {
                     "$ref": "#/components/schemas/Offer"
@@ -4062,6 +4256,99 @@
         "summary": "Detail",
         "tags": [
           "Livestock"
+        ]
+      }
+    },
+    "/v1/logistics": {
+      "get": {
+        "operationId": "book_v1_logistics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book",
+        "tags": [
+          "Logistics"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_logistics_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "accept": "#/components/schemas/Transition",
+                    "book": "#/components/schemas/Booking",
+                    "cancel": "#/components/schemas/Transition",
+                    "finish": "#/components/schemas/Transition",
+                    "list": "#/components/schemas/api__logistics__Listing",
+                    "return": "#/components/schemas/Transition",
+                    "start": "#/components/schemas/Transition",
+                    "unlist": "#/components/schemas/Unlist"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/api__logistics__Listing"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Unlist"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Booking"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Transition"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Logistics"
         ]
       }
     },

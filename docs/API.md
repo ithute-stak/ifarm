@@ -82,3 +82,7 @@ GET /v1/labs returns the current owner's fields, directory and requests or an as
 ## Cooperatives
 
 GET /v1/cooperatives returns the directory, the current account's eligible offers and applications, shared market, member purchasing rounds and buyer reservations. POST /v1/cooperatives accepts create, apply, accept, decline, leave, share, unshare, open, pledge, close and checkout. Reuse request_id only for an identical retry. Each checkout line supplies the offer UUID, pack count, price in lisente and pack size. The response contains the shared checkout id and individual order IDs. See [Cooperatives](COOPERATIVES.md) for the walkthrough.
+
+## Transport and equipment hire
+
+GET /v1/logistics returns public listings and reserved windows, eligible confirmed purchases and participating bookings. POST /v1/logistics takes a fresh UUID request_id and one of list, unlist, book, accept, cancel, start, return or finish. Keep the same key and payload for retries. Send timestamps with offsets, hourly price in lisente and a sale UUID and destination district for transport. The result id identifies a resource or booking. See [Logistics](LOGISTICS.md).
