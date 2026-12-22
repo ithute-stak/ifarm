@@ -280,6 +280,100 @@
         "title": "Ask",
         "type": "object"
       },
+      "AssignTask": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "assign",
+            "title": "Action",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "employee": {
+            "format": "uuid",
+            "title": "Employee",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "employee",
+          "action",
+          "day",
+          "title"
+        ],
+        "title": "AssignTask",
+        "type": "object"
+      },
+      "Attendance": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "attendance",
+            "title": "Action",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "employee": {
+            "format": "uuid",
+            "title": "Employee",
+            "type": "string"
+          },
+          "overtime": {
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Overtime",
+            "type": "integer"
+          },
+          "regular": {
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Regular",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 2147483646.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "employee",
+          "action",
+          "day",
+          "regular",
+          "overtime",
+          "revision"
+        ],
+        "title": "Attendance",
+        "type": "object"
+      },
       "Authorise": {
         "additionalProperties": false,
         "properties": {
@@ -737,6 +831,39 @@
           "round"
         ],
         "title": "Close",
+        "type": "object"
+      },
+      "CompleteTask": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "complete",
+            "title": "Action",
+            "type": "string"
+          },
+          "employee": {
+            "format": "uuid",
+            "title": "Employee",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "task": {
+            "format": "uuid",
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "employee",
+          "action",
+          "task"
+        ],
+        "title": "CompleteTask",
         "type": "object"
       },
       "Create": {
@@ -1770,6 +1897,58 @@
         "title": "Invitation",
         "type": "object"
       },
+      "IssueSlip": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "issue",
+            "title": "Action",
+            "type": "string"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "employee": {
+            "format": "uuid",
+            "title": "Employee",
+            "type": "string"
+          },
+          "gross": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000.0,
+            "title": "Gross",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 2147483646.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "employee",
+          "action",
+          "day",
+          "revision",
+          "gross",
+          "confirmed"
+        ],
+        "title": "IssueSlip",
+        "type": "object"
+      },
       "Limits": {
         "additionalProperties": false,
         "properties": {
@@ -2258,6 +2437,50 @@
           "deadline"
         ],
         "title": "Open",
+        "type": "object"
+      },
+      "PaidSlip": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "paid",
+            "title": "Action",
+            "type": "string"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "employee": {
+            "format": "uuid",
+            "title": "Employee",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "slip": {
+            "format": "uuid",
+            "title": "Slip",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "employee",
+          "action",
+          "day",
+          "slip",
+          "confirmed"
+        ],
+        "title": "PaidSlip",
         "type": "object"
       },
       "PasswordChange": {
@@ -2840,6 +3063,104 @@
           "evidence"
         ],
         "title": "Register",
+        "type": "object"
+      },
+      "RegisterEmployee": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "register",
+            "title": "Action",
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "hourly",
+              "monthly"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "farm": {
+            "format": "uuid",
+            "title": "Farm",
+            "type": "string"
+          },
+          "job": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Job",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "casual",
+              "permanent"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Number",
+            "type": "string"
+          },
+          "overtime_rate": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Overtime Rate",
+            "type": "integer"
+          },
+          "rate": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Rate",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "farm",
+          "number",
+          "name",
+          "job",
+          "day",
+          "kind",
+          "basis",
+          "rate",
+          "overtime_rate"
+        ],
+        "title": "RegisterEmployee",
         "type": "object"
       },
       "Registration": {
@@ -3724,7 +4045,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.16.0"
+    "version": "0.17.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6161,6 +6482,149 @@
         "summary": "Save",
         "tags": [
           "Farm weather"
+        ]
+      }
+    },
+    "/v1/workforce": {
+      "get": {
+        "operationId": "current_v1_workforce_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Current",
+        "tags": [
+          "Workforce"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_workforce_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "assign": "#/components/schemas/AssignTask",
+                    "attendance": "#/components/schemas/Attendance",
+                    "complete": "#/components/schemas/CompleteTask",
+                    "issue": "#/components/schemas/IssueSlip",
+                    "paid": "#/components/schemas/PaidSlip",
+                    "register": "#/components/schemas/RegisterEmployee"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/RegisterEmployee"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Attendance"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AssignTask"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CompleteTask"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IssueSlip"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PaidSlip"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Workforce"
+        ]
+      }
+    },
+    "/v1/workforce/{month}": {
+      "get": {
+        "operationId": "book_v1_workforce__month__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book",
+        "tags": [
+          "Workforce"
         ]
       }
     },
