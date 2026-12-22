@@ -30,6 +30,10 @@ Sign in with a farmer account and open **Livestock** to register an individual a
 
 Open **Animal health** as a farmer owner or buyer to find a provider by district and species, share observations and view passport visits and follow-up dates. See the [veterinary pilot walkthrough](docs/HEALTH.md) for manual credential review and data sharing limits.
 
+## Clinic pharmacy
+
+A verified provider can open **Animal health → Stock by batch** to receive fictional products, quarantine a batch and authorise stock for an active referral. See [Clinic pharmacy](docs/PHARMACY.md) for the training workflow and livestock holds.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.

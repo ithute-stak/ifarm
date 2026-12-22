@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { Inventory, Dispensing, type Pharmacy } from "./pharmacy";
 type Entry = { id: string; name: string; species: string };
 type Book = {
   today: string;
@@ -29,9 +30,13 @@ export default function Health({
   api,
   districts,
 }: {
-  api: (path: string, body?: object) => Promise<Book | { id: string }>;
+  api: (
+    path: string,
+    body?: object,
+  ) => Promise<Book | Pharmacy | { id: string }>;
   districts: string[];
 }) {
+  const [stock, inventory] = useState<Pharmacy>();
   const [book, set] = useState<Book>(),
     [busy, lock] = useState(true),
     [message, tell] = useState("");
@@ -47,13 +52,29 @@ export default function Health({
         const data = JSON.stringify(body);
         if (data !== retry.current.data)
           retry.current = { data, key: crypto.randomUUID() };
-        await api("health", { ...body, request_id: retry.current.key });
+        await api(
+          "action" in body &&
+            [
+              "receive",
+              "quarantine",
+              "authorise",
+              "dispense",
+              "cancel",
+            ].includes(String(body.action))
+            ? "pharmacy"
+            : "health",
+          { ...body, request_id: retry.current.key },
+        );
         saved = true;
         retry.current = { data: "", key: "" };
         form?.reset();
       }
       const result = await api("health");
-      if ("today" in result) set(result);
+      if ("inbox" in result) {
+        const ledger = await api("pharmacy");
+        if ("enabled" in ledger) inventory(ledger);
+        set(result);
+      }
       if (saved) tell("Saved.");
     } catch (e) {
       set(undefined);
@@ -71,7 +92,8 @@ export default function Health({
       const form = e.currentTarget;
       const data: Record<string, unknown> = { action, ...extra };
       for (const [k, v] of new FormData(form))
-        if (v !== "") data[k] = k === "consent" ? true : v;
+        if (v !== "")
+          data[k] = k === "consent" ? true : k === "packs" ? Number(v) : v;
       void load(data, form);
     };
   }
@@ -252,6 +274,7 @@ export default function Health({
               ))}
             </article>
           )}
+          {stock?.enabled && <Inventory stock={stock} submit={submit} />}
           {!!book.inbox.length && <h2>Provider inbox</h2>}
           {book.inbox.map((c) => (
             <article key={c.id}>
@@ -259,48 +282,59 @@ export default function Health({
                 {c.priority} · {c.species}
               </span>
               <p>{c.notes}</p>
-              <form onSubmit={submit("review", { referral: c.id })}>
-                <label>
-                  Private assessment for the referring workspace
-                  <input name="assessment" required maxLength={500} />
-                </label>
-                <div className="grid">
+              <p>
+                Recording a vaccination or treatment blocks sales and cancels
+                pending transfers until review.
+              </p>
+              {stock?.enabled && (
+                <Dispensing stock={stock} referral={c.id} submit={submit} />
+              )}
+              {!(
+                stock?.enabled && stock.orders.some((q) => q.referral === c.id)
+              ) && (
+                <form onSubmit={submit("review", { referral: c.id })}>
                   <label>
-                    Visit type
-                    <select name="kind">
-                      <option>examination</option>
-                      <option>vaccination</option>
-                      <option>treatment</option>
-                    </select>
+                    Private assessment for the referring workspace
+                    <input name="assessment" required maxLength={500} />
                   </label>
-                  <label>
-                    Visit date
-                    <input
-                      required
-                      name="day"
-                      type="date"
-                      max={book.today}
-                      defaultValue={book.today}
-                    />
-                  </label>
-                  <label>
-                    Follow-up date (optional)
-                    <input type="date" name="due" />
-                  </label>
-                </div>
-                <p>
-                  <label>
-                    Passport entry shared with future owners
-                    <input
-                      name="record"
-                      required
-                      maxLength={500}
-                      placeholder="Sample procedure or product and batch. No personal details."
-                    />
-                  </label>
-                </p>
-                <button>Save visit and close referral</button>
-              </form>
+                  <div className="grid">
+                    <label>
+                      Visit type
+                      <select name="kind">
+                        <option>examination</option>
+                        <option>vaccination</option>
+                        <option>treatment</option>
+                      </select>
+                    </label>
+                    <label>
+                      Visit date
+                      <input
+                        required
+                        name="day"
+                        type="date"
+                        max={book.today}
+                        defaultValue={book.today}
+                      />
+                    </label>
+                    <label>
+                      Follow-up date (optional)
+                      <input type="date" name="due" />
+                    </label>
+                  </div>
+                  <p>
+                    <label>
+                      Passport entry shared with future owners
+                      <input
+                        name="record"
+                        required
+                        maxLength={500}
+                        placeholder="Sample procedure or product and batch. No personal details."
+                      />
+                    </label>
+                  </p>
+                  <button>Save visit and close referral</button>
+                </form>
+              )}
             </article>
           ))}
           <article>
