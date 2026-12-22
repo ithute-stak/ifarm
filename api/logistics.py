@@ -54,6 +54,7 @@ class FreightInvite(Command):
     action: Literal["invite"]
     vehicles: list[UUID] = Field(min_length=1, max_length=20)
     sale: UUID
+    additional_sales: list[UUID] = Field(default_factory=list, max_length=19)
     district: Name
     start: AwareDatetime
     end: AwareDatetime
@@ -77,8 +78,22 @@ class FreightClose(Command):
 
 @router.get("")
 def book(db: DB):
-    data = db.scalar(text("SELECT ifarm.logistics_book()"))
-    data["calls"] = db.scalar(text("SELECT ifarm.freight_board()"))
+    data, calls, manifests = db.execute(text(
+        "SELECT ifarm.logistics_book(), ifarm.freight_board(), ifarm.manifests()"
+    )).one()
+    data["calls"] = calls
+    reserved = set()
+    for entry in calls + data["bookings"]:
+        stops = manifests.get(entry["id"])
+        if not stops:
+            continue
+        entry["stops"] = stops
+        entry["packs"] = sum(stop["packs"] for stop in stops)
+        if "state" in entry:
+            entry["collected"] = all(stop["state"] == "collected" for stop in stops)
+            if entry["state"] != "cancelled":
+                reserved.update(stop["sale"] for stop in stops)
+    data["sales"] = [s for s in data["sales"] if s["id"] not in reserved]
     return data
 
 
@@ -90,7 +105,9 @@ def save(
     ],
     db: DB,
 ):
-    data = body.model_dump_json()
+    # Preserve the original single-order replay fingerprint.
+    omit = {"additional_sales"} if isinstance(body, FreightInvite) and not body.additional_sales else set()
+    data = body.model_dump_json(exclude=omit)
     statement = (
         "SELECT ifarm.freight_save(:req,:hash,CAST(:body AS jsonb))"
         if isinstance(body, (FreightInvite, FreightPrice, FreightWithdraw, FreightClose))
