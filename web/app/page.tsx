@@ -1,4 +1,5 @@
 "use client";
+import Labs from "./labs";
 import Insights from "./insights";
 import Health from "./health";
 import Livestock from "./livestock";
@@ -177,7 +178,7 @@ export default function Home() {
   if (data.profile && !worker) tabs.push("Livestock");
   const care = data.profile && ["owner", "buyer"].includes(data.profile.role);
   if (data.manager && data.profile) tabs.push("Insights");
-  if (care) tabs.push("Animal health");
+  if (care) tabs.push("Animal health", "Soil tests");
   if (data.profile) tabs.push("Account");
   async function command(path: string, body: object) {
     let code: string | undefined;
@@ -295,6 +296,9 @@ export default function Home() {
       </div>
       {notice}
       <fieldset disabled={busy}>
+        {tab === "Soil tests" && care && data.profile && (
+          <Labs api={api} key={data.profile.current + landVersion} />
+        )}
         {tab === "Insights" && data.manager && data.profile && (
           <Insights api={api} key={data.profile.current + landVersion} />
         )}

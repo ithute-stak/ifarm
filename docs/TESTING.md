@@ -37,3 +37,5 @@ Revision 007 applies database/009_health.sql. tests/test_health.py covers owner 
 Revision 008 applies database/010_pharmacy.sql. tests/test_pharmacy.py covers clinic isolation, stock contention, retry safety, quarantine, expiry, consent withdrawal, cancellation, sale blocks and manual release. The browser journey verifies a two-pack receipt, authorisation and one-pack issue with an owner-visible passport entry.
 
 Revision 009 applies database/011_insights.sql. tests/test_insights.py verifies incomplete weeks, seven-day estimates, crop windows, owner and manager access, small and dominated cohorts, stale choices, independent review, expiry and withdrawal. Chromium exercises the Insights tab and consent controls at 375px.
+
+Revision 010 applies database/012_labs.sql. tests/test_labs.py checks consent, participant isolation, sequence, version races, corrections, expiry and revocation. The Chromium account journey uses three separate sessions and MIGRATION_URL on an isolated test database to enrol two synthetic providers.
