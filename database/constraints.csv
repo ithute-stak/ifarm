@@ -1,0 +1,402 @@
+relation,constraint_name,definition
+account,account_issuer_subject_key,"UNIQUE (issuer, subject)"
+account,account_pkey,PRIMARY KEY (id)
+advice,advice_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+advice,advice_org_id_id_key,"UNIQUE (org_id, id)"
+advice,advice_org_id_lab_report_id_fkey,"FOREIGN KEY (org_id, lab_report_id) REFERENCES ifarm.lab_report(org_id, id)"
+advice,advice_pkey,PRIMARY KEY (id)
+advice,advice_reviewer_id_fkey,FOREIGN KEY (reviewer_id) REFERENCES ifarm.account(id)
+animal,animal_check,CHECK ((ended_on >= born))
+animal,animal_passport_no_key,UNIQUE (passport_no)
+animal,animal_pkey,PRIMARY KEY (id)
+animal_event,animal_event_animal_id_fkey,FOREIGN KEY (animal_id) REFERENCES ifarm.animal(id)
+animal_event,animal_event_author_id_fkey,FOREIGN KEY (author_id) REFERENCES ifarm.account(id)
+animal_event,animal_event_pkey,PRIMARY KEY (id)
+animal_event,animal_event_source_id_fkey,FOREIGN KEY (source_id) REFERENCES ifarm.organisation(id)
+animal_flag,animal_flag_animal_id_fkey,FOREIGN KEY (animal_id) REFERENCES ifarm.animal(id)
+animal_flag,animal_flag_pkey,PRIMARY KEY (id)
+animal_flag,animal_flag_reporter_id_fkey,FOREIGN KEY (reporter_id) REFERENCES ifarm.account(id)
+animal_listing,animal_listing_animal_id_fkey,FOREIGN KEY (animal_id) REFERENCES ifarm.animal(id)
+animal_listing,animal_listing_pkey,PRIMARY KEY (id)
+animal_listing,animal_listing_seller_id_fkey,FOREIGN KEY (seller_id) REFERENCES ifarm.organisation(id)
+animal_tag,animal_tag_animal_id_fkey,FOREIGN KEY (animal_id) REFERENCES ifarm.animal(id)
+animal_tag,animal_tag_issuer_tag_key,"UNIQUE (issuer, tag)"
+animal_tag,animal_tag_pkey,PRIMARY KEY (id)
+appointment,appointment_org_id_clinic_slot_id_fkey,"FOREIGN KEY (org_id, clinic_slot_id) REFERENCES ifarm.clinic_slot(org_id, id)"
+appointment,appointment_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+appointment,appointment_org_id_id_key,"UNIQUE (org_id, id)"
+appointment,appointment_pkey,PRIMARY KEY (id)
+appointment,appointment_referral_id_fkey,FOREIGN KEY (referral_id) REFERENCES ifarm.referral(id)
+auction,auction_animal_listing_id_fkey,FOREIGN KEY (animal_listing_id) REFERENCES ifarm.animal_listing(id)
+auction,auction_check,CHECK ((closes_at > opens_at))
+auction,auction_pkey,PRIMARY KEY (id)
+auction,auction_step_minor_check,CHECK (((step_minor)::bigint > 0))
+audit_log,audit_log_account_id_fkey,FOREIGN KEY (account_id) REFERENCES ifarm.account(id)
+audit_log,audit_log_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+audit_log,audit_log_org_id_id_key,"UNIQUE (org_id, id)"
+audit_log,audit_log_pkey,PRIMARY KEY (id)
+bid,bid_auction_id_fkey,FOREIGN KEY (auction_id) REFERENCES ifarm.auction(id)
+bid,bid_bidder_id_fkey,FOREIGN KEY (bidder_id) REFERENCES ifarm.organisation(id)
+bid,bid_pkey,PRIMARY KEY (id)
+bid,bid_request_key_key,UNIQUE (request_key)
+booking,booking_check,CHECK ((ends_at > starts_at))
+booking,booking_customer_id_fkey,FOREIGN KEY (customer_id) REFERENCES ifarm.organisation(id)
+booking,booking_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+booking,booking_org_id_id_key,"UNIQUE (org_id, id)"
+booking,booking_org_id_resource_id_fkey,"FOREIGN KEY (org_id, resource_id) REFERENCES ifarm.resource(org_id, id)"
+booking,booking_pkey,PRIMARY KEY (id)
+bulletin,bulletin_check,CHECK (((published_at IS NULL) OR ((reviewer_id IS NOT NULL) AND (expires_at > published_at))))
+bulletin,bulletin_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+bulletin,bulletin_org_id_id_key,"UNIQUE (org_id, id)"
+bulletin,bulletin_org_id_snapshot_id_fkey,"FOREIGN KEY (org_id, snapshot_id) REFERENCES ifarm.snapshot(org_id, id)"
+bulletin,bulletin_pkey,PRIMARY KEY (id)
+bulletin,bulletin_reviewer_id_fkey,FOREIGN KEY (reviewer_id) REFERENCES ifarm.account(id)
+care_plan,care_plan_org_id_document_id_fkey,"FOREIGN KEY (org_id, document_id) REFERENCES ifarm.document(org_id, id)"
+care_plan,care_plan_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+care_plan,care_plan_org_id_id_key,"UNIQUE (org_id, id)"
+care_plan,care_plan_pkey,PRIMARY KEY (id)
+care_plan,care_plan_referral_id_fkey,FOREIGN KEY (referral_id) REFERENCES ifarm.referral(id)
+cash_entry,cash_entry_org_id_farm_id_fkey,"FOREIGN KEY (org_id, farm_id) REFERENCES ifarm.farm(org_id, id)"
+cash_entry,cash_entry_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+cash_entry,cash_entry_org_id_id_key,"UNIQUE (org_id, id)"
+cash_entry,cash_entry_org_id_sale_id_fkey,"FOREIGN KEY (org_id, sale_id) REFERENCES ifarm.sale(org_id, id)"
+cash_entry,cash_entry_org_id_season_id_fkey,"FOREIGN KEY (org_id, season_id) REFERENCES ifarm.season(org_id, id)"
+cash_entry,cash_entry_pkey,PRIMARY KEY (id)
+cash_entry,cash_entry_signed_minor_check,CHECK ((signed_minor <> 0))
+cash_entry,cash_entry_source_key_key,UNIQUE (source_key)
+clinic_slot,clinic_slot_check,CHECK ((ends_at > starts_at))
+clinic_slot,clinic_slot_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+clinic_slot,clinic_slot_org_id_id_key,"UNIQUE (org_id, id)"
+clinic_slot,clinic_slot_org_id_professional_id_fkey,"FOREIGN KEY (org_id, professional_id) REFERENCES ifarm.professional(org_id, id)"
+clinic_slot,clinic_slot_pkey,PRIMARY KEY (id)
+consent,consent_account_id_fkey,FOREIGN KEY (account_id) REFERENCES ifarm.account(id)
+consent,consent_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+consent,consent_org_id_id_key,"UNIQUE (org_id, id)"
+consent,consent_pkey,PRIMARY KEY (id)
+consent,consent_recipient_id_fkey,FOREIGN KEY (recipient_id) REFERENCES ifarm.organisation(id)
+cooperative_member,cooperative_member_check,CHECK (((org_id <> member_org_id) AND (ended >= joined)))
+cooperative_member,cooperative_member_member_org_id_fkey,FOREIGN KEY (member_org_id) REFERENCES ifarm.organisation(id)
+cooperative_member,cooperative_member_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+cooperative_member,cooperative_member_org_id_id_key,"UNIQUE (org_id, id)"
+cooperative_member,cooperative_member_pkey,PRIMARY KEY (id)
+demand,demand_district_id_fkey,FOREIGN KEY (district_id) REFERENCES ifarm.district(id)
+demand,demand_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+demand,demand_org_id_id_key,"UNIQUE (org_id, id)"
+demand,demand_pkey,PRIMARY KEY (id)
+demand,demand_product_id_fkey,FOREIGN KEY (product_id) REFERENCES ifarm.product(id)
+device,device_account_id_fkey,FOREIGN KEY (account_id) REFERENCES ifarm.account(id)
+device,device_device_key_key,UNIQUE (device_key)
+device,device_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+device,device_org_id_id_key,"UNIQUE (org_id, id)"
+device,device_pkey,PRIMARY KEY (id)
+dispute,dispute_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+dispute,dispute_org_id_id_key,"UNIQUE (org_id, id)"
+dispute,dispute_org_id_sale_id_fkey,"FOREIGN KEY (org_id, sale_id) REFERENCES ifarm.sale(org_id, id)"
+dispute,dispute_pkey,PRIMARY KEY (id)
+dispute,dispute_raised_by_fkey,FOREIGN KEY (raised_by) REFERENCES ifarm.account(id)
+district,district_country_name_key,"UNIQUE (country, name)"
+district,district_pkey,PRIMARY KEY (id)
+document,document_object_key_key,UNIQUE (object_key)
+document,document_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+document,document_org_id_id_key,"UNIQUE (org_id, id)"
+document,document_pkey,PRIMARY KEY (id)
+document,document_uploaded_by_fkey,FOREIGN KEY (uploaded_by) REFERENCES ifarm.account(id)
+enrolment,enrolment_consent_id_fkey,FOREIGN KEY (consent_id) REFERENCES ifarm.consent(id)
+enrolment,enrolment_pkey,PRIMARY KEY (id)
+enrolment,enrolment_study_id_consent_id_key,"UNIQUE (study_id, consent_id)"
+enrolment,enrolment_study_id_fkey,FOREIGN KEY (study_id) REFERENCES ifarm.study(id)
+enrolment,enrolment_study_id_participant_code_key,"UNIQUE (study_id, participant_code)"
+farm,farm_district_id_fkey,FOREIGN KEY (district_id) REFERENCES ifarm.district(id)
+farm,farm_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+farm,farm_org_id_id_key,"UNIQUE (org_id, id)"
+farm,farm_org_id_name_key,"UNIQUE (org_id, name)"
+farm,farm_pkey,PRIMARY KEY (id)
+field,field_boundary_check,CHECK (((boundary IS NULL) OR (st_isvalid(boundary) AND (NOT st_isempty(boundary)))))
+field,field_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+field,field_org_id_id_key,"UNIQUE (org_id, id)"
+field,field_org_id_site_id_fkey,"FOREIGN KEY (org_id, site_id) REFERENCES ifarm.site(org_id, id)"
+field,field_pkey,PRIMARY KEY (id)
+field_activity,field_activity_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+field_activity,field_activity_org_id_id_key,"UNIQUE (org_id, id)"
+field_activity,field_activity_org_id_season_id_fkey,"FOREIGN KEY (org_id, season_id) REFERENCES ifarm.season(org_id, id)"
+field_activity,field_activity_pkey,PRIMARY KEY (id)
+field_activity,field_activity_recorded_by_fkey,FOREIGN KEY (recorded_by) REFERENCES ifarm.account(id)
+finance_request,finance_request_org_id_consent_id_fkey,"FOREIGN KEY (org_id, consent_id) REFERENCES ifarm.consent(org_id, id)"
+finance_request,finance_request_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+finance_request,finance_request_org_id_id_key,"UNIQUE (org_id, id)"
+finance_request,finance_request_pkey,PRIMARY KEY (id)
+flock,flock_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+flock,flock_org_id_id_key,"UNIQUE (org_id, id)"
+flock,flock_org_id_site_id_fkey,"FOREIGN KEY (org_id, site_id) REFERENCES ifarm.site(org_id, id)"
+flock,flock_pkey,PRIMARY KEY (id)
+flock_day,flock_day_check,CHECK ((((layers >= 0) AND (layers <= birds)) AND (deaths >= 0) AND (eggs >= 0) AND (feed_kg >= (0)::numeric)))
+flock_day,flock_day_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+flock_day,flock_day_org_id_flock_id_day_key,"UNIQUE (org_id, flock_id, day)"
+flock_day,flock_day_org_id_flock_id_fkey,"FOREIGN KEY (org_id, flock_id) REFERENCES ifarm.flock(org_id, id)"
+flock_day,flock_day_org_id_id_key,"UNIQUE (org_id, id)"
+flock_day,flock_day_pkey,PRIMARY KEY (id)
+flock_day,flock_day_recorded_by_fkey,FOREIGN KEY (recorded_by) REFERENCES ifarm.account(id)
+forecast,forecast_check,CHECK ((available_to >= available_from))
+forecast,forecast_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+forecast,forecast_org_id_id_key,"UNIQUE (org_id, id)"
+forecast,forecast_org_id_season_id_fkey,"FOREIGN KEY (org_id, season_id) REFERENCES ifarm.season(org_id, id)"
+forecast,forecast_pkey,PRIMARY KEY (id)
+harvest,harvest_moisture_pct_check,CHECK (((moisture_pct >= (0)::numeric) AND (moisture_pct <= (100)::numeric)))
+harvest,harvest_org_id_document_id_fkey,"FOREIGN KEY (org_id, document_id) REFERENCES ifarm.document(org_id, id)"
+harvest,harvest_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+harvest,harvest_org_id_id_key,"UNIQUE (org_id, id)"
+harvest,harvest_org_id_season_id_fkey,"FOREIGN KEY (org_id, season_id) REFERENCES ifarm.season(org_id, id)"
+harvest,harvest_pkey,PRIMARY KEY (id)
+health_case,health_case_animal_id_fkey,FOREIGN KEY (animal_id) REFERENCES ifarm.animal(id)
+health_case,health_case_check,"CHECK ((num_nonnulls(animal_id, field_id, flock_id) = 1))"
+health_case,health_case_org_id_field_id_fkey,"FOREIGN KEY (org_id, field_id) REFERENCES ifarm.field(org_id, id)"
+health_case,health_case_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+health_case,health_case_org_id_flock_id_fkey,"FOREIGN KEY (org_id, flock_id) REFERENCES ifarm.flock(org_id, id)"
+health_case,health_case_org_id_id_key,"UNIQUE (org_id, id)"
+health_case,health_case_pkey,PRIMARY KEY (id)
+interest,interest_demand_id_fkey,FOREIGN KEY (demand_id) REFERENCES ifarm.demand(id)
+interest,interest_forecast_id_demand_id_key,"UNIQUE (forecast_id, demand_id)"
+interest,interest_forecast_id_fkey,FOREIGN KEY (forecast_id) REFERENCES ifarm.forecast(id)
+interest,interest_pkey,PRIMARY KEY (id)
+lab_report,lab_report_org_id_document_id_fkey,"FOREIGN KEY (org_id, document_id) REFERENCES ifarm.document(org_id, id)"
+lab_report,lab_report_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+lab_report,lab_report_org_id_id_key,"UNIQUE (org_id, id)"
+lab_report,lab_report_org_id_sample_id_fkey,"FOREIGN KEY (org_id, sample_id) REFERENCES ifarm.sample(org_id, id)"
+lab_report,lab_report_pkey,PRIMARY KEY (id)
+lab_report,lab_report_sample_id_version_key,"UNIQUE (sample_id, version)"
+lab_report,lab_report_version_check,CHECK ((version > 0))
+land_offer,land_offer_org_id_document_id_fkey,"FOREIGN KEY (org_id, document_id) REFERENCES ifarm.document(org_id, id)"
+land_offer,land_offer_org_id_field_id_fkey,"FOREIGN KEY (org_id, field_id) REFERENCES ifarm.field(org_id, id)"
+land_offer,land_offer_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+land_offer,land_offer_org_id_id_key,"UNIQUE (org_id, id)"
+land_offer,land_offer_pkey,PRIMARY KEY (id)
+lot,lot_check,"CHECK ((num_nonnulls(harvest_id, flock_id) <= 1))"
+lot,lot_org_id_code_key,"UNIQUE (org_id, code)"
+lot,lot_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+lot,lot_org_id_flock_id_fkey,"FOREIGN KEY (org_id, flock_id) REFERENCES ifarm.flock(org_id, id)"
+lot,lot_org_id_harvest_id_fkey,"FOREIGN KEY (org_id, harvest_id) REFERENCES ifarm.harvest(org_id, id)"
+lot,lot_org_id_id_key,"UNIQUE (org_id, id)"
+lot,lot_org_id_site_id_fkey,"FOREIGN KEY (org_id, site_id) REFERENCES ifarm.site(org_id, id)"
+lot,lot_pkey,PRIMARY KEY (id)
+lot,lot_product_id_fkey,FOREIGN KEY (product_id) REFERENCES ifarm.product(id)
+lot,lot_status_check,"CHECK ((status = ANY (ARRAY['pending'::text, 'released'::text, 'restricted'::text, 'expired'::text, 'closed'::text])))"
+lot_link,lot_link_check,CHECK ((input_id <> output_id))
+lot_link,lot_link_input_id_output_id_key,"UNIQUE (input_id, output_id)"
+lot_link,lot_link_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+lot_link,lot_link_org_id_id_key,"UNIQUE (org_id, id)"
+lot_link,lot_link_org_id_input_id_fkey,"FOREIGN KEY (org_id, input_id) REFERENCES ifarm.lot(org_id, id)"
+lot_link,lot_link_org_id_output_id_fkey,"FOREIGN KEY (org_id, output_id) REFERENCES ifarm.lot(org_id, id)"
+lot_link,lot_link_pkey,PRIMARY KEY (id)
+market_stat,market_stat_check,CHECK ((((matched >= (0)::numeric) AND (matched <= requested)) AND (compatible >= (0)::numeric)))
+market_stat,market_stat_contributors_check,CHECK ((contributors >= 0))
+market_stat,market_stat_district_id_fkey,FOREIGN KEY (district_id) REFERENCES ifarm.district(id)
+market_stat,market_stat_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+market_stat,market_stat_org_id_id_key,"UNIQUE (org_id, id)"
+market_stat,market_stat_org_id_snapshot_id_fkey,"FOREIGN KEY (org_id, snapshot_id) REFERENCES ifarm.snapshot(org_id, id)"
+market_stat,market_stat_pkey,PRIMARY KEY (id)
+market_stat,market_stat_product_id_fkey,FOREIGN KEY (product_id) REFERENCES ifarm.product(id)
+market_stat,market_stat_snapshot_id_district_id_product_id_week_start_key,"UNIQUE (snapshot_id, district_id, product_id, week_start)"
+measurement,measurement_lab_report_id_metric_key,"UNIQUE (lab_report_id, metric)"
+measurement,measurement_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+measurement,measurement_org_id_id_key,"UNIQUE (org_id, id)"
+measurement,measurement_org_id_lab_report_id_fkey,"FOREIGN KEY (org_id, lab_report_id) REFERENCES ifarm.lab_report(org_id, id)"
+measurement,measurement_pkey,PRIMARY KEY (id)
+membership,membership_account_id_fkey,FOREIGN KEY (account_id) REFERENCES ifarm.account(id)
+membership,membership_org_id_account_id_role_code_key,"UNIQUE (org_id, account_id, role_code)"
+membership,membership_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+membership,membership_org_id_id_key,"UNIQUE (org_id, id)"
+membership,membership_pkey,PRIMARY KEY (id)
+membership,membership_role_code_check,"CHECK ((role_code = ANY (ARRAY['owner'::text, 'manager'::text, 'worker'::text, 'buyer'::text, 'vet'::text, 'researcher'::text, 'finance'::text, 'viewer'::text])))"
+notification,notification_account_id_fkey,FOREIGN KEY (account_id) REFERENCES ifarm.account(id)
+notification,notification_account_id_outbox_id_channel_key,"UNIQUE (account_id, outbox_id, channel)"
+notification,notification_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+notification,notification_org_id_id_key,"UNIQUE (org_id, id)"
+notification,notification_org_id_outbox_id_fkey,"FOREIGN KEY (org_id, outbox_id) REFERENCES ifarm.outbox(org_id, id)"
+notification,notification_pkey,PRIMARY KEY (id)
+offer,offer_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+offer,offer_org_id_id_key,"UNIQUE (org_id, id)"
+offer,offer_org_id_id_lot_id_key,"UNIQUE (org_id, id, lot_id)"
+offer,offer_org_id_lot_id_fkey,"FOREIGN KEY (org_id, lot_id) REFERENCES ifarm.lot(org_id, id)"
+offer,offer_org_id_pickup_id_fkey,"FOREIGN KEY (org_id, pickup_id) REFERENCES ifarm.pickup(org_id, id)"
+offer,offer_pkey,PRIMARY KEY (id)
+organisation,organisation_pkey,PRIMARY KEY (id)
+outbox,outbox_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+outbox,outbox_org_id_id_key,"UNIQUE (org_id, id)"
+outbox,outbox_pkey,PRIMARY KEY (id)
+ownership,ownership_animal_id_fkey,FOREIGN KEY (animal_id) REFERENCES ifarm.animal(id)
+ownership,ownership_check,CHECK ((ends_at > starts_at))
+ownership,ownership_owner_id_fkey,FOREIGN KEY (owner_id) REFERENCES ifarm.organisation(id)
+ownership,ownership_pkey,PRIMARY KEY (id)
+parentage,parentage_animal_id_fkey,FOREIGN KEY (animal_id) REFERENCES ifarm.animal(id)
+parentage,parentage_animal_id_parent_id_key,"UNIQUE (animal_id, parent_id)"
+parentage,parentage_check,CHECK ((animal_id <> parent_id))
+parentage,parentage_parent_id_fkey,FOREIGN KEY (parent_id) REFERENCES ifarm.animal(id)
+parentage,parentage_pkey,PRIMARY KEY (id)
+payment,payment_attempt_key_key,UNIQUE (attempt_key)
+payment,payment_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+payment,payment_org_id_id_key,"UNIQUE (org_id, id)"
+payment,payment_org_id_sale_id_fkey,"FOREIGN KEY (org_id, sale_id) REFERENCES ifarm.sale(org_id, id)"
+payment,payment_pkey,PRIMARY KEY (id)
+payment,payment_provider_merchant_external_ref_key,"UNIQUE (provider, merchant, external_ref)"
+payment_event,payment_event_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+payment_event,payment_event_org_id_id_key,"UNIQUE (org_id, id)"
+payment_event,payment_event_org_id_payment_id_fkey,"FOREIGN KEY (org_id, payment_id) REFERENCES ifarm.payment(org_id, id)"
+payment_event,payment_event_payment_id_provider_event_key,"UNIQUE (payment_id, provider_event)"
+payment_event,payment_event_pkey,PRIMARY KEY (id)
+pickup,pickup_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+pickup,pickup_org_id_id_key,"UNIQUE (org_id, id)"
+pickup,pickup_org_id_site_id_fkey,"FOREIGN KEY (org_id, site_id) REFERENCES ifarm.site(org_id, id)"
+pickup,pickup_pkey,PRIMARY KEY (id)
+prediction,prediction_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+prediction,prediction_org_id_id_key,"UNIQUE (org_id, id)"
+prediction,prediction_org_id_site_id_fkey,"FOREIGN KEY (org_id, site_id) REFERENCES ifarm.site(org_id, id)"
+prediction,prediction_pkey,PRIMARY KEY (id)
+prediction,prediction_reviewer_id_fkey,FOREIGN KEY (reviewer_id) REFERENCES ifarm.account(id)
+product,product_base_unit_check,"CHECK ((base_unit = ANY (ARRAY['each'::text, 'kg'::text, 'litre'::text, 'metre'::text, 'bale'::text])))"
+product,product_code_key,UNIQUE (code)
+product,product_pkey,PRIMARY KEY (id)
+professional,professional_account_id_fkey,FOREIGN KEY (account_id) REFERENCES ifarm.account(id)
+professional,professional_issuer_licence_key,"UNIQUE (issuer, licence)"
+professional,professional_org_id_document_id_fkey,"FOREIGN KEY (org_id, document_id) REFERENCES ifarm.document(org_id, id)"
+professional,professional_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+professional,professional_org_id_id_key,"UNIQUE (org_id, id)"
+professional,professional_pkey,PRIMARY KEY (id)
+professional,professional_verified_by_fkey,FOREIGN KEY (verified_by) REFERENCES ifarm.account(id)
+receipt,receipt_confirmed_by_fkey,FOREIGN KEY (confirmed_by) REFERENCES ifarm.account(id)
+receipt,receipt_org_id_document_id_fkey,"FOREIGN KEY (org_id, document_id) REFERENCES ifarm.document(org_id, id)"
+receipt,receipt_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+receipt,receipt_org_id_id_key,"UNIQUE (org_id, id)"
+receipt,receipt_org_id_receipt_no_key,"UNIQUE (org_id, receipt_no)"
+receipt,receipt_org_id_sale_id_fkey,"FOREIGN KEY (org_id, sale_id) REFERENCES ifarm.sale(org_id, id)"
+receipt,receipt_pkey,PRIMARY KEY (id)
+receipt,receipt_sale_id_key,UNIQUE (sale_id)
+reconciliation,reconciliation_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+reconciliation,reconciliation_org_id_id_key,"UNIQUE (org_id, id)"
+reconciliation,reconciliation_org_id_payment_id_fkey,"FOREIGN KEY (org_id, payment_id) REFERENCES ifarm.payment(org_id, id)"
+reconciliation,reconciliation_payment_id_statement_ref_key,"UNIQUE (payment_id, statement_ref)"
+reconciliation,reconciliation_pkey,PRIMARY KEY (id)
+referral,referral_consent_id_fkey,FOREIGN KEY (consent_id) REFERENCES ifarm.consent(id)
+referral,referral_health_case_id_fkey,FOREIGN KEY (health_case_id) REFERENCES ifarm.health_case(id)
+referral,referral_pkey,PRIMARY KEY (id)
+referral,referral_professional_id_fkey,FOREIGN KEY (professional_id) REFERENCES ifarm.professional(id)
+refund,refund_amount_minor_check,CHECK (((amount_minor)::bigint > 0))
+refund,refund_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+refund,refund_org_id_id_key,"UNIQUE (org_id, id)"
+refund,refund_org_id_payment_id_fkey,"FOREIGN KEY (org_id, payment_id) REFERENCES ifarm.payment(org_id, id)"
+refund,refund_pkey,PRIMARY KEY (id)
+refund,refund_request_key_key,UNIQUE (request_key)
+resource,resource_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+resource,resource_org_id_id_key,"UNIQUE (org_id, id)"
+resource,resource_org_id_site_id_fkey,"FOREIGN KEY (org_id, site_id) REFERENCES ifarm.site(org_id, id)"
+resource,resource_pkey,PRIMARY KEY (id)
+restriction,restriction_check,CHECK ((((cleared_at IS NULL) = (cleared_by IS NULL)) AND (cleared_at >= blocked_from) AND ((NOT permanent) OR (cleared_at IS NULL))))
+restriction,restriction_cleared_by_fkey,FOREIGN KEY (cleared_by) REFERENCES ifarm.account(id)
+restriction,restriction_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+restriction,restriction_org_id_id_key,"UNIQUE (org_id, id)"
+restriction,restriction_org_id_lot_id_fkey,"FOREIGN KEY (org_id, lot_id) REFERENCES ifarm.lot(org_id, id)"
+restriction,restriction_pkey,PRIMARY KEY (id)
+sale,sale_buyer_id_fkey,FOREIGN KEY (buyer_id) REFERENCES ifarm.organisation(id)
+sale,sale_buyer_id_request_key_key,"UNIQUE (buyer_id, request_key)"
+sale,sale_check,CHECK ((org_id <> buyer_id))
+sale,sale_check1,CHECK (((state = 'collected'::text) = (collected_at IS NOT NULL)))
+sale,sale_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+sale,sale_org_id_id_key,"UNIQUE (org_id, id)"
+sale,sale_pkey,PRIMARY KEY (id)
+sale,sale_state_check,"CHECK ((state = ANY (ARRAY['held'::text, 'confirmed'::text, 'collected'::text, 'cancelled'::text, 'expired'::text, 'disputed'::text])))"
+sale_line,sale_line_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+sale_line,sale_line_org_id_id_key,"UNIQUE (org_id, id)"
+sale_line,sale_line_org_id_lot_id_fkey,"FOREIGN KEY (org_id, lot_id) REFERENCES ifarm.lot(org_id, id)"
+sale_line,sale_line_org_id_offer_id_fkey,"FOREIGN KEY (org_id, offer_id) REFERENCES ifarm.offer(org_id, id)"
+sale_line,sale_line_org_id_offer_id_lot_id_fkey,"FOREIGN KEY (org_id, offer_id, lot_id) REFERENCES ifarm.offer(org_id, id, lot_id)"
+sale_line,sale_line_org_id_sale_id_fkey,"FOREIGN KEY (org_id, sale_id) REFERENCES ifarm.sale(org_id, id)"
+sale_line,sale_line_packs_check,CHECK ((packs > 0))
+sale_line,sale_line_pkey,PRIMARY KEY (id)
+sale_line,sale_line_sale_id_offer_id_key,"UNIQUE (sale_id, offer_id)"
+sample,sample_lab_id_fkey,FOREIGN KEY (lab_id) REFERENCES ifarm.organisation(id)
+sample,sample_org_id_consent_id_fkey,"FOREIGN KEY (org_id, consent_id) REFERENCES ifarm.consent(org_id, id)"
+sample,sample_org_id_field_id_fkey,"FOREIGN KEY (org_id, field_id) REFERENCES ifarm.field(org_id, id)"
+sample,sample_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+sample,sample_org_id_id_key,"UNIQUE (org_id, id)"
+sample,sample_pkey,PRIMARY KEY (id)
+sample,sample_reference_key,UNIQUE (reference)
+season,season_check,CHECK ((finished >= planted))
+season,season_org_id_field_id_fkey,"FOREIGN KEY (org_id, field_id) REFERENCES ifarm.field(org_id, id)"
+season,season_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+season,season_org_id_id_key,"UNIQUE (org_id, id)"
+season,season_pkey,PRIMARY KEY (id)
+season,season_product_id_fkey,FOREIGN KEY (product_id) REFERENCES ifarm.product(id)
+shipment,shipment_carrier_id_fkey,FOREIGN KEY (carrier_id) REFERENCES ifarm.organisation(id)
+shipment,shipment_check,CHECK ((delivered_at >= dispatched_at))
+shipment,shipment_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+shipment,shipment_org_id_id_key,"UNIQUE (org_id, id)"
+shipment,shipment_org_id_sale_id_fkey,"FOREIGN KEY (org_id, sale_id) REFERENCES ifarm.sale(org_id, id)"
+shipment,shipment_pkey,PRIMARY KEY (id)
+site,site_accuracy_m_check,CHECK ((accuracy_m >= (0)::numeric))
+site,site_org_id_farm_id_fkey,"FOREIGN KEY (org_id, farm_id) REFERENCES ifarm.farm(org_id, id)"
+site,site_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+site,site_org_id_id_key,"UNIQUE (org_id, id)"
+site,site_pkey,PRIMARY KEY (id)
+site_assignment,site_assignment_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+site_assignment,site_assignment_org_id_id_key,"UNIQUE (org_id, id)"
+site_assignment,site_assignment_org_id_membership_id_fkey,"FOREIGN KEY (org_id, membership_id) REFERENCES ifarm.membership(org_id, id)"
+site_assignment,site_assignment_org_id_site_id_fkey,"FOREIGN KEY (org_id, site_id) REFERENCES ifarm.site(org_id, id)"
+site_assignment,site_assignment_org_id_site_id_membership_id_key,"UNIQUE (org_id, site_id, membership_id)"
+site_assignment,site_assignment_pkey,PRIMARY KEY (id)
+snapshot,snapshot_org_id_document_id_fkey,"FOREIGN KEY (org_id, document_id) REFERENCES ifarm.document(org_id, id)"
+snapshot,snapshot_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+snapshot,snapshot_org_id_id_key,"UNIQUE (org_id, id)"
+snapshot,snapshot_org_id_study_id_fkey,"FOREIGN KEY (org_id, study_id) REFERENCES ifarm.study(org_id, id)"
+snapshot,snapshot_pkey,PRIMARY KEY (id)
+snapshot,snapshot_suppression_floor_check,CHECK ((suppression_floor > 1))
+stock_event,stock_event_actor_id_fkey,FOREIGN KEY (actor_id) REFERENCES ifarm.account(id)
+stock_event,stock_event_check,"CHECK (((abs(delta) < 'Infinity'::numeric) AND (((kind = ANY (ARRAY['opening'::text, 'production'::text, 'return'::text])) AND (delta > (0)::numeric)) OR ((kind = ANY (ARRAY['loss'::text, 'collection'::text, 'direct_sale'::text, 'use'::text])) AND (delta < (0)::numeric)) OR ((kind = 'correction'::text) AND (delta <> (0)::numeric) AND (original_id IS NOT NULL) AND (reason IS NOT NULL)))))"
+stock_event,stock_event_org_id_event_key_key,"UNIQUE (org_id, event_key)"
+stock_event,stock_event_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+stock_event,stock_event_org_id_id_key,"UNIQUE (org_id, id)"
+stock_event,stock_event_org_id_lot_id_fkey,"FOREIGN KEY (org_id, lot_id) REFERENCES ifarm.lot(org_id, id)"
+stock_event,stock_event_org_id_lot_id_id_key,"UNIQUE (org_id, lot_id, id)"
+stock_event,stock_event_org_id_lot_id_original_id_fkey,"FOREIGN KEY (org_id, lot_id, original_id) REFERENCES ifarm.stock_event(org_id, lot_id, id)"
+stock_event,stock_event_pkey,PRIMARY KEY (id)
+study,study_lead_id_fkey,FOREIGN KEY (lead_id) REFERENCES ifarm.account(id)
+study,study_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+study,study_org_id_id_key,"UNIQUE (org_id, id)"
+study,study_pkey,PRIMARY KEY (id)
+supply_batch,supply_batch_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+supply_batch,supply_batch_org_id_id_key,"UNIQUE (org_id, id)"
+supply_batch,supply_batch_org_id_lot_id_fkey,"FOREIGN KEY (org_id, lot_id) REFERENCES ifarm.lot(org_id, id)"
+supply_batch,supply_batch_org_id_supply_item_id_batch_code_key,"UNIQUE (org_id, supply_item_id, batch_code)"
+supply_batch,supply_batch_pkey,PRIMARY KEY (id)
+supply_batch,supply_batch_supply_item_id_fkey,FOREIGN KEY (supply_item_id) REFERENCES ifarm.supply_item(id)
+supply_item,supply_item_pkey,PRIMARY KEY (id)
+support_case,support_case_opened_by_fkey,FOREIGN KEY (opened_by) REFERENCES ifarm.account(id)
+support_case,support_case_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+support_case,support_case_org_id_id_key,"UNIQUE (org_id, id)"
+support_case,support_case_pkey,PRIMARY KEY (id)
+sync_request,sync_request_org_id_device_id_fkey,"FOREIGN KEY (org_id, device_id) REFERENCES ifarm.device(org_id, id)"
+sync_request,sync_request_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+sync_request,sync_request_org_id_id_key,"UNIQUE (org_id, id)"
+sync_request,sync_request_org_id_request_key_key,"UNIQUE (org_id, request_key)"
+sync_request,sync_request_pkey,PRIMARY KEY (id)
+transfer,transfer_animal_id_fkey,FOREIGN KEY (animal_id) REFERENCES ifarm.animal(id)
+transfer,transfer_buyer_id_fkey,FOREIGN KEY (buyer_id) REFERENCES ifarm.organisation(id)
+transfer,transfer_check,CHECK ((seller_id <> buyer_id))
+transfer,transfer_pkey,PRIMARY KEY (id)
+transfer,transfer_reviewer_id_fkey,FOREIGN KEY (reviewer_id) REFERENCES ifarm.account(id)
+transfer,transfer_seller_id_fkey,FOREIGN KEY (seller_id) REFERENCES ifarm.organisation(id)
+treatment,treatment_org_id_care_plan_id_fkey,"FOREIGN KEY (org_id, care_plan_id) REFERENCES ifarm.care_plan(org_id, id)"
+treatment,treatment_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+treatment,treatment_org_id_health_case_id_fkey,"FOREIGN KEY (org_id, health_case_id) REFERENCES ifarm.health_case(org_id, id)"
+treatment,treatment_org_id_id_key,"UNIQUE (org_id, id)"
+treatment,treatment_pkey,PRIMARY KEY (id)
+treatment,treatment_recorded_by_fkey,FOREIGN KEY (recorded_by) REFERENCES ifarm.account(id)
+treatment,treatment_supply_item_id_fkey,FOREIGN KEY (supply_item_id) REFERENCES ifarm.supply_item(id)
+treatment_block,treatment_block_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+treatment_block,treatment_block_org_id_id_key,"UNIQUE (org_id, id)"
+treatment_block,treatment_block_org_id_restriction_id_fkey,"FOREIGN KEY (org_id, restriction_id) REFERENCES ifarm.restriction(org_id, id)"
+treatment_block,treatment_block_org_id_treatment_id_fkey,"FOREIGN KEY (org_id, treatment_id) REFERENCES ifarm.treatment(org_id, id)"
+treatment_block,treatment_block_pkey,PRIMARY KEY (id)
+treatment_block,treatment_block_treatment_id_restriction_id_key,"UNIQUE (treatment_id, restriction_id)"
+weather,weather_org_id_fkey,FOREIGN KEY (org_id) REFERENCES ifarm.organisation(id)
+weather,weather_org_id_id_key,"UNIQUE (org_id, id)"
+weather,weather_org_id_site_id_fkey,"FOREIGN KEY (org_id, site_id) REFERENCES ifarm.site(org_id, id)"
+weather,weather_pkey,PRIMARY KEY (id)

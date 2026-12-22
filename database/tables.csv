@@ -1,0 +1,78 @@
+table,module,scope,purpose
+account,Identity and geography,private,Human or service principal linked to the identity provider.
+organisation,Identity and geography,private,"Tenant for a farm business, household, buyer, laboratory or cooperative."
+membership,Identity and geography,tenant,"One active role assignment per person, organisation and role."
+district,Identity and geography,catalog,"Reference district, scoped by country code."
+document,Identity and geography,tenant,Private object reference and checksum. Keep file bytes in object storage.
+consent,Identity and geography,tenant,Purpose-specific permission and withdrawal history.
+farm,Identity and geography,tenant,Farm business unit with several physical locations.
+site,Identity and geography,tenant,Private site coordinates and precision of capture.
+site_assignment,Identity and geography,tenant,Site-specific worker scope.
+pickup,Identity and geography,tenant,Seller-approved approximate public meeting area. Exact directions stay private.
+product,Crops and production,catalog,Stock base units are fixed per product.
+field,Crops and production,tenant,Measured or estimated land parcel.
+season,Crops and production,tenant,One crop cycle on one parcel.
+forecast,Crops and production,tenant,"A dated expectation, never physical stock."
+field_activity,Crops and production,tenant,"Inputs, irrigation, pest observations or field work."
+harvest,Crops and production,tenant,Measured production before grading and lot release.
+flock,Crops and production,tenant,Flock or herd at a private site.
+flock_day,Crops and production,tenant,"Daily census, feed and gross egg count. Publication requires a stock event."
+lot,Inventory and trade,tenant,Saleable batch. Quantity is calculated from the event ledger.
+stock_event,Inventory and trade,tenant,"Append-only changes in base units, including offline retries."
+restriction,Inventory and trade,tenant,Unresolved food safety block or permanent exclusion.
+offer,Inventory and trade,tenant,One live price and pack definition per lot. Cap limits remaining units offered.
+demand,Inventory and trade,tenant,Buyer request for a grade and delivery window.
+interest,Inventory and trade,private,Reviewed bridge between a seller forecast and a buyer request.
+sale,Inventory and trade,tenant,One seller per order. Shared checkout UUID groups split purchases.
+sale_line,Inventory and trade,tenant,Price and conversion snapshot. Active lines reserve physical units.
+receipt,Inventory and trade,tenant,"Collection evidence, separate from provider settlement."
+dispute,Inventory and trade,tenant,"Quantity mismatch, failed handover or other order complaint."
+animal,Animal registry,private,Stable national-scale identity independent of tenant and tags.
+animal_tag,Animal registry,private,Tag replacement preserves prior identifiers.
+parentage,Animal registry,private,Pedigree relationship; check extended cycles at review.
+ownership,Animal registry,private,Custody periods for a permanent passport.
+animal_event,Animal registry,private,"Permanent weight, birth, breeding or inspection record."
+animal_flag,Animal registry,private,"Unresolved theft, identity, movement or health concern."
+animal_listing,Animal registry,private,Live animal advertisement with seller identity.
+transfer,Animal registry,private,Reviewed ownership change with independent confirmations.
+auction,Animal registry,private,Timed future sale of one animal listing.
+bid,Animal registry,private,Timestamped bidder offer in the listing currency.
+professional,Health and referrals,tenant,Credential record pending independent validation.
+clinic_slot,Health and referrals,tenant,Service point and visit availability for a professional.
+health_case,Health and referrals,tenant,"One subject per animal, crop or flock case."
+referral,Health and referrals,private,Time-limited case sharing bridge to a qualified provider.
+appointment,Health and referrals,tenant,Booking with a provider via the approved referral.
+care_plan,Health and referrals,tenant,Professional instructions stored in a signed restricted document.
+supply_item,Health and referrals,catalog,Reviewed catalogue of veterinary products and farm inputs.
+supply_batch,Health and referrals,tenant,Supplier batch traceability with expiry and inventory link.
+treatment,Health and referrals,tenant,Actual administration or vaccination history.
+treatment_block,Health and referrals,tenant,Trace from a treatment to each affected lot restriction.
+study,Research and extension,tenant,"Research question, versioned method and accountable lead."
+enrolment,Research and extension,private,Cross-organisation link requiring purpose-specific research consent.
+sample,Research and extension,tenant,Farmer soil or water test request and external lab reference.
+lab_report,Research and extension,tenant,Versioned signed report returned to the requesting farm.
+measurement,Research and extension,tenant,Named measurement with explicit units per laboratory version.
+snapshot,Research and extension,tenant,Dated aggregate dataset with reproducible provenance.
+market_stat,Research and extension,tenant,Aggregate quantities in product base units for a defined window.
+bulletin,Research and extension,tenant,Reviewed extension or education release with translation and expiry.
+advice,Research and extension,tenant,Individual reviewed field feedback and supersession.
+weather,Research and extension,tenant,Dated site observation or forecast with named source.
+prediction,Research and extension,tenant,Model output pending review. Never grants authority to transact.
+resource,Services and logistics,tenant,"Equipment, warehouse, processing service or vehicle."
+booking,Services and logistics,tenant,Time window reserved at a resource provider.
+shipment,Services and logistics,tenant,"Delivery reference for a seller order, shared only by approval."
+lot_link,Services and logistics,tenant,"Input-to-output trace for grading, repacking and processing."
+cooperative_member,Services and logistics,tenant,Organisation-to-organisation cooperative membership.
+land_offer,Services and logistics,tenant,Proposed lease or collaboration pending land rights review.
+payment,Financial records,tenant,Merchant-side payment attempt with idempotent request key.
+payment_event,Financial records,tenant,"Verified notification metadata, never raw card credentials."
+refund,Financial records,tenant,Refund request tracked separately from settlement.
+reconciliation,Financial records,tenant,Provider statement comparison and reviewer outcome.
+cash_entry,Financial records,tenant,Farm cost or income for operational reporting.
+finance_request,Financial records,tenant,Consent-bound loan or insurance referral to an external partner.
+device,Operations,tenant,Registered offline device and last accepted cursor.
+sync_request,Operations,tenant,Replay key and result for each submitted device mutation.
+outbox,Operations,tenant,Durable queue of integration events written in the business transaction.
+notification,Operations,tenant,Contact delivery status and message language.
+audit_log,Operations,tenant,Actor and opaque record reference without sensitive record payloads.
+support_case,Operations,tenant,Support ticket with optional time-limited access approval.

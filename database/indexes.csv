@@ -1,0 +1,314 @@
+indexname,indexdef
+account_issuer_subject_key,"CREATE UNIQUE INDEX account_issuer_subject_key ON ifarm.account USING btree (issuer, subject)"
+account_pkey,CREATE UNIQUE INDEX account_pkey ON ifarm.account USING btree (id)
+active_offer,CREATE UNIQUE INDEX active_offer ON ifarm.offer USING btree (lot_id) WHERE active
+advice_org_id_id_key,"CREATE UNIQUE INDEX advice_org_id_id_key ON ifarm.advice USING btree (org_id, id)"
+advice_org_id_lab_report_id_idx,"CREATE INDEX advice_org_id_lab_report_id_idx ON ifarm.advice USING btree (org_id, lab_report_id)"
+advice_pkey,CREATE UNIQUE INDEX advice_pkey ON ifarm.advice USING btree (id)
+advice_reviewer_id_idx,CREATE INDEX advice_reviewer_id_idx ON ifarm.advice USING btree (reviewer_id)
+animal_event_animal_id_idx,CREATE INDEX animal_event_animal_id_idx ON ifarm.animal_event USING btree (animal_id)
+animal_event_author_id_idx,CREATE INDEX animal_event_author_id_idx ON ifarm.animal_event USING btree (author_id)
+animal_event_pkey,CREATE UNIQUE INDEX animal_event_pkey ON ifarm.animal_event USING btree (id)
+animal_event_source_id_idx,CREATE INDEX animal_event_source_id_idx ON ifarm.animal_event USING btree (source_id)
+animal_flag_animal_id_idx,CREATE INDEX animal_flag_animal_id_idx ON ifarm.animal_flag USING btree (animal_id)
+animal_flag_pkey,CREATE UNIQUE INDEX animal_flag_pkey ON ifarm.animal_flag USING btree (id)
+animal_flag_reporter_id_idx,CREATE INDEX animal_flag_reporter_id_idx ON ifarm.animal_flag USING btree (reporter_id)
+animal_listing_animal_id_idx,CREATE INDEX animal_listing_animal_id_idx ON ifarm.animal_listing USING btree (animal_id)
+animal_listing_pkey,CREATE UNIQUE INDEX animal_listing_pkey ON ifarm.animal_listing USING btree (id)
+animal_listing_seller_id_idx,CREATE INDEX animal_listing_seller_id_idx ON ifarm.animal_listing USING btree (seller_id)
+animal_passport_no_key,CREATE UNIQUE INDEX animal_passport_no_key ON ifarm.animal USING btree (passport_no)
+animal_pkey,CREATE UNIQUE INDEX animal_pkey ON ifarm.animal USING btree (id)
+animal_tag_animal_id_idx,CREATE INDEX animal_tag_animal_id_idx ON ifarm.animal_tag USING btree (animal_id)
+animal_tag_issuer_tag_key,"CREATE UNIQUE INDEX animal_tag_issuer_tag_key ON ifarm.animal_tag USING btree (issuer, tag)"
+animal_tag_pkey,CREATE UNIQUE INDEX animal_tag_pkey ON ifarm.animal_tag USING btree (id)
+appointment_org_id_clinic_slot_id_idx,"CREATE INDEX appointment_org_id_clinic_slot_id_idx ON ifarm.appointment USING btree (org_id, clinic_slot_id)"
+appointment_org_id_id_key,"CREATE UNIQUE INDEX appointment_org_id_id_key ON ifarm.appointment USING btree (org_id, id)"
+appointment_pkey,CREATE UNIQUE INDEX appointment_pkey ON ifarm.appointment USING btree (id)
+appointment_referral_id_idx,CREATE INDEX appointment_referral_id_idx ON ifarm.appointment USING btree (referral_id)
+auction_animal_listing_id_idx,CREATE INDEX auction_animal_listing_id_idx ON ifarm.auction USING btree (animal_listing_id)
+auction_pkey,CREATE UNIQUE INDEX auction_pkey ON ifarm.auction USING btree (id)
+audit_log_account_id_idx,CREATE INDEX audit_log_account_id_idx ON ifarm.audit_log USING btree (account_id)
+audit_log_org_id_id_key,"CREATE UNIQUE INDEX audit_log_org_id_id_key ON ifarm.audit_log USING btree (org_id, id)"
+audit_log_pkey,CREATE UNIQUE INDEX audit_log_pkey ON ifarm.audit_log USING btree (id)
+bid_auction_id_idx,CREATE INDEX bid_auction_id_idx ON ifarm.bid USING btree (auction_id)
+bid_bidder_id_idx,CREATE INDEX bid_bidder_id_idx ON ifarm.bid USING btree (bidder_id)
+bid_pkey,CREATE UNIQUE INDEX bid_pkey ON ifarm.bid USING btree (id)
+bid_request_key_key,CREATE UNIQUE INDEX bid_request_key_key ON ifarm.bid USING btree (request_key)
+booking_customer_id_idx,CREATE INDEX booking_customer_id_idx ON ifarm.booking USING btree (customer_id)
+booking_org_id_id_key,"CREATE UNIQUE INDEX booking_org_id_id_key ON ifarm.booking USING btree (org_id, id)"
+booking_org_id_resource_id_idx,"CREATE INDEX booking_org_id_resource_id_idx ON ifarm.booking USING btree (org_id, resource_id)"
+booking_pkey,CREATE UNIQUE INDEX booking_pkey ON ifarm.booking USING btree (id)
+bulletin_org_id_id_key,"CREATE UNIQUE INDEX bulletin_org_id_id_key ON ifarm.bulletin USING btree (org_id, id)"
+bulletin_org_id_snapshot_id_idx,"CREATE INDEX bulletin_org_id_snapshot_id_idx ON ifarm.bulletin USING btree (org_id, snapshot_id)"
+bulletin_pkey,CREATE UNIQUE INDEX bulletin_pkey ON ifarm.bulletin USING btree (id)
+bulletin_reviewer_id_idx,CREATE INDEX bulletin_reviewer_id_idx ON ifarm.bulletin USING btree (reviewer_id)
+care_plan_org_id_document_id_idx,"CREATE INDEX care_plan_org_id_document_id_idx ON ifarm.care_plan USING btree (org_id, document_id)"
+care_plan_org_id_id_key,"CREATE UNIQUE INDEX care_plan_org_id_id_key ON ifarm.care_plan USING btree (org_id, id)"
+care_plan_pkey,CREATE UNIQUE INDEX care_plan_pkey ON ifarm.care_plan USING btree (id)
+care_plan_referral_id_idx,CREATE INDEX care_plan_referral_id_idx ON ifarm.care_plan USING btree (referral_id)
+cash_entry_org_id_farm_id_idx,"CREATE INDEX cash_entry_org_id_farm_id_idx ON ifarm.cash_entry USING btree (org_id, farm_id)"
+cash_entry_org_id_id_key,"CREATE UNIQUE INDEX cash_entry_org_id_id_key ON ifarm.cash_entry USING btree (org_id, id)"
+cash_entry_org_id_sale_id_idx,"CREATE INDEX cash_entry_org_id_sale_id_idx ON ifarm.cash_entry USING btree (org_id, sale_id)"
+cash_entry_org_id_season_id_idx,"CREATE INDEX cash_entry_org_id_season_id_idx ON ifarm.cash_entry USING btree (org_id, season_id)"
+cash_entry_pkey,CREATE UNIQUE INDEX cash_entry_pkey ON ifarm.cash_entry USING btree (id)
+cash_entry_source_key_key,CREATE UNIQUE INDEX cash_entry_source_key_key ON ifarm.cash_entry USING btree (source_key)
+clinic_slot_org_id_id_key,"CREATE UNIQUE INDEX clinic_slot_org_id_id_key ON ifarm.clinic_slot USING btree (org_id, id)"
+clinic_slot_org_id_professional_id_idx,"CREATE INDEX clinic_slot_org_id_professional_id_idx ON ifarm.clinic_slot USING btree (org_id, professional_id)"
+clinic_slot_pkey,CREATE UNIQUE INDEX clinic_slot_pkey ON ifarm.clinic_slot USING btree (id)
+clinic_slot_position_idx,"CREATE INDEX clinic_slot_position_idx ON ifarm.clinic_slot USING gist (""position"")"
+consent_account_id_idx,CREATE INDEX consent_account_id_idx ON ifarm.consent USING btree (account_id)
+consent_org_id_id_key,"CREATE UNIQUE INDEX consent_org_id_id_key ON ifarm.consent USING btree (org_id, id)"
+consent_pkey,CREATE UNIQUE INDEX consent_pkey ON ifarm.consent USING btree (id)
+consent_recipient_id_idx,CREATE INDEX consent_recipient_id_idx ON ifarm.consent USING btree (recipient_id)
+cooperative_member_member_org_id_idx,CREATE INDEX cooperative_member_member_org_id_idx ON ifarm.cooperative_member USING btree (member_org_id)
+cooperative_member_org_id_id_key,"CREATE UNIQUE INDEX cooperative_member_org_id_id_key ON ifarm.cooperative_member USING btree (org_id, id)"
+cooperative_member_pkey,CREATE UNIQUE INDEX cooperative_member_pkey ON ifarm.cooperative_member USING btree (id)
+current_owner,CREATE UNIQUE INDEX current_owner ON ifarm.ownership USING btree (animal_id) WHERE (ends_at IS NULL)
+demand_district_id_idx,CREATE INDEX demand_district_id_idx ON ifarm.demand USING btree (district_id)
+demand_org_id_id_key,"CREATE UNIQUE INDEX demand_org_id_id_key ON ifarm.demand USING btree (org_id, id)"
+demand_pkey,CREATE UNIQUE INDEX demand_pkey ON ifarm.demand USING btree (id)
+demand_product_id_idx,CREATE INDEX demand_product_id_idx ON ifarm.demand USING btree (product_id)
+device_account_id_idx,CREATE INDEX device_account_id_idx ON ifarm.device USING btree (account_id)
+device_device_key_key,CREATE UNIQUE INDEX device_device_key_key ON ifarm.device USING btree (device_key)
+device_org_id_id_key,"CREATE UNIQUE INDEX device_org_id_id_key ON ifarm.device USING btree (org_id, id)"
+device_pkey,CREATE UNIQUE INDEX device_pkey ON ifarm.device USING btree (id)
+dispute_org_id_id_key,"CREATE UNIQUE INDEX dispute_org_id_id_key ON ifarm.dispute USING btree (org_id, id)"
+dispute_org_id_sale_id_idx,"CREATE INDEX dispute_org_id_sale_id_idx ON ifarm.dispute USING btree (org_id, sale_id)"
+dispute_pkey,CREATE UNIQUE INDEX dispute_pkey ON ifarm.dispute USING btree (id)
+dispute_raised_by_idx,CREATE INDEX dispute_raised_by_idx ON ifarm.dispute USING btree (raised_by)
+district_country_name_key,"CREATE UNIQUE INDEX district_country_name_key ON ifarm.district USING btree (country, name)"
+district_pkey,CREATE UNIQUE INDEX district_pkey ON ifarm.district USING btree (id)
+document_object_key_key,CREATE UNIQUE INDEX document_object_key_key ON ifarm.document USING btree (object_key)
+document_org_id_id_key,"CREATE UNIQUE INDEX document_org_id_id_key ON ifarm.document USING btree (org_id, id)"
+document_pkey,CREATE UNIQUE INDEX document_pkey ON ifarm.document USING btree (id)
+document_uploaded_by_idx,CREATE INDEX document_uploaded_by_idx ON ifarm.document USING btree (uploaded_by)
+enrolment_consent_id_idx,CREATE INDEX enrolment_consent_id_idx ON ifarm.enrolment USING btree (consent_id)
+enrolment_pkey,CREATE UNIQUE INDEX enrolment_pkey ON ifarm.enrolment USING btree (id)
+enrolment_study_id_consent_id_key,"CREATE UNIQUE INDEX enrolment_study_id_consent_id_key ON ifarm.enrolment USING btree (study_id, consent_id)"
+enrolment_study_id_idx,CREATE INDEX enrolment_study_id_idx ON ifarm.enrolment USING btree (study_id)
+enrolment_study_id_participant_code_key,"CREATE UNIQUE INDEX enrolment_study_id_participant_code_key ON ifarm.enrolment USING btree (study_id, participant_code)"
+farm_district_id_idx,CREATE INDEX farm_district_id_idx ON ifarm.farm USING btree (district_id)
+farm_org_id_id_key,"CREATE UNIQUE INDEX farm_org_id_id_key ON ifarm.farm USING btree (org_id, id)"
+farm_org_id_name_key,"CREATE UNIQUE INDEX farm_org_id_name_key ON ifarm.farm USING btree (org_id, name)"
+farm_pkey,CREATE UNIQUE INDEX farm_pkey ON ifarm.farm USING btree (id)
+field_activity_org_id_id_key,"CREATE UNIQUE INDEX field_activity_org_id_id_key ON ifarm.field_activity USING btree (org_id, id)"
+field_activity_org_id_season_id_idx,"CREATE INDEX field_activity_org_id_season_id_idx ON ifarm.field_activity USING btree (org_id, season_id)"
+field_activity_pkey,CREATE UNIQUE INDEX field_activity_pkey ON ifarm.field_activity USING btree (id)
+field_activity_recorded_by_idx,CREATE INDEX field_activity_recorded_by_idx ON ifarm.field_activity USING btree (recorded_by)
+field_boundary_idx,CREATE INDEX field_boundary_idx ON ifarm.field USING gist (boundary)
+field_org_id_id_key,"CREATE UNIQUE INDEX field_org_id_id_key ON ifarm.field USING btree (org_id, id)"
+field_org_id_site_id_idx,"CREATE INDEX field_org_id_site_id_idx ON ifarm.field USING btree (org_id, site_id)"
+field_pkey,CREATE UNIQUE INDEX field_pkey ON ifarm.field USING btree (id)
+finance_request_org_id_consent_id_idx,"CREATE INDEX finance_request_org_id_consent_id_idx ON ifarm.finance_request USING btree (org_id, consent_id)"
+finance_request_org_id_id_key,"CREATE UNIQUE INDEX finance_request_org_id_id_key ON ifarm.finance_request USING btree (org_id, id)"
+finance_request_pkey,CREATE UNIQUE INDEX finance_request_pkey ON ifarm.finance_request USING btree (id)
+flock_day_org_id_flock_id_day_key,"CREATE UNIQUE INDEX flock_day_org_id_flock_id_day_key ON ifarm.flock_day USING btree (org_id, flock_id, day)"
+flock_day_org_id_flock_id_idx,"CREATE INDEX flock_day_org_id_flock_id_idx ON ifarm.flock_day USING btree (org_id, flock_id)"
+flock_day_org_id_id_key,"CREATE UNIQUE INDEX flock_day_org_id_id_key ON ifarm.flock_day USING btree (org_id, id)"
+flock_day_pkey,CREATE UNIQUE INDEX flock_day_pkey ON ifarm.flock_day USING btree (id)
+flock_day_recorded_by_idx,CREATE INDEX flock_day_recorded_by_idx ON ifarm.flock_day USING btree (recorded_by)
+flock_org_id_id_key,"CREATE UNIQUE INDEX flock_org_id_id_key ON ifarm.flock USING btree (org_id, id)"
+flock_org_id_site_id_idx,"CREATE INDEX flock_org_id_site_id_idx ON ifarm.flock USING btree (org_id, site_id)"
+flock_pkey,CREATE UNIQUE INDEX flock_pkey ON ifarm.flock USING btree (id)
+forecast_org_id_id_key,"CREATE UNIQUE INDEX forecast_org_id_id_key ON ifarm.forecast USING btree (org_id, id)"
+forecast_org_id_season_id_idx,"CREATE INDEX forecast_org_id_season_id_idx ON ifarm.forecast USING btree (org_id, season_id)"
+forecast_pkey,CREATE UNIQUE INDEX forecast_pkey ON ifarm.forecast USING btree (id)
+harvest_org_id_document_id_idx,"CREATE INDEX harvest_org_id_document_id_idx ON ifarm.harvest USING btree (org_id, document_id)"
+harvest_org_id_id_key,"CREATE UNIQUE INDEX harvest_org_id_id_key ON ifarm.harvest USING btree (org_id, id)"
+harvest_org_id_season_id_idx,"CREATE INDEX harvest_org_id_season_id_idx ON ifarm.harvest USING btree (org_id, season_id)"
+harvest_pkey,CREATE UNIQUE INDEX harvest_pkey ON ifarm.harvest USING btree (id)
+health_case_animal_id_idx,CREATE INDEX health_case_animal_id_idx ON ifarm.health_case USING btree (animal_id)
+health_case_org_id_field_id_idx,"CREATE INDEX health_case_org_id_field_id_idx ON ifarm.health_case USING btree (org_id, field_id)"
+health_case_org_id_flock_id_idx,"CREATE INDEX health_case_org_id_flock_id_idx ON ifarm.health_case USING btree (org_id, flock_id)"
+health_case_org_id_id_key,"CREATE UNIQUE INDEX health_case_org_id_id_key ON ifarm.health_case USING btree (org_id, id)"
+health_case_pkey,CREATE UNIQUE INDEX health_case_pkey ON ifarm.health_case USING btree (id)
+interest_demand_id_idx,CREATE INDEX interest_demand_id_idx ON ifarm.interest USING btree (demand_id)
+interest_forecast_id_demand_id_key,"CREATE UNIQUE INDEX interest_forecast_id_demand_id_key ON ifarm.interest USING btree (forecast_id, demand_id)"
+interest_forecast_id_idx,CREATE INDEX interest_forecast_id_idx ON ifarm.interest USING btree (forecast_id)
+interest_pkey,CREATE UNIQUE INDEX interest_pkey ON ifarm.interest USING btree (id)
+lab_report_org_id_document_id_idx,"CREATE INDEX lab_report_org_id_document_id_idx ON ifarm.lab_report USING btree (org_id, document_id)"
+lab_report_org_id_id_key,"CREATE UNIQUE INDEX lab_report_org_id_id_key ON ifarm.lab_report USING btree (org_id, id)"
+lab_report_org_id_sample_id_idx,"CREATE INDEX lab_report_org_id_sample_id_idx ON ifarm.lab_report USING btree (org_id, sample_id)"
+lab_report_pkey,CREATE UNIQUE INDEX lab_report_pkey ON ifarm.lab_report USING btree (id)
+lab_report_sample_id_version_key,"CREATE UNIQUE INDEX lab_report_sample_id_version_key ON ifarm.lab_report USING btree (sample_id, version)"
+land_offer_org_id_document_id_idx,"CREATE INDEX land_offer_org_id_document_id_idx ON ifarm.land_offer USING btree (org_id, document_id)"
+land_offer_org_id_field_id_idx,"CREATE INDEX land_offer_org_id_field_id_idx ON ifarm.land_offer USING btree (org_id, field_id)"
+land_offer_org_id_id_key,"CREATE UNIQUE INDEX land_offer_org_id_id_key ON ifarm.land_offer USING btree (org_id, id)"
+land_offer_pkey,CREATE UNIQUE INDEX land_offer_pkey ON ifarm.land_offer USING btree (id)
+lot_link_input_id_output_id_key,"CREATE UNIQUE INDEX lot_link_input_id_output_id_key ON ifarm.lot_link USING btree (input_id, output_id)"
+lot_link_org_id_id_key,"CREATE UNIQUE INDEX lot_link_org_id_id_key ON ifarm.lot_link USING btree (org_id, id)"
+lot_link_org_id_input_id_idx,"CREATE INDEX lot_link_org_id_input_id_idx ON ifarm.lot_link USING btree (org_id, input_id)"
+lot_link_org_id_output_id_idx,"CREATE INDEX lot_link_org_id_output_id_idx ON ifarm.lot_link USING btree (org_id, output_id)"
+lot_link_pkey,CREATE UNIQUE INDEX lot_link_pkey ON ifarm.lot_link USING btree (id)
+lot_org_id_code_key,"CREATE UNIQUE INDEX lot_org_id_code_key ON ifarm.lot USING btree (org_id, code)"
+lot_org_id_flock_id_idx,"CREATE INDEX lot_org_id_flock_id_idx ON ifarm.lot USING btree (org_id, flock_id)"
+lot_org_id_harvest_id_idx,"CREATE INDEX lot_org_id_harvest_id_idx ON ifarm.lot USING btree (org_id, harvest_id)"
+lot_org_id_id_key,"CREATE UNIQUE INDEX lot_org_id_id_key ON ifarm.lot USING btree (org_id, id)"
+lot_org_id_site_id_idx,"CREATE INDEX lot_org_id_site_id_idx ON ifarm.lot USING btree (org_id, site_id)"
+lot_pkey,CREATE UNIQUE INDEX lot_pkey ON ifarm.lot USING btree (id)
+lot_product_id_idx,CREATE INDEX lot_product_id_idx ON ifarm.lot USING btree (product_id)
+market_stat_district_id_idx,CREATE INDEX market_stat_district_id_idx ON ifarm.market_stat USING btree (district_id)
+market_stat_org_id_id_key,"CREATE UNIQUE INDEX market_stat_org_id_id_key ON ifarm.market_stat USING btree (org_id, id)"
+market_stat_org_id_snapshot_id_idx,"CREATE INDEX market_stat_org_id_snapshot_id_idx ON ifarm.market_stat USING btree (org_id, snapshot_id)"
+market_stat_pkey,CREATE UNIQUE INDEX market_stat_pkey ON ifarm.market_stat USING btree (id)
+market_stat_product_id_idx,CREATE INDEX market_stat_product_id_idx ON ifarm.market_stat USING btree (product_id)
+market_stat_snapshot_id_district_id_product_id_week_start_key,"CREATE UNIQUE INDEX market_stat_snapshot_id_district_id_product_id_week_start_key ON ifarm.market_stat USING btree (snapshot_id, district_id, product_id, week_start)"
+measurement_lab_report_id_metric_key,"CREATE UNIQUE INDEX measurement_lab_report_id_metric_key ON ifarm.measurement USING btree (lab_report_id, metric)"
+measurement_org_id_id_key,"CREATE UNIQUE INDEX measurement_org_id_id_key ON ifarm.measurement USING btree (org_id, id)"
+measurement_org_id_lab_report_id_idx,"CREATE INDEX measurement_org_id_lab_report_id_idx ON ifarm.measurement USING btree (org_id, lab_report_id)"
+measurement_pkey,CREATE UNIQUE INDEX measurement_pkey ON ifarm.measurement USING btree (id)
+membership_account_id_idx,CREATE INDEX membership_account_id_idx ON ifarm.membership USING btree (account_id)
+membership_org_id_account_id_role_code_key,"CREATE UNIQUE INDEX membership_org_id_account_id_role_code_key ON ifarm.membership USING btree (org_id, account_id, role_code)"
+membership_org_id_id_key,"CREATE UNIQUE INDEX membership_org_id_id_key ON ifarm.membership USING btree (org_id, id)"
+membership_pkey,CREATE UNIQUE INDEX membership_pkey ON ifarm.membership USING btree (id)
+notification_account_id_idx,CREATE INDEX notification_account_id_idx ON ifarm.notification USING btree (account_id)
+notification_account_id_outbox_id_channel_key,"CREATE UNIQUE INDEX notification_account_id_outbox_id_channel_key ON ifarm.notification USING btree (account_id, outbox_id, channel)"
+notification_org_id_id_key,"CREATE UNIQUE INDEX notification_org_id_id_key ON ifarm.notification USING btree (org_id, id)"
+notification_org_id_outbox_id_idx,"CREATE INDEX notification_org_id_outbox_id_idx ON ifarm.notification USING btree (org_id, outbox_id)"
+notification_pkey,CREATE UNIQUE INDEX notification_pkey ON ifarm.notification USING btree (id)
+offer_org_id_id_key,"CREATE UNIQUE INDEX offer_org_id_id_key ON ifarm.offer USING btree (org_id, id)"
+offer_org_id_id_lot_id_key,"CREATE UNIQUE INDEX offer_org_id_id_lot_id_key ON ifarm.offer USING btree (org_id, id, lot_id)"
+offer_org_id_lot_id_idx,"CREATE INDEX offer_org_id_lot_id_idx ON ifarm.offer USING btree (org_id, lot_id)"
+offer_org_id_pickup_id_idx,"CREATE INDEX offer_org_id_pickup_id_idx ON ifarm.offer USING btree (org_id, pickup_id)"
+offer_pkey,CREATE UNIQUE INDEX offer_pkey ON ifarm.offer USING btree (id)
+one_animal_listing,CREATE UNIQUE INDEX one_animal_listing ON ifarm.animal_listing USING btree (animal_id) WHERE (closed_at IS NULL)
+opening_once,CREATE UNIQUE INDEX opening_once ON ifarm.stock_event USING btree (lot_id) WHERE (kind = 'opening'::text)
+organisation_pkey,CREATE UNIQUE INDEX organisation_pkey ON ifarm.organisation USING btree (id)
+outbox_next_attempt_idx,CREATE INDEX outbox_next_attempt_idx ON ifarm.outbox USING btree (next_attempt) WHERE (sent_at IS NULL)
+outbox_org_id_id_key,"CREATE UNIQUE INDEX outbox_org_id_id_key ON ifarm.outbox USING btree (org_id, id)"
+outbox_pkey,CREATE UNIQUE INDEX outbox_pkey ON ifarm.outbox USING btree (id)
+ownership_animal_id_idx,CREATE INDEX ownership_animal_id_idx ON ifarm.ownership USING btree (animal_id)
+ownership_owner_id_idx,CREATE INDEX ownership_owner_id_idx ON ifarm.ownership USING btree (owner_id)
+ownership_pkey,CREATE UNIQUE INDEX ownership_pkey ON ifarm.ownership USING btree (id)
+parentage_animal_id_idx,CREATE INDEX parentage_animal_id_idx ON ifarm.parentage USING btree (animal_id)
+parentage_animal_id_parent_id_key,"CREATE UNIQUE INDEX parentage_animal_id_parent_id_key ON ifarm.parentage USING btree (animal_id, parent_id)"
+parentage_parent_id_idx,CREATE INDEX parentage_parent_id_idx ON ifarm.parentage USING btree (parent_id)
+parentage_pkey,CREATE UNIQUE INDEX parentage_pkey ON ifarm.parentage USING btree (id)
+payment_attempt_key_key,CREATE UNIQUE INDEX payment_attempt_key_key ON ifarm.payment USING btree (attempt_key)
+payment_event_org_id_id_key,"CREATE UNIQUE INDEX payment_event_org_id_id_key ON ifarm.payment_event USING btree (org_id, id)"
+payment_event_org_id_payment_id_idx,"CREATE INDEX payment_event_org_id_payment_id_idx ON ifarm.payment_event USING btree (org_id, payment_id)"
+payment_event_payment_id_provider_event_key,"CREATE UNIQUE INDEX payment_event_payment_id_provider_event_key ON ifarm.payment_event USING btree (payment_id, provider_event)"
+payment_event_pkey,CREATE UNIQUE INDEX payment_event_pkey ON ifarm.payment_event USING btree (id)
+payment_org_id_id_key,"CREATE UNIQUE INDEX payment_org_id_id_key ON ifarm.payment USING btree (org_id, id)"
+payment_org_id_sale_id_idx,"CREATE INDEX payment_org_id_sale_id_idx ON ifarm.payment USING btree (org_id, sale_id)"
+payment_pkey,CREATE UNIQUE INDEX payment_pkey ON ifarm.payment USING btree (id)
+payment_provider_merchant_external_ref_key,"CREATE UNIQUE INDEX payment_provider_merchant_external_ref_key ON ifarm.payment USING btree (provider, merchant, external_ref)"
+pickup_centre_idx,CREATE INDEX pickup_centre_idx ON ifarm.pickup USING gist (centre)
+pickup_org_id_id_key,"CREATE UNIQUE INDEX pickup_org_id_id_key ON ifarm.pickup USING btree (org_id, id)"
+pickup_org_id_site_id_idx,"CREATE INDEX pickup_org_id_site_id_idx ON ifarm.pickup USING btree (org_id, site_id)"
+pickup_pkey,CREATE UNIQUE INDEX pickup_pkey ON ifarm.pickup USING btree (id)
+prediction_org_id_id_key,"CREATE UNIQUE INDEX prediction_org_id_id_key ON ifarm.prediction USING btree (org_id, id)"
+prediction_org_id_site_id_idx,"CREATE INDEX prediction_org_id_site_id_idx ON ifarm.prediction USING btree (org_id, site_id)"
+prediction_pkey,CREATE UNIQUE INDEX prediction_pkey ON ifarm.prediction USING btree (id)
+prediction_reviewer_id_idx,CREATE INDEX prediction_reviewer_id_idx ON ifarm.prediction USING btree (reviewer_id)
+product_code_key,CREATE UNIQUE INDEX product_code_key ON ifarm.product USING btree (code)
+product_pkey,CREATE UNIQUE INDEX product_pkey ON ifarm.product USING btree (id)
+professional_account_id_idx,CREATE INDEX professional_account_id_idx ON ifarm.professional USING btree (account_id)
+professional_issuer_licence_key,"CREATE UNIQUE INDEX professional_issuer_licence_key ON ifarm.professional USING btree (issuer, licence)"
+professional_org_id_document_id_idx,"CREATE INDEX professional_org_id_document_id_idx ON ifarm.professional USING btree (org_id, document_id)"
+professional_org_id_id_key,"CREATE UNIQUE INDEX professional_org_id_id_key ON ifarm.professional USING btree (org_id, id)"
+professional_pkey,CREATE UNIQUE INDEX professional_pkey ON ifarm.professional USING btree (id)
+professional_verified_by_idx,CREATE INDEX professional_verified_by_idx ON ifarm.professional USING btree (verified_by)
+receipt_confirmed_by_idx,CREATE INDEX receipt_confirmed_by_idx ON ifarm.receipt USING btree (confirmed_by)
+receipt_org_id_document_id_idx,"CREATE INDEX receipt_org_id_document_id_idx ON ifarm.receipt USING btree (org_id, document_id)"
+receipt_org_id_id_key,"CREATE UNIQUE INDEX receipt_org_id_id_key ON ifarm.receipt USING btree (org_id, id)"
+receipt_org_id_receipt_no_key,"CREATE UNIQUE INDEX receipt_org_id_receipt_no_key ON ifarm.receipt USING btree (org_id, receipt_no)"
+receipt_org_id_sale_id_idx,"CREATE INDEX receipt_org_id_sale_id_idx ON ifarm.receipt USING btree (org_id, sale_id)"
+receipt_pkey,CREATE UNIQUE INDEX receipt_pkey ON ifarm.receipt USING btree (id)
+receipt_sale_id_key,CREATE UNIQUE INDEX receipt_sale_id_key ON ifarm.receipt USING btree (sale_id)
+reconciliation_org_id_id_key,"CREATE UNIQUE INDEX reconciliation_org_id_id_key ON ifarm.reconciliation USING btree (org_id, id)"
+reconciliation_org_id_payment_id_idx,"CREATE INDEX reconciliation_org_id_payment_id_idx ON ifarm.reconciliation USING btree (org_id, payment_id)"
+reconciliation_payment_id_statement_ref_key,"CREATE UNIQUE INDEX reconciliation_payment_id_statement_ref_key ON ifarm.reconciliation USING btree (payment_id, statement_ref)"
+reconciliation_pkey,CREATE UNIQUE INDEX reconciliation_pkey ON ifarm.reconciliation USING btree (id)
+referral_consent_id_idx,CREATE INDEX referral_consent_id_idx ON ifarm.referral USING btree (consent_id)
+referral_health_case_id_idx,CREATE INDEX referral_health_case_id_idx ON ifarm.referral USING btree (health_case_id)
+referral_pkey,CREATE UNIQUE INDEX referral_pkey ON ifarm.referral USING btree (id)
+referral_professional_id_idx,CREATE INDEX referral_professional_id_idx ON ifarm.referral USING btree (professional_id)
+refund_org_id_id_key,"CREATE UNIQUE INDEX refund_org_id_id_key ON ifarm.refund USING btree (org_id, id)"
+refund_org_id_payment_id_idx,"CREATE INDEX refund_org_id_payment_id_idx ON ifarm.refund USING btree (org_id, payment_id)"
+refund_pkey,CREATE UNIQUE INDEX refund_pkey ON ifarm.refund USING btree (id)
+refund_request_key_key,CREATE UNIQUE INDEX refund_request_key_key ON ifarm.refund USING btree (request_key)
+resource_org_id_id_key,"CREATE UNIQUE INDEX resource_org_id_id_key ON ifarm.resource USING btree (org_id, id)"
+resource_org_id_site_id_idx,"CREATE INDEX resource_org_id_site_id_idx ON ifarm.resource USING btree (org_id, site_id)"
+resource_pkey,CREATE UNIQUE INDEX resource_pkey ON ifarm.resource USING btree (id)
+restriction_cleared_by_idx,CREATE INDEX restriction_cleared_by_idx ON ifarm.restriction USING btree (cleared_by)
+restriction_org_id_id_key,"CREATE UNIQUE INDEX restriction_org_id_id_key ON ifarm.restriction USING btree (org_id, id)"
+restriction_org_id_lot_id_idx,"CREATE INDEX restriction_org_id_lot_id_idx ON ifarm.restriction USING btree (org_id, lot_id)"
+restriction_pkey,CREATE UNIQUE INDEX restriction_pkey ON ifarm.restriction USING btree (id)
+sale_buyer_id_idx,CREATE INDEX sale_buyer_id_idx ON ifarm.sale USING btree (buyer_id)
+sale_buyer_id_request_key_key,"CREATE UNIQUE INDEX sale_buyer_id_request_key_key ON ifarm.sale USING btree (buyer_id, request_key)"
+sale_line_org_id_id_key,"CREATE UNIQUE INDEX sale_line_org_id_id_key ON ifarm.sale_line USING btree (org_id, id)"
+sale_line_org_id_lot_id_idx,"CREATE INDEX sale_line_org_id_lot_id_idx ON ifarm.sale_line USING btree (org_id, lot_id)"
+sale_line_org_id_offer_id_idx,"CREATE INDEX sale_line_org_id_offer_id_idx ON ifarm.sale_line USING btree (org_id, offer_id)"
+sale_line_org_id_sale_id_idx,"CREATE INDEX sale_line_org_id_sale_id_idx ON ifarm.sale_line USING btree (org_id, sale_id)"
+sale_line_pkey,CREATE UNIQUE INDEX sale_line_pkey ON ifarm.sale_line USING btree (id)
+sale_line_sale_id_offer_id_key,"CREATE UNIQUE INDEX sale_line_sale_id_offer_id_key ON ifarm.sale_line USING btree (sale_id, offer_id)"
+sale_org_id_id_key,"CREATE UNIQUE INDEX sale_org_id_id_key ON ifarm.sale USING btree (org_id, id)"
+sale_pkey,CREATE UNIQUE INDEX sale_pkey ON ifarm.sale USING btree (id)
+sample_lab_id_idx,CREATE INDEX sample_lab_id_idx ON ifarm.sample USING btree (lab_id)
+sample_org_id_consent_id_idx,"CREATE INDEX sample_org_id_consent_id_idx ON ifarm.sample USING btree (org_id, consent_id)"
+sample_org_id_field_id_idx,"CREATE INDEX sample_org_id_field_id_idx ON ifarm.sample USING btree (org_id, field_id)"
+sample_org_id_id_key,"CREATE UNIQUE INDEX sample_org_id_id_key ON ifarm.sample USING btree (org_id, id)"
+sample_pkey,CREATE UNIQUE INDEX sample_pkey ON ifarm.sample USING btree (id)
+sample_reference_key,CREATE UNIQUE INDEX sample_reference_key ON ifarm.sample USING btree (reference)
+season_org_id_field_id_idx,"CREATE INDEX season_org_id_field_id_idx ON ifarm.season USING btree (org_id, field_id)"
+season_org_id_id_key,"CREATE UNIQUE INDEX season_org_id_id_key ON ifarm.season USING btree (org_id, id)"
+season_pkey,CREATE UNIQUE INDEX season_pkey ON ifarm.season USING btree (id)
+season_product_id_idx,CREATE INDEX season_product_id_idx ON ifarm.season USING btree (product_id)
+shipment_carrier_id_idx,CREATE INDEX shipment_carrier_id_idx ON ifarm.shipment USING btree (carrier_id)
+shipment_org_id_id_key,"CREATE UNIQUE INDEX shipment_org_id_id_key ON ifarm.shipment USING btree (org_id, id)"
+shipment_org_id_sale_id_idx,"CREATE INDEX shipment_org_id_sale_id_idx ON ifarm.shipment USING btree (org_id, sale_id)"
+shipment_pkey,CREATE UNIQUE INDEX shipment_pkey ON ifarm.shipment USING btree (id)
+site_assignment_org_id_id_key,"CREATE UNIQUE INDEX site_assignment_org_id_id_key ON ifarm.site_assignment USING btree (org_id, id)"
+site_assignment_org_id_membership_id_idx,"CREATE INDEX site_assignment_org_id_membership_id_idx ON ifarm.site_assignment USING btree (org_id, membership_id)"
+site_assignment_org_id_site_id_idx,"CREATE INDEX site_assignment_org_id_site_id_idx ON ifarm.site_assignment USING btree (org_id, site_id)"
+site_assignment_org_id_site_id_membership_id_key,"CREATE UNIQUE INDEX site_assignment_org_id_site_id_membership_id_key ON ifarm.site_assignment USING btree (org_id, site_id, membership_id)"
+site_assignment_pkey,CREATE UNIQUE INDEX site_assignment_pkey ON ifarm.site_assignment USING btree (id)
+site_org_id_farm_id_idx,"CREATE INDEX site_org_id_farm_id_idx ON ifarm.site USING btree (org_id, farm_id)"
+site_org_id_id_key,"CREATE UNIQUE INDEX site_org_id_id_key ON ifarm.site USING btree (org_id, id)"
+site_pkey,CREATE UNIQUE INDEX site_pkey ON ifarm.site USING btree (id)
+snapshot_org_id_document_id_idx,"CREATE INDEX snapshot_org_id_document_id_idx ON ifarm.snapshot USING btree (org_id, document_id)"
+snapshot_org_id_id_key,"CREATE UNIQUE INDEX snapshot_org_id_id_key ON ifarm.snapshot USING btree (org_id, id)"
+snapshot_org_id_study_id_idx,"CREATE INDEX snapshot_org_id_study_id_idx ON ifarm.snapshot USING btree (org_id, study_id)"
+snapshot_pkey,CREATE UNIQUE INDEX snapshot_pkey ON ifarm.snapshot USING btree (id)
+stock_event_actor_id_idx,CREATE INDEX stock_event_actor_id_idx ON ifarm.stock_event USING btree (actor_id)
+stock_event_org_id_event_key_key,"CREATE UNIQUE INDEX stock_event_org_id_event_key_key ON ifarm.stock_event USING btree (org_id, event_key)"
+stock_event_org_id_id_key,"CREATE UNIQUE INDEX stock_event_org_id_id_key ON ifarm.stock_event USING btree (org_id, id)"
+stock_event_org_id_lot_id_id_key,"CREATE UNIQUE INDEX stock_event_org_id_lot_id_id_key ON ifarm.stock_event USING btree (org_id, lot_id, id)"
+stock_event_org_id_lot_id_idx,"CREATE INDEX stock_event_org_id_lot_id_idx ON ifarm.stock_event USING btree (org_id, lot_id)"
+stock_event_pkey,CREATE UNIQUE INDEX stock_event_pkey ON ifarm.stock_event USING btree (id)
+study_lead_id_idx,CREATE INDEX study_lead_id_idx ON ifarm.study USING btree (lead_id)
+study_org_id_id_key,"CREATE UNIQUE INDEX study_org_id_id_key ON ifarm.study USING btree (org_id, id)"
+study_pkey,CREATE UNIQUE INDEX study_pkey ON ifarm.study USING btree (id)
+supply_batch_org_id_id_key,"CREATE UNIQUE INDEX supply_batch_org_id_id_key ON ifarm.supply_batch USING btree (org_id, id)"
+supply_batch_org_id_lot_id_idx,"CREATE INDEX supply_batch_org_id_lot_id_idx ON ifarm.supply_batch USING btree (org_id, lot_id)"
+supply_batch_org_id_supply_item_id_batch_code_key,"CREATE UNIQUE INDEX supply_batch_org_id_supply_item_id_batch_code_key ON ifarm.supply_batch USING btree (org_id, supply_item_id, batch_code)"
+supply_batch_pkey,CREATE UNIQUE INDEX supply_batch_pkey ON ifarm.supply_batch USING btree (id)
+supply_batch_supply_item_id_idx,CREATE INDEX supply_batch_supply_item_id_idx ON ifarm.supply_batch USING btree (supply_item_id)
+supply_item_pkey,CREATE UNIQUE INDEX supply_item_pkey ON ifarm.supply_item USING btree (id)
+support_case_opened_by_idx,CREATE INDEX support_case_opened_by_idx ON ifarm.support_case USING btree (opened_by)
+support_case_org_id_id_key,"CREATE UNIQUE INDEX support_case_org_id_id_key ON ifarm.support_case USING btree (org_id, id)"
+support_case_pkey,CREATE UNIQUE INDEX support_case_pkey ON ifarm.support_case USING btree (id)
+sync_request_org_id_device_id_idx,"CREATE INDEX sync_request_org_id_device_id_idx ON ifarm.sync_request USING btree (org_id, device_id)"
+sync_request_org_id_id_key,"CREATE UNIQUE INDEX sync_request_org_id_id_key ON ifarm.sync_request USING btree (org_id, id)"
+sync_request_org_id_request_key_key,"CREATE UNIQUE INDEX sync_request_org_id_request_key_key ON ifarm.sync_request USING btree (org_id, request_key)"
+sync_request_pkey,CREATE UNIQUE INDEX sync_request_pkey ON ifarm.sync_request USING btree (id)
+transfer_animal_id_idx,CREATE INDEX transfer_animal_id_idx ON ifarm.transfer USING btree (animal_id)
+transfer_buyer_id_idx,CREATE INDEX transfer_buyer_id_idx ON ifarm.transfer USING btree (buyer_id)
+transfer_pkey,CREATE UNIQUE INDEX transfer_pkey ON ifarm.transfer USING btree (id)
+transfer_reviewer_id_idx,CREATE INDEX transfer_reviewer_id_idx ON ifarm.transfer USING btree (reviewer_id)
+transfer_seller_id_idx,CREATE INDEX transfer_seller_id_idx ON ifarm.transfer USING btree (seller_id)
+treatment_block_org_id_id_key,"CREATE UNIQUE INDEX treatment_block_org_id_id_key ON ifarm.treatment_block USING btree (org_id, id)"
+treatment_block_org_id_restriction_id_idx,"CREATE INDEX treatment_block_org_id_restriction_id_idx ON ifarm.treatment_block USING btree (org_id, restriction_id)"
+treatment_block_org_id_treatment_id_idx,"CREATE INDEX treatment_block_org_id_treatment_id_idx ON ifarm.treatment_block USING btree (org_id, treatment_id)"
+treatment_block_pkey,CREATE UNIQUE INDEX treatment_block_pkey ON ifarm.treatment_block USING btree (id)
+treatment_block_treatment_id_restriction_id_key,"CREATE UNIQUE INDEX treatment_block_treatment_id_restriction_id_key ON ifarm.treatment_block USING btree (treatment_id, restriction_id)"
+treatment_org_id_care_plan_id_idx,"CREATE INDEX treatment_org_id_care_plan_id_idx ON ifarm.treatment USING btree (org_id, care_plan_id)"
+treatment_org_id_health_case_id_idx,"CREATE INDEX treatment_org_id_health_case_id_idx ON ifarm.treatment USING btree (org_id, health_case_id)"
+treatment_org_id_id_key,"CREATE UNIQUE INDEX treatment_org_id_id_key ON ifarm.treatment USING btree (org_id, id)"
+treatment_pkey,CREATE UNIQUE INDEX treatment_pkey ON ifarm.treatment USING btree (id)
+treatment_recorded_by_idx,CREATE INDEX treatment_recorded_by_idx ON ifarm.treatment USING btree (recorded_by)
+treatment_supply_item_id_idx,CREATE INDEX treatment_supply_item_id_idx ON ifarm.treatment USING btree (supply_item_id)
+weather_org_id_id_key,"CREATE UNIQUE INDEX weather_org_id_id_key ON ifarm.weather USING btree (org_id, id)"
+weather_org_id_site_id_idx,"CREATE INDEX weather_org_id_site_id_idx ON ifarm.weather USING btree (org_id, site_id)"
+weather_pkey,CREATE UNIQUE INDEX weather_pkey ON ifarm.weather USING btree (id)

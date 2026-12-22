@@ -1,0 +1,38 @@
+services:
+  database:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: ifarm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?generate .env first}
+    volumes:
+      - farm_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres -d ifarm"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  migrate:
+    build: .
+    command: ["python","scripts/init.py"]
+    environment:
+      MIGRATION_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@database/ifarm
+      APP_PASSWORD: ${APP_PASSWORD:?generate .env first}
+    depends_on:
+      database:
+        condition: service_healthy
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://ifarm_api:${APP_PASSWORD}@database/ifarm
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: ./web
+    environment:
+      INTERNAL_API: http://api:8000
+    depends_on: [api]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  farm_data:

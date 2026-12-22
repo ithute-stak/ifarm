@@ -1,0 +1,11 @@
+waiting for server to start.... done
+server started
+psql:db/003_test.sql:77: NOTICE:  PASS: isolation, stock, search, reservations, restrictions, collection, transfer
+          result          
+--------------------------
+ all assertions completed
+(1 row)
+
+PASS two buyers, one hold, five trays left
+waiting for server to shut down.... done
+server stopped
