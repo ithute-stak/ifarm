@@ -94,3 +94,7 @@ Registered owners and managers can open **Accounting** to record cash, review mo
 ## Workforce and gross payroll
 
 Open **Workforce** to record attendance and assign tasks. Farm owners can register contracts, review gross pay, issue printable payslips and record completed wage payments in Accounting. See the [workforce guide](docs/WORKFORCE.md) for the pilot rules and limits.
+
+## Machinery
+
+Open **Machinery** to register private equipment or link existing Logistics listings. Record fuel, operating time, service dates, breakdowns, repairs and paid costs. The [machinery guide](docs/MACHINERY.md) explains rental suspension and estimated asset values.

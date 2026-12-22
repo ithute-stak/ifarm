@@ -122,3 +122,12 @@ POST /v1/workforce accepts a request_id UUID and action. Retry an uncertain subm
 - paid uses employee, slip, day (payment date) and confirmed true. It records one expense and does not send money.
 
 Refresh after a conflict. An issued period is locked. See [Workforce](WORKFORCE.md).
+
+## Machinery
+
+GET /v1/machinery returns the local date, permission flag, sites, unlinked equipment and registered assets with totals and recent events. POST /v1/machinery returns id. Send a fresh request_id UUID per action. Retry an uncertain submission with the original UUID and identical payload. Amounts are integer lisente, fuel is millilitres, duration is minutes and dates are local to Africa/Maseru.
+
+- register uses tag, acquisition day, cost, residual, life in months and first service due. Supply either an existing equipment resource UUID or a site UUID and name.
+- All other commands take resource and revision. publish takes an hourly price.
+- use, service, breakdown and repair take day and note. use takes minutes and fuel. service requires the next due date. A positive paid amount requires confirmed true and is unavailable for breakdowns.
+- Refresh after a 409. Use Logistics to unlist equipment after closing open bookings.

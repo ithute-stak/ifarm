@@ -506,6 +506,50 @@ def run():
         owner.get_by_text("In M0.00 · Out M205.00", exact=True).wait_for()
         assert not staff.get_by_role("button", name="Workforce", exact=True).count()
         print("PASS employee, attendance, tasks, printable payslip and wages")
+        owner.get_by_role("button", name="Machinery", exact=True).click()
+        owner.get_by_text("Register machinery", exact=True).click()
+        owner.get_by_label("Equipment source").select_option(index=1)
+        for label, value in [
+            ("Asset tag", "TR-01"),
+            ("Acquisition date", "2020-01-01"),
+            ("Acquisition cost (M)", "12000"),
+            ("Residual value (M)", "2000"),
+            ("Useful life in months", "12"),
+            ("First service due", "2021-01-01"),
+        ]:
+            owner.get_by_label(label, exact=True).fill(value)
+        owner.get_by_text("Save machinery", exact=True).click()
+        owner.get_by_text("Estimated value M2,000.00", exact=True).wait_for()
+        owner.get_by_label("Activity note").fill("Field work")
+        owner.get_by_label("Operating minutes").fill("90")
+        owner.get_by_label("Fuel used (litres)").fill("6")
+        owner.get_by_label("Record a paid cost").check()
+        owner.get_by_label("Amount paid (M)").fill("120")
+        owner.get_by_label("I paid this cost").check()
+        owner.get_by_text("Save usage", exact=True).click()
+        owner.get_by_text("4.00 L per hour", exact=False).wait_for()
+        owner.get_by_label("Activity type").select_option("service")
+        owner.get_by_label("Activity note").fill("Oil change")
+        owner.get_by_label("Next service date").fill("2099-01-01")
+        owner.get_by_text("Save service", exact=True).click()
+        owner.get_by_text("Next service · 2099-01-01", exact=True).wait_for()
+        owner.get_by_label("Activity type").select_option("breakdown")
+        owner.get_by_label("Activity note").fill("Stopped")
+        owner.get_by_text("Mark out of service", exact=True).click()
+        owner.get_by_text("Out of service", exact=True).wait_for()
+        buyer.get_by_role("button", name="Logistics", exact=True).click()
+        buyer.get_by_text("Hiring · accepted").wait_for()
+        listing = buyer.get_by_role("heading", name=tractor, exact=True)
+        assert not listing.count()
+        owner.get_by_label("Activity note").fill("Repair complete")
+        owner.get_by_text("Confirm repair", exact=True).click()
+        owner.get_by_text("Operational", exact=True).wait_for()
+        buyer.get_by_text("Refresh logistics").click()
+        listing.wait_for()
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        owner.get_by_role("button", name="Accounting", exact=True).click()
+        owner.get_by_text("In M0.00 · Out M120.00", exact=True).wait_for()
+        print("PASS machinery valuation, fuel, cost, service and rental suspension")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

@@ -28,9 +28,10 @@ from api.learning import router as learning_router
 from api.districts import router as districts_router
 from api.accounting import router as accounting_router
 from api.workforce import router as workforce_router
+from api.machinery import router as machinery_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.17.0")
+app = FastAPI(title="iFarm Lesotho", version="0.18.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -47,6 +48,7 @@ app.include_router(learning_router)
 app.include_router(districts_router)
 app.include_router(accounting_router)
 app.include_router(workforce_router)
+app.include_router(machinery_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -71,6 +73,27 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path.startswith("/v1/machinery"):
+        if message == "machine dates":
+            return JSONResponse(
+                {
+                    "detail": "Enter events in date order through today and choose a later service date."
+                },
+                422,
+            )
+        if message == "machine hours":
+            return JSONResponse(
+                {"detail": "Usage cannot exceed 24 hours per day."}, 422
+            )
+        if code == "23505":
+            return JSONResponse(
+                {"detail": "Asset tag, listing name or equipment already registered."},
+                409,
+            )
+        if message in ("stale asset", "machine state"):
+            return JSONResponse(
+                {"detail": "Refresh and check equipment status before continuing."}, 409
+            )
     if request.url.path.startswith("/v1/workforce"):
         errors = {
             "invalid period": "Use the first day of a completed contract month to issue a payslip.",
@@ -123,6 +146,7 @@ async def db_failure(request, exc):
         )
     if request.url.path.startswith("/v1/logistics"):
         hints = {
+            "out of service": "Equipment is out of service.",
             "busy": "This resource is already booked. Choose another time.",
             "stage": "Refresh and check the booking stage, scheduled time and seller handover.",
             "open bookings": "Resolve open bookings before removing this listing.",
