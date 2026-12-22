@@ -55,3 +55,5 @@ Revision 016 installs database/018_districts.sql. tests/test_districts.py exerci
 Revision 017 installs database/019_accounting.sql. tests/test_accounting.py checks shared Production cash entries, period and farm isolation, staff access, concurrent retries, stale plans, unassigned expenses, missing output and collected cooperative orders. The Chromium test enters wages, checks an overrun and switches between months at phone width.
 
 Revision 018 installs database/020_workforce.sql. tests/test_workforce.py verifies time corrections, calendar proration, overtime, role boundaries, period locks, confirmation, replay and two simultaneous wage postings. Chromium checks employee registration, task completion, print isolation, PDF generation and the Accounting expense at phone width.
+
+Revision 019 installs database/021_machinery.sql. tests/test_machinery.py covers asset isolation, valuation limits, usage chronology, service deadlines, concurrent expense retries and rental transitions during breakdowns. The browser test links a booked tractor, records fuel and paid costs, schedules service and checks the renter view before and after repair.
