@@ -22,6 +22,8 @@ Wait for migrate to exit successfully before generating passes. The last command
 
 ## Repository guide
 
+- [API routes and OpenAPI contract](docs/API.md)
+
 - [Pilot scope and long-term roadmap](docs/ROADMAP.md)
 - [Operating boundaries, backups and release gates](docs/OPERATIONS.md)
 - [Database dictionary](database/tables.csv), [ER diagrams](database/diagrams), [SQL details](database/README.md) and [migrations](migrations)
