@@ -184,3 +184,7 @@ Search offers, vehicle resources and buyer-visible freight bids include rating. 
 ### Notifications
 
 GET /v1/notifications returns unread and items for the authenticated account and workspace. Each item includes an opaque item key, category, destination module, message, optional due date, priority and seen flag. POST /v1/notifications/read accepts an items array of 1–100 keys and returns the updated feed. Repeats are safe. Out-of-scope or stale keys are ignored. See [inbox rules](NOTIFICATIONS.md).
+
+### Market intelligence
+
+GET /v1/market-intelligence returns districts, productionAllowed and products with four weeks ordered oldest first. A week's price is the mean of reviewed district medians in maloti per base unit. Change uses adjacent matched districts only. Coverage and matched count reporting districts. A district balance is wanted minus offered. Missing values are null or omitted. Production fields are omitted for buyers. See [market intelligence](MARKET_INTELLIGENCE.md).

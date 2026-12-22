@@ -459,6 +459,31 @@ def run():
             page.get_by_text("Sharing ended", exact=True).wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS district selection and voluntary seller and buyer surveys")
+        from test_districts import report as district_report
+        from test_insights import query, week
+        from test_production import client as market_client
+        from test_health import actor as market_actor
+
+        reporters = [market_client() for _ in range(5)]
+        for person in reporters:
+            assert district_report(person, district="Quthing", price_minor=200).is_success
+            assert district_report(market_client("buyer"), district="Quthing", amount=90).is_success
+        assert query("select ifarm.district_publish(v.district_id,v.product_id,v.week_start,:p,v.reports) "
+                     "from ifarm.district_candidates v join ifarm.district d on d.id=v.district_id "
+                     "join ifarm.product p on p.id=v.product_id where v.week_start=:w "
+                     "and d.name='Quthing' and p.code='EGG'", w=week, p=market_actor(market_client()))
+        for page in (owner, adviser):
+            module(page, "Market intelligence")
+            page.get_by_text("Market to check · Quthing").wait_for()
+            page.get_by_text("150 eggs more requested", exact=True).wait_for()
+            page.get_by_label("Price series").select_option(label="Quthing")
+            page.get_by_role("heading", name="M2.00 / egg").wait_for()
+            assert page.locator(".intelStats").get_by_text("Usable output").count() == int(page == owner)
+            page.locator(".weekBars button").first.click()
+            page.get_by_text("No reviewed price", exact=True).wait_for()
+            page.get_by_label("Survey product").select_option("MAIZE")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS mobile market intelligence, reviewed prices, missing weeks and restricted output")
         module(owner, "Accounting")
         owner.get_by_label("Reporting month").fill("2025-03")
         owner.get_by_text("Cash profit and loss · 2025-03").wait_for()
