@@ -223,7 +223,7 @@ class _FarmScreenState extends State<FarmScreen> {
               title: Text('${lot["batch"]} · ${lot["product"]}'),
               subtitle: Text('${lot["free"]} free · ${lot["reserved"]} reserved'),
               trailing: IconButton(tooltip: 'Record production', icon: const Icon(Icons.add),
-                onPressed: state.busy || state.message != null ? null : () => add(cubit, lot)),
+                onPressed: state.busy || state.message != null || lot['production_status'] != null ? null : () => add(cubit, lot)),
             )),
           const Text('Orders'),
           for (final order in (data['orders'] as List).cast<Json>())

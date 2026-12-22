@@ -14,11 +14,13 @@ from sqlalchemy.exc import DBAPIError
 from api.access import DB, engine
 from api.identity import router
 from api.land import router as land_router
+from api.production import router as production_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.2.0")
+app = FastAPI(title="iFarm Lesotho", version="0.4.0")
 app.include_router(router)
 app.include_router(land_router)
+app.include_router(production_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -42,6 +44,26 @@ async def db_failure(request, exc):
     denied = getattr(getattr(exc.orig, "diag", None), "message_primary", "") == "denied"
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
+    message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path.startswith("/v1/production"):
+        errors = {
+            "day already closed": "Enter a day later than the last recorded day.",
+            "not eligible": "Check restrictions, valid dates and the available pack size.",
+            "key conflict": "This request was already used for different data.",
+            "whole units": "Use whole units for eggs and cabbage.",
+            "invalid count or date": "Check the start date, deaths, departures and remaining layers.",
+            "future day": "Records cannot be dated in the future.",
+            "harvest date": "Choose a date within the planting season.",
+        }
+        if message in errors or code == "23505":
+            return JSONResponse(
+                {
+                    "detail": errors.get(
+                        message, "This group name or batch is already recorded."
+                    )
+                },
+                422 if code == "22023" else 409,
+            )
     if code in {"P0001", "23505", "23503", "40001", "40P01"}:
         return JSONResponse(
             {"detail": "Request conflicts with current records. Refresh and review."},
@@ -139,6 +161,11 @@ def workspace(db: DB):
     data["profile"] = db.scalar(text("SELECT ifarm.my_profile()"))
     if (data["profile"] or {}).get("role") == "worker":
         data["lots"] = db.scalar(text("SELECT ifarm.worker_stock()"))
+    if data["lots"]:
+        measured = dict(db.execute(text("SELECT * FROM ifarm.measured_lots()")).all())
+        for item in data["lots"]:
+            if UUID(item["id"]) in measured:
+                item["production_status"] = measured[UUID(item["id"])]
     data["products"] = (
         db.execute(text("SELECT code,name,base_unit FROM ifarm.product ORDER BY code"))
         .mappings()

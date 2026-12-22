@@ -140,6 +140,62 @@
         "title": "Boundary",
         "type": "object"
       },
+      "Cash": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "cash",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount_minor": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "category": {
+            "maxLength": 90,
+            "minLength": 1,
+            "title": "Category",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "income",
+              "expense"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "site": {
+            "format": "uuid",
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "request_id",
+          "action",
+          "direction",
+          "day",
+          "category",
+          "amount_minor"
+        ],
+        "title": "Cash",
+        "type": "object"
+      },
       "Credentials": {
         "additionalProperties": false,
         "properties": {
@@ -219,6 +275,115 @@
           "end"
         ],
         "title": "Crop",
+        "type": "object"
+      },
+      "Daily": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "daily",
+            "title": "Action",
+            "type": "string"
+          },
+          "additions": {
+            "default": 0,
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Additions",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "deaths": {
+            "default": 0,
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Deaths",
+            "type": "integer"
+          },
+          "departures": {
+            "default": 0,
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Departures",
+            "type": "integer"
+          },
+          "feed_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,13}0*$)\\d{0,9}\\.\\d{0,3}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Feed Kg"
+          },
+          "gross": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,15}0*$)\\d{0,10}\\.\\d{0,4}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Gross"
+          },
+          "group_id": {
+            "format": "uuid",
+            "title": "Group Id",
+            "type": "string"
+          },
+          "layers": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Layers",
+            "type": "integer"
+          },
+          "rejected": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,15}0*$)\\d{0,10}\\.\\d{0,4}0*$)",
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Rejected"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "site": {
+            "format": "uuid",
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "request_id",
+          "day",
+          "gross",
+          "action",
+          "group_id",
+          "layers",
+          "feed_kg"
+        ],
+        "title": "Daily",
         "type": "object"
       },
       "Edit": {
@@ -415,6 +580,70 @@
         "title": "Forecast",
         "type": "object"
       },
+      "Group": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "group",
+            "title": "Action",
+            "type": "string"
+          },
+          "count": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "layers": {
+            "default": 0,
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Layers",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 90,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "site": {
+            "format": "uuid",
+            "title": "Site",
+            "type": "string"
+          },
+          "species": {
+            "enum": [
+              "chicken",
+              "cattle",
+              "sheep"
+            ],
+            "title": "Species",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "request_id",
+          "action",
+          "name",
+          "day",
+          "species",
+          "count"
+        ],
+        "title": "Group",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -426,6 +655,104 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Harvest": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "harvest",
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "maxLength": 90,
+            "minLength": 1,
+            "title": "Batch",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "grade": {
+            "maxLength": 90,
+            "minLength": 1,
+            "title": "Grade",
+            "type": "string"
+          },
+          "gross": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,15}0*$)\\d{0,10}\\.\\d{0,4}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Gross"
+          },
+          "moisture": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moisture"
+          },
+          "rejected": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,15}0*$)\\d{0,10}\\.\\d{0,4}0*$)",
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Rejected"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "season": {
+            "format": "uuid",
+            "title": "Season",
+            "type": "string"
+          },
+          "site": {
+            "format": "uuid",
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "request_id",
+          "day",
+          "gross",
+          "action",
+          "season",
+          "batch",
+          "grade"
+        ],
+        "title": "Harvest",
         "type": "object"
       },
       "Hold": {
@@ -656,6 +983,73 @@
         "title": "PasswordChange",
         "type": "object"
       },
+      "Publish": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "publish",
+            "title": "Action",
+            "type": "string"
+          },
+          "lot": {
+            "format": "uuid",
+            "title": "Lot",
+            "type": "string"
+          },
+          "pack": {
+            "maxLength": 90,
+            "minLength": 1,
+            "title": "Pack",
+            "type": "string"
+          },
+          "price_minor": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000.0,
+            "title": "Price Minor",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "site": {
+            "format": "uuid",
+            "title": "Site",
+            "type": "string"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,15}0*$)\\d{0,10}\\.\\d{0,4}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Size"
+          },
+          "until": {
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "request_id",
+          "action",
+          "lot",
+          "pack",
+          "size",
+          "price_minor",
+          "until"
+        ],
+        "title": "Publish",
+        "type": "object"
+      },
       "Recovery": {
         "additionalProperties": false,
         "properties": {
@@ -752,6 +1146,33 @@
           "kind"
         ],
         "title": "Registration",
+        "type": "object"
+      },
+      "Report": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "site": {
+            "format": "uuid",
+            "title": "Site",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "start",
+          "end"
+        ],
+        "title": "Report",
         "type": "object"
       },
       "Search": {
@@ -863,7 +1284,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.2.0"
+    "version": "0.4.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1789,6 +2210,145 @@
           }
         ],
         "summary": "Advance"
+      }
+    },
+    "/v1/production": {
+      "post": {
+        "operationId": "produce_v1_production_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "cash": "#/components/schemas/Cash",
+                    "daily": "#/components/schemas/Daily",
+                    "group": "#/components/schemas/Group",
+                    "harvest": "#/components/schemas/Harvest",
+                    "publish": "#/components/schemas/Publish"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Group"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Daily"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Harvest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Cash"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Publish"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Produce",
+        "tags": [
+          "Production"
+        ]
+      }
+    },
+    "/v1/production/report": {
+      "post": {
+        "operationId": "report_v1_production_report_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Report"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report",
+        "tags": [
+          "Production"
+        ]
+      }
+    },
+    "/v1/production/sites": {
+      "get": {
+        "operationId": "sites_v1_production_sites_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sites",
+        "tags": [
+          "Production"
+        ]
       }
     },
     "/v1/search": {
