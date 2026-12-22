@@ -50,22 +50,55 @@ class Transition(Command):
     booking: UUID
 
 
+class FreightInvite(Command):
+    action: Literal["invite"]
+    vehicles: list[UUID] = Field(min_length=1, max_length=20)
+    sale: UUID
+    district: Name
+    start: AwareDatetime
+    end: AwareDatetime
+
+
+class FreightPrice(Command):
+    action: Literal["bid", "award"]
+    bid: UUID
+    amount: Rate
+
+
+class FreightWithdraw(Command):
+    action: Literal["withdraw_bid"]
+    bid: UUID
+
+
+class FreightClose(Command):
+    action: Literal["close_call"]
+    call: UUID
+
+
 @router.get("")
 def book(db: DB):
-    return db.scalar(text("SELECT ifarm.logistics_book()"))
+    data = db.scalar(text("SELECT ifarm.logistics_book()"))
+    data["calls"] = db.scalar(text("SELECT ifarm.freight_board()"))
+    return data
 
 
 @router.post("")
 def save(
     body: Annotated[
-        Listing | Unlist | Booking | Transition, Body(discriminator="action")
+        Listing | Unlist | Booking | Transition | FreightInvite | FreightPrice | FreightWithdraw | FreightClose,
+        Body(discriminator="action")
     ],
     db: DB,
 ):
     data = body.model_dump_json()
+    statement = (
+        "SELECT ifarm.freight_save(:req,:hash,CAST(:body AS jsonb))"
+        if isinstance(body, (FreightInvite, FreightPrice, FreightWithdraw, FreightClose))
+        else "SELECT ifarm.logistics_action(:req,:hash,CAST(:body AS jsonb))"
+    )
     return {
         "id": db.scalar(
-            text("SELECT ifarm.logistics_action(:req,:hash,CAST(:body AS jsonb))"),
+            text(statement),
             {
                 "req": body.request_id,
                 "hash": sha256(data.encode()).hexdigest(),

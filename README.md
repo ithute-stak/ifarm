@@ -2,6 +2,10 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 22 · Transport marketplace
+
+Open **Logistics** to invite carriers for a confirmed order, compare all-in prices and track the winning booking. See [the delivery walkthrough](docs/FREIGHT.md).
+
 ## Phase 21 · Pickup maps and trip costs
 
 Farm owners can publish a meeting point. Buyers can plan collections, compare fuel with a transport quote and open confirmed destinations in Google Maps. See [pickup routes](docs/ROUTES.md).

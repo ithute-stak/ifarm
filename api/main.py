@@ -32,7 +32,7 @@ from api.workforce import router as workforce_router
 from api.machinery import router as machinery_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.21.0")
+app = FastAPI(title="iFarm Lesotho", version="0.22.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)

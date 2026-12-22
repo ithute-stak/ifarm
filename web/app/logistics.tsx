@@ -29,10 +29,124 @@ type Job = Slot & {
   started: string | null;
   finished: string | null;
 };
-type Book = { resources: Resource[]; sales: Load[]; bookings: Job[] };
+type Book = { calls: FreightCall[]; resources: Resource[]; sales: Load[]; bookings: Job[] };
 type Save = (body: object, form?: HTMLFormElement) => Promise<void>;
 const money = (n: number) => "M" + (n / 100).toFixed(2);
 const stamp = (v: string) => new Date(v).toLocaleString();
+type Bid = {
+  id: string;
+  vehicle: string;
+  capacity: number;
+  amount: number | null;
+  unavailable: boolean;
+};
+type FreightCall = Slot & {
+  id: string;
+  sale: string | null;
+  district: string;
+  pickup: string;
+  product: string;
+  packs: number;
+  bids: Bid[];
+};
+
+function Freight({ book, districts, save }: { book: Book; districts: string[]; save: Save }) {
+  const [selected, choose] = useState("");
+  const orders = book.sales.filter(s => !book.calls.some(c => c.sale === s.id));
+  const order = orders.find(s => s.id === selected);
+  const vehicles = book.resources.filter(r =>
+    !r.mine && r.kind === "vehicle" && order && (r.capacity ?? 0) >= order.packs
+  );
+  function invite(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const vehicles = data.getAll("vehicles");
+    if (!vehicles.length || vehicles.length > 20) {
+      alert("Choose between 1 and 20 vehicles.");
+      return;
+    }
+    void save({
+      action: "invite", sale: selected, vehicles, district: data.get("district"),
+      start: new Date(String(data.get("start"))).toISOString(),
+      end: new Date(String(data.get("end"))).toISOString(),
+    }, form).then(() => choose(""));
+  }
+  return <>
+    <article>
+      <h3>Delivery quotes</h3>
+      {orders.length ? <details>
+        <summary>Compare carrier prices</summary>
+        <p>Invite up to 20 vehicles for one confirmed order. Only invited providers see the pickup area, product, packs, delivery district and time window. Check weight and load suitability separately.</p>
+        <form onSubmit={invite}>
+          <div className="grid">
+            <label>Order for quotes
+              <select required value={order?.id ?? ""} onChange={e => choose(e.target.value)}>
+                <option value="">Choose order</option>
+                {orders.map(s => <option key={s.id} value={s.id}>
+                  {s.pickup} · {s.packs} packs · {s.product} · {s.id.slice(0,8)}
+                </option>)}
+              </select>
+            </label>
+            <label>Destination district
+              <select required name="district" defaultValue="">
+                <option value="">Choose district</option>
+                {districts.map(d => <option key={d}>{d}</option>)}
+              </select>
+            </label>
+            <label>Collection from<input type="datetime-local" required name="start" /></label>
+            <label>Delivery by<input type="datetime-local" required name="end" /></label>
+          </div>
+          {order && <fieldset key={order.id}>
+            <legend>Vehicles with enough pack capacity</legend>
+            {!vehicles.length && <p>No suitable listings yet.</p>}
+            {vehicles.map(r => <label key={r.id} className="carrierChoice">
+              <input type="checkbox" name="vehicles" value={r.id} />
+              {r.name} · {r.district} · {r.capacity} packs · {r.id.slice(0,8)}
+            </label>)}
+            {!!vehicles.length && <button>Request fixed quotes</button>}
+          </fieldset>}
+        </form>
+      </details> : <p>New requests need a confirmed order with no open request or transport booking.</p>}
+      <small>Quotes expire at collection time. Refresh logistics to see replies. A direct booking closes the quote request.</small>
+    </article>
+    {book.calls.map(c => <article key={c.id}>
+      <span>{c.sale ? "Compare offers · " + c.sale.slice(0,8) : "Carrier invitation"}</span>
+      <h3>{c.pickup} → {c.district}</h3>
+      <p>{c.product} · {c.packs} packs<br />{stamp(c.start)} – {stamp(c.end)}</p>
+      {c.bids.map(b => <div key={b.id} className="freightBid">
+        <strong>{b.vehicle} · {b.capacity} packs · {b.id.slice(0,8)}</strong>
+        <p>{b.unavailable ? "Unavailable" : b.amount === null ? "Awaiting price" : money(b.amount) + " all in"}</p>
+        {!b.unavailable && (c.sale ? b.amount !== null && (
+          <button onClick={() => {
+            if (confirm("Book " + b.vehicle + " for " + money(b.amount!) + " and close all other offers?"))
+              void save({action:"award", bid:b.id, amount:b.amount});
+          }}>Book for {money(b.amount)}</button>
+        ) : <>
+          {b.amount === null && <form onSubmit={e => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const amount = Math.round(Number(new FormData(form).get("price")) * 100);
+            void save({action:"bid", bid:b.id, amount}, form);
+          }}>
+            <label>All-in delivery price (M)
+              <input type="number" name="price" min="0.01" max="10000000" step="0.01" required />
+            </label>
+            <p>The buyer can book at this price without further approval.</p>
+            <button>Submit fixed quote</button>
+          </form>}
+          <button onClick={() => {
+            if (confirm("Withdraw from this delivery?")) void save({action:"withdraw_bid", bid:b.id});
+          }}>{b.amount === null ? "Decline invitation" : "Withdraw quote"}</button>
+        </>)}
+      </div>)}
+      {c.sale && <button onClick={() => {
+        if (confirm("Close this request without booking?")) void save({action:"close_call", call:c.id});
+      }}>Close quote request</button>}
+    </article>)}
+  </>;
+}
+
 function Listing({
   r,
   sales,
@@ -310,7 +424,7 @@ export default function Logistics({
         <span>Logistics · Pilot</span>
         <h2>Transport and equipment hire</h2>
         <p>
-          All times use your device clock. Requests need provider acceptance.
+          All times use your device clock. Hourly requests need provider acceptance. Fixed quotes are ready to book.
           Charges are estimates. No payments or live GPS tracking.
         </p>
         <button onClick={() => load()}>Refresh logistics</button>
@@ -373,6 +487,7 @@ export default function Logistics({
       <p role="status">{busy ? "Updating…" : message}</p>
       {book && (
         <>
+          <Freight book={book} districts={districts} save={load} />
           {!!book.bookings.length && <h2>My bookings</h2>}
           {book.bookings.map((j) => (
             <Booking key={j.id} j={j} save={load} />

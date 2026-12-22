@@ -143,3 +143,17 @@ POST /v1/nearby/reserve takes those original search fields plus the selected tok
 Owner workspace map_settings carries pickup IDs, coordinates, publication state and revisions. POST /v1/pickups/visibility accepts pickup, revision and visible. Reload after a 409. Buyer orders include destination only while confirmed and published.
 
 POST /v1/nearby/map takes the nearby search body and returns pins and road_enabled. POST /v1/nearby/trip adds exactly one plan token or offer UUID (field offer), returning (default true), roads and consent (both default false). The path uses latitude then longitude. Stops group offers by coordinate. Distance is in metres and seconds is null for straight lines. On 409 check visibility and repeat search. See [route guidance](ROUTES.md).
+
+## Transport quotes
+
+GET /v1/logistics includes calls visible to the buyer and invited providers. A provider sees only its own bid rows. POST /v1/logistics accepts the following actions with a fresh request_id UUID per intent. Reuse the same payload and key on retry.
+
+| Action | Fields | Result ID |
+| --- | --- | --- |
+| invite | sale, vehicles (1–20 distinct vehicle UUIDs), district, start, end with timezone | call |
+| bid | bid, amount (total lisente) | bid |
+| withdraw_bid | bid | bid |
+| close_call | call | call |
+| award | bid, amount (exact quoted lisente) | accepted booking |
+
+Refresh after a conflict. See [transport quotes](FREIGHT.md) for expiry and dispatch.
