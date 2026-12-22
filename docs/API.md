@@ -157,3 +157,7 @@ GET /v1/logistics includes calls visible to the buyer and invited providers. A p
 | award | bid, amount (exact quoted lisente) | accepted booking |
 
 Refresh after a conflict. See [transport quotes](FREIGHT.md) for expiry and dispatch.
+
+### Multiple pickups
+
+The invite action accepts an optional additional_sales array of up to 19 distinct confirmed sale UUIDs after the first sale. The order determines the displayed itinerary. Calls and bookings for combined trips include stops with pickup, product, packs, state, collected_at and a buyer-only sale ID. The top-level packs field covers the whole trip. Use stops for individual product names and pickup areas. Dispatch requires every handover. The web client generates the text receipt from a completed booking. The single-sale request remains compatible.
