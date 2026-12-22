@@ -420,6 +420,27 @@ def run():
         for page in (owner, adviser):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS bilingual lesson, progress and private adviser reply")
+        for page in (owner, adviser):
+            page.get_by_role("button", name="Districts", exact=True).click()
+            page.get_by_role("button", name="Mafeteng").click()
+            page.get_by_role("heading", name="Mafeteng · Chicken eggs").wait_for()
+            page.get_by_label("District product").select_option("MAIZE")
+            page.get_by_label("Week starting").select_option("1")
+            page.get_by_text("Select the latest week to report.").wait_for()
+            page.get_by_label("Week starting").select_option("0")
+            if page == owner:
+                page.get_by_label("Map measure").select_option("usable")
+                page.get_by_label("Quantity offered").fill("300")
+                page.get_by_label("Asking price").fill("5.20")
+            else:
+                page.get_by_label("Quantity requested").fill("450")
+                assert not page.get_by_label("Asking price").count()
+            page.get_by_label("Include this report").check()
+            page.get_by_text("Submit weekly report").click()
+            page.get_by_text("Withdraw report", exact=True).click()
+            page.get_by_text("Sharing ended", exact=True).wait_for()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS district selection and voluntary seller and buyer surveys")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

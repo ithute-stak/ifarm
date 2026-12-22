@@ -1,4 +1,5 @@
 "use client";
+import Districts from "./districts";
 import Learning from "./learning";
 import Weather from "./weather";
 import Finance from "./finance";
@@ -184,6 +185,7 @@ export default function Home() {
   const care = data.profile && ["owner", "buyer"].includes(data.profile.role);
   if ((data.manager || worker) && data.profile) tabs.push("Weather");
   if (data.manager && data.profile) tabs.push("Insights");
+  if (data.profile && !worker) tabs.push("Districts");
   if (care)
     tabs.push(
       "Cooperatives",
@@ -339,6 +341,9 @@ export default function Home() {
         )}
         {tab === "Weather" && (data.manager || worker) && data.profile && (
           <Weather api={api} key={data.profile.current + landVersion} />
+        )}
+        {tab === "Districts" && data.profile && !worker && (
+          <Districts api={api} key={data.profile.current + landVersion} />
         )}
         {tab === "Insights" && data.manager && data.profile && (
           <Insights api={api} key={data.profile.current + landVersion} />

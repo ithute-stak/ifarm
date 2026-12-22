@@ -82,3 +82,7 @@ The web pilot includes local farmer and buyer accounts, recovery codes, staff in
 ## Farmer knowledge centre
 
 Open **Learn** with a registered account to study egg packing, maize stock and weather records in English or Sesotho. Save a guide, try its quiz or ask an enrolled adviser a private question. See [Learning and extension](docs/LEARNING.md) for the walkthrough and pilot limits.
+
+## District outlook
+
+Open **Districts** to compare four completed weeks across Lesotho’s ten districts. The [district guide](docs/DISTRICTS.md) explains voluntary market reports, review and coverage. Gaps reflect synthetic survey participants only.
