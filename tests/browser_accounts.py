@@ -226,6 +226,53 @@ def run():
         owner.get_by_text("Research sharing is off.").wait_for()
         assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS insights, explicit research consent and withdrawal")
+        lab, lab_email, _ = create("buyer", 390)
+        adviser, adviser_email, _ = create("buyer", 390)
+        with create_engine(os.environ["MIGRATION_URL"]).begin() as db:
+            for email, role, title in [
+                (lab_email, "lab", "Demo Soil Lab"),
+                (adviser_email, "adviser", "Demo Adviser"),
+            ]:
+                db.execute(
+                    text(
+                        "insert into ifarm.soil_provider(person,role,title,valid_to,evidence) select person,:role,:title,current_date+60,'test' from ifarm.login_profile where email=:email"
+                    ),
+                    {"role": role, "title": title, "email": email},
+                )
+        owner.get_by_role("button", name="Soil tests", exact=True).click()
+        owner.get_by_label("Farm field").select_option(index=1)
+        owner.get_by_role("combobox", name="Laboratory").select_option(
+            label="Demo Soil Lab"
+        )
+        owner.get_by_role("combobox", name="Field adviser").select_option(
+            label="Demo Adviser"
+        )
+        owner.get_by_label("I agree to share this sample").check()
+        owner.get_by_text("Request test", exact=True).click()
+        owner.get_by_text("Mark collected", exact=True).click()
+        owner.get_by_text("Collected", exact=True).wait_for()
+        lab.get_by_role("button", name="Soil tests", exact=True).click()
+        lab.get_by_text("Confirm receipt").click()
+        lab.get_by_text("Record laboratory results").click()
+        lab.get_by_label("Method reference").fill("Pilot A")
+        lab.get_by_label("Reported pH").fill("6.5")
+        lab.get_by_text("Submit report", exact=True).click()
+        lab.get_by_text("pH 6.5", exact=True).wait_for()
+        adviser.get_by_role("button", name="Soil tests", exact=True).click()
+        adviser.get_by_label("Feedback for farmer").fill("Pilot feedback")
+        adviser.get_by_label("Review on").fill("2099-02-01")
+        adviser.get_by_text("Send advice").click()
+        adviser.get_by_text("Pilot feedback", exact=True).wait_for()
+        owner.get_by_text("Refresh soil tests").click()
+        owner.get_by_text("Pilot feedback", exact=True).wait_for()
+        for page in (owner, lab, adviser):
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        owner.once("dialog", lambda d: d.accept())
+        owner.get_by_text("Withdraw sample consent").click()
+        owner.get_by_text("Consent withdrawn", exact=True).wait_for()
+        lab.get_by_text("Refresh soil tests").click()
+        lab.get_by_text("No assigned samples yet.").wait_for()
+        print("PASS field request, lab receipt, result, expert review and withdrawal")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

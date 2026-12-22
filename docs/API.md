@@ -74,3 +74,7 @@ GET /v1/pharmacy returns enabled=false for an owner or buyer without a verified 
 ## Insights
 
 GET /v1/insights returns the current workspace's weekly production, outlook, crop plans, reviewed district totals and participation state. Registered owners and managers only. POST /v1/insights/consent accepts a strict boolean opt_in and the latest integer revision. Only owners can change it. After a conflict refresh before deciding again. See [Research Information Tank](INSIGHTS.md) for the methodology and review process.
+
+## Soil laboratory
+
+GET /v1/labs returns the current owner's fields, directory and requests or an assigned provider's permitted cases. POST /v1/labs supports request, collect, receive, report, advise and withdraw. Use a new UUID request_id for each operation and preserve it on an unchanged retry. Provide the selected field revision for a request and the latest report version for submissions. See [Soil pilot](LABS.md) and the OpenAPI schema.

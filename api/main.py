@@ -19,9 +19,10 @@ from api.passports import router as passport_router
 from api.health import router as health_router
 from api.pharmacy import router as pharmacy_router
 from api.insights import router as insights_router
+from api.labs import router as labs_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.8.0")
+app = FastAPI(title="iFarm Lesotho", version="0.9.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -29,6 +30,7 @@ app.include_router(passport_router)
 app.include_router(health_router)
 app.include_router(pharmacy_router)
 app.include_router(insights_router)
+app.include_router(labs_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -53,6 +55,16 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path.startswith("/v1/labs"):
+        if code == "22023":
+            return JSONResponse({"detail": "Choose a review date today or later."}, 422)
+        if message in {"invalid stage", "stale field"}:
+            return JSONResponse(
+                {
+                    "detail": "Refresh soil tests and check the field, sample stage and report version."
+                },
+                409,
+            )
     if request.url.path.startswith("/v1/pharmacy"):
         if code in {"22023", "23514"}:
             return JSONResponse(

@@ -38,6 +38,10 @@ A verified provider can open **Animal health → Stock by batch** to receive fic
 
 Open **Insights** as a registered farmer owner or manager to compare four weeks of usable output, see seven-day egg and milk estimates, and review crop plans. District sharing is off by default. See [Research Information Tank](docs/INSIGHTS.md) for participation, coverage and review.
 
+## Soil reports and field advice
+
+Open **Soil tests** as a farm owner to request a test for a mapped field. The [soil pilot guide](docs/LABS.md) explains provider enrolment, laboratory reports, independent advice and withdrawal.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.
