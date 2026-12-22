@@ -77,11 +77,20 @@ def test_survey_release():
             "sellers": 5,
         }
     ]
+    def market_week():
+        response = buyers[0].get("/v1/market-intelligence")
+        assert response.is_success, response.text
+        assert "mine" not in response.json()
+        return next(p for p in response.json()["products"] if p["code"]=="EGG")["weeks"][-1]
+    assert market_week()["price"] == 2
+    assert market_week()["districts"][0]["balance"] == 150
     k = next(x["id"] for x in board(sellers[0])["mine"] if x["code"] == "EGG")
     body = {"action": "withdraw", "report": k}
     assert observer.post(url, json=body).status_code == 403
     assert sellers[0].post(url, json=body).is_success
     assert not board(observer)["market"]
+    assert market_week()["price"] is None
+    assert not market_week()["districts"]
     assert report(client(), price_minor=250).is_success
     with pytest.raises(DBAPIError):
         query(release, p=actor(observer), w=week)

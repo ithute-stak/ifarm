@@ -4922,7 +4922,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.27.0"
+    "version": "0.28.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6955,6 +6955,30 @@
         "summary": "Save",
         "tags": [
           "Machinery"
+        ]
+      }
+    },
+    "/v1/market-intelligence": {
+      "get": {
+        "operationId": "market_intelligence_v1_market_intelligence_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Market Intelligence",
+        "tags": [
+          "Market intelligence"
         ]
       }
     },
