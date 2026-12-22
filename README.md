@@ -54,6 +54,10 @@ Open **Logistics** to find vehicles or equipment by district, request a time slo
 
 Open **Finance** to submit a synthetic loan or insurance enquiry or compare simulated payment results for collected orders. See [Finance pilot](docs/FINANCE.md) for reviewer setup and the boundary between simulation and external services.
 
+## Weather and harvest planning
+
+Open **Weather** in a registered farmer workspace to enter forecasts, configure site limits and compare flagged days with crop plans. Workers see assigned sites. External retrieval is disabled by default. See [Weather](docs/WEATHER.md) for setup and privacy.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.

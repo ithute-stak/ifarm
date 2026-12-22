@@ -90,3 +90,7 @@ GET /v1/logistics returns public listings and reserved windows, eligible confirm
 ## Finance pilot
 
 GET /v1/finance returns scoped partner options, requests, reviewer inbox, eligible purchases and local comparison history. POST /v1/finance accepts submit, review, close, withdraw, simulate and reconcile. Monetary inputs are whole lisente. Keep request_id unchanged only for an identical retry. The simulator has no external payment endpoint, credentials or callback handler. See [Finance pilot](FINANCE.md).
+
+## Farm weather
+
+GET /v1/weather returns the Lesotho date and permitted site forecasts, limits, harvest windows and per-account read status. POST /v1/weather accepts manual, limits, seen or refresh with the latest site revision. Refresh requires an activated service and explicit owner consent. A stale edit returns 409. See [Weather](WEATHER.md) for data handling.

@@ -382,3 +382,21 @@ label + p {
   background: #103f36;
   box-shadow: 0 0 0 3px #f7cb6e;
 }
+.weatherDays {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.weatherDays article {
+  margin: 0;
+}
+.weatherDays .flagged {
+  background: #fff6dc;
+  border-color: #d8ae43;
+}
+.weatherDays .flagged b {
+  color: #81420a;
+}
+.weatherDays a {
+  color: inherit;
+}
