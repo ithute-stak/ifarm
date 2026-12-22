@@ -76,12 +76,19 @@ class FreightClose(Command):
     call: UUID
 
 
+class DemoHold(Command):
+    action: Literal["demo_hold"]
+    booking: UUID
+    expected: int = Field(gt=0, le=9007199254740990, strict=True)
+
+
 @router.get("")
 def book(db: DB):
-    data, calls, manifests = db.execute(text(
-        "SELECT ifarm.logistics_book(), ifarm.freight_board(), ifarm.manifests()"
+    data, calls, manifests, demo = db.execute(text(
+        "SELECT ifarm.logistics_book(), ifarm.freight_board(), ifarm.manifests(), ifarm.demo_book()"
     )).one()
     data["calls"] = calls
+    data["demo"] = demo
     reserved = set()
     for entry in calls + data["bookings"]:
         stops = manifests.get(entry["id"])
@@ -100,7 +107,7 @@ def book(db: DB):
 @router.post("")
 def save(
     body: Annotated[
-        Listing | Unlist | Booking | Transition | FreightInvite | FreightPrice | FreightWithdraw | FreightClose,
+        Listing | Unlist | Booking | Transition | FreightInvite | FreightPrice | FreightWithdraw | FreightClose | DemoHold,
         Body(discriminator="action")
     ],
     db: DB,
@@ -113,6 +120,8 @@ def save(
         if isinstance(body, (FreightInvite, FreightPrice, FreightWithdraw, FreightClose))
         else "SELECT ifarm.logistics_action(:req,:hash,CAST(:body AS jsonb))"
     )
+    if isinstance(body, DemoHold):
+        statement = "SELECT ifarm.demo_hold(:req,:hash,CAST(:body AS jsonb))"
     return {
         "id": db.scalar(
             text(statement),
