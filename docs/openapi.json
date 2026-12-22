@@ -457,6 +457,43 @@
         "title": "Change",
         "type": "object"
       },
+      "Checkout": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "checkout",
+            "title": "Action",
+            "type": "string"
+          },
+          "group": {
+            "format": "uuid",
+            "title": "Group",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "group",
+          "action",
+          "lines"
+        ],
+        "title": "Checkout",
+        "type": "object"
+      },
       "Choice": {
         "additionalProperties": false,
         "properties": {
@@ -476,6 +513,67 @@
           "revision"
         ],
         "title": "Choice",
+        "type": "object"
+      },
+      "Close": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "close",
+            "title": "Action",
+            "type": "string"
+          },
+          "group": {
+            "format": "uuid",
+            "title": "Group",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "round": {
+            "format": "uuid",
+            "title": "Round",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "group",
+          "action",
+          "round"
+        ],
+        "title": "Close",
+        "type": "object"
+      },
+      "Create": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "create",
+            "title": "Action",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "title"
+        ],
+        "title": "Create",
         "type": "object"
       },
       "Credentials": {
@@ -702,6 +800,42 @@
           "deal"
         ],
         "title": "Deal",
+        "type": "object"
+      },
+      "Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "decline"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "application": {
+            "format": "uuid",
+            "title": "Application",
+            "type": "string"
+          },
+          "group": {
+            "format": "uuid",
+            "title": "Group",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "group",
+          "action",
+          "application"
+        ],
+        "title": "Decision",
         "type": "object"
       },
       "Dispense": {
@@ -1333,6 +1467,49 @@
         "title": "Invitation",
         "type": "object"
       },
+      "Line": {
+        "additionalProperties": false,
+        "properties": {
+          "offer": {
+            "format": "uuid",
+            "title": "Offer",
+            "type": "string"
+          },
+          "packs": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Packs",
+            "type": "integer"
+          },
+          "price": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000.0,
+            "title": "Price",
+            "type": "integer"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,19}0*$)\\d{0,14}\\.\\d{0,4}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Size"
+          }
+        },
+        "required": [
+          "offer",
+          "packs",
+          "price",
+          "size"
+        ],
+        "title": "Line",
+        "type": "object"
+      },
       "Listing": {
         "additionalProperties": false,
         "properties": {
@@ -1455,6 +1632,36 @@
         "title": "Lot",
         "type": "object"
       },
+      "Membership": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "apply",
+              "leave"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "group": {
+            "format": "uuid",
+            "title": "Group",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "group",
+          "action"
+        ],
+        "title": "Membership",
+        "type": "object"
+      },
       "Movement": {
         "additionalProperties": false,
         "properties": {
@@ -1545,6 +1752,53 @@
         "title": "Offer",
         "type": "object"
       },
+      "Open": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "open",
+            "title": "Action",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "group": {
+            "format": "uuid",
+            "title": "Group",
+            "type": "string"
+          },
+          "item": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Item",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "unit": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "group",
+          "action",
+          "item",
+          "unit",
+          "deadline"
+        ],
+        "title": "Open",
+        "type": "object"
+      },
       "PasswordChange": {
         "additionalProperties": false,
         "properties": {
@@ -1603,6 +1857,46 @@
           "image"
         ],
         "title": "Photo",
+        "type": "object"
+      },
+      "Pledge": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "pledge",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "group": {
+            "format": "uuid",
+            "title": "Group",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "round": {
+            "format": "uuid",
+            "title": "Round",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "group",
+          "action",
+          "round",
+          "amount"
+        ],
+        "title": "Pledge",
         "type": "object"
       },
       "Publish": {
@@ -2201,6 +2495,42 @@
         "title": "Search",
         "type": "object"
       },
+      "Share": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "share",
+              "unshare"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "group": {
+            "format": "uuid",
+            "title": "Group",
+            "type": "string"
+          },
+          "offer": {
+            "format": "uuid",
+            "title": "Offer",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "group",
+          "action",
+          "offer"
+        ],
+        "title": "Share",
+        "type": "object"
+      },
       "Switch": {
         "additionalProperties": false,
         "properties": {
@@ -2441,7 +2771,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.9.0"
+    "version": "0.10.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2753,6 +3083,114 @@
         "summary": "Register",
         "tags": [
           "Accounts"
+        ]
+      }
+    },
+    "/v1/cooperatives": {
+      "get": {
+        "operationId": "book_v1_cooperatives_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book",
+        "tags": [
+          "Cooperatives"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_cooperatives_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "accept": "#/components/schemas/Decision",
+                    "apply": "#/components/schemas/Membership",
+                    "checkout": "#/components/schemas/Checkout",
+                    "close": "#/components/schemas/Close",
+                    "create": "#/components/schemas/Create",
+                    "decline": "#/components/schemas/Decision",
+                    "leave": "#/components/schemas/Membership",
+                    "open": "#/components/schemas/Open",
+                    "pledge": "#/components/schemas/Pledge",
+                    "share": "#/components/schemas/Share",
+                    "unshare": "#/components/schemas/Share"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Create"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Membership"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Decision"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Share"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Open"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Pledge"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Close"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Checkout"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Cooperatives"
         ]
       }
     },
