@@ -4,6 +4,8 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_LAND_TILES
+ARG NEXT_PUBLIC_LAND_ATTRIBUTION
 RUN npm run build
 USER node
 CMD ["npm","start"]

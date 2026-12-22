@@ -283,3 +283,35 @@ code {
 .accountFields label {
   min-width: 0;
 }
+.plotMap.leaflet-container {
+  height: clamp(280px, 44vh, 450px);
+  background-color: #eef2e4;
+  background-image:
+    linear-gradient(#aec5b94a 1px, transparent 1px),
+    linear-gradient(90deg, #aec5b94a 1px, transparent 1px);
+  background-size: 32px 32px;
+  border: 1px solid #afc7b4;
+  border-radius: 14px;
+  cursor: crosshair;
+  isolation: isolate;
+}
+.plotMap span {
+  display: inline;
+  margin: 0;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.chosen {
+  background: #face73;
+  color: #143e33;
+}
+p[role="alert"] {
+  padding: 12px;
+  background: #fff3cb;
+  border-radius: 8px;
+}
+.grid + details,
+.row + p,
+label + p {
+  margin-top: 16px;
+}

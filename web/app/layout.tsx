@@ -1,3 +1,4 @@
+import "leaflet/dist/leaflet.css";
 import "./style.css";
 export const metadata = {
   title: "iFarm | Lesotho",

@@ -27,12 +27,18 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    volumes: ["land_files:/app/private"]
     ports: ["127.0.0.1:8000:8000"]
   web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_LAND_TILES: ${NEXT_PUBLIC_LAND_TILES:-}
+        NEXT_PUBLIC_LAND_ATTRIBUTION: ${NEXT_PUBLIC_LAND_ATTRIBUTION:-}
     environment:
       INTERNAL_API: http://api:8000
     depends_on: [api]
     ports: ["127.0.0.1:3000:3000"]
 volumes:
   farm_data:
+  land_files:
