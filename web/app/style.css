@@ -550,3 +550,19 @@ label + p {
 .planFigures div { background: #153e33; color: #e2efe7; padding: 1rem; border-radius: 12px; font-size: .88rem; }
 .planFigures b { display: block; margin-top: .4rem; font-size: 1.18rem; color: white; }
 .riskCase { background: #fff4d9; border-left: 4px solid #c49027; }
+
+.businessPlans fieldset { min-width: 0; padding: 0; border: none; }
+.businessPlans label { display: grid; gap: .35rem; margin-bottom: 1rem; }
+.businessPlans textarea { resize: vertical; min-width: 0; width: 100%; padding: .75rem; font: inherit; color: inherit; border: 1px solid #94aa9f; border-radius: 10px; }
+.businessPrint { margin-top: 1rem; padding: 1rem; border-top: 5px solid #24644f; background: white; overflow-wrap: anywhere; }
+.businessPrint h2 { font: 1.7em Georgia, serif; margin: .35em 0; }
+.businessPrint h3 { border-bottom: 1px solid #b9cec0; margin: .8em 0 .35em; padding-bottom: .25em; }
+.businessPrint p { white-space: pre-line; margin: .5em 0; }
+.businessPrint dl { display: grid; grid-template-columns: 1fr minmax(0,40%); margin: .5em 0; gap: .25em; }
+.businessPrint dd { text-align: right; margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; }
+@media print {
+  body:has(.businessPrint) *:not(:has(.businessPrint),.businessPrint,.businessPrint *) { display: none !important; }
+  body:has(.businessPrint), body :has(.businessPrint) { display: block !important; padding: 0 !important; margin: 0 !important; border: none !important; background: white !important; box-shadow: none !important; }
+  .businessPrint { font: 10pt/1.3 system-ui, sans-serif; color: #153e33; margin: 0; padding: 0; }
+  .businessPrint section { break-inside: avoid; }
+}

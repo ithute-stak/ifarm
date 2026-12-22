@@ -81,3 +81,7 @@ Phase 28 uses existing schema revision 027. Market intelligence tests cover chan
 ## Phase 29
 
 Run `python -m pytest tests/test_planning.py` with the database fixture above. The mobile account workflow also calculates a weekly egg plan, checks the downside, saves and reloads the snapshot, reuses the inputs and verifies that changing to maize clears the egg assumptions.
+
+## Phase 30
+
+With migration 029, run `python -m pytest tests/test_business_plans.py`. Check cross-workspace denial, concurrent retries, contribution limits, missing data, and a new daily record after saving. The mobile account test saves a proposal, reloads it, verifies the funding and downside amounts and renders an A4 PDF with the workspace controls hidden.

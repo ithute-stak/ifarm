@@ -2,6 +2,10 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 30 · Business plans and funding proposals
+
+Open **Management → Production planner → Business plans** to turn a saved scenario into a printable proposal. See the [business plan guide](docs/BUSINESS_PLANS.md).
+
 ## Phase 29 · Production planning
 
 Open **Management → Production planner** to estimate the land or animals needed for a sales target, compare costs and test a lower yield and price. Try the [egg and maize examples](docs/PLANNING.md).
