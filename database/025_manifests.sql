@@ -7,6 +7,7 @@ CREATE TABLE freight_stop (
  call_id uuid NOT NULL REFERENCES freight_call,
  position integer NOT NULL CHECK(position BETWEEN 1 AND 20),
  sale_id uuid NOT NULL REFERENCES sale,
+ state_at_cancel text, collected_at_cancel timestamptz,
  PRIMARY KEY(call_id,position), UNIQUE(call_id,sale_id)
 );
 CREATE INDEX freight_stop_sale ON freight_stop(sale_id);
@@ -22,6 +23,10 @@ BEGIN
   THEN RAISE EXCEPTION 'stage'; END IF;
   UPDATE freight_call c SET closed=true FROM freight_stop f
    WHERE f.call_id=c.id AND f.sale_id=NEW.sale_id AND NOT c.closed;
+ ELSIF NEW.state='cancelled' AND OLD.state<>'cancelled' THEN
+  -- Later collections on a replacement trip must not update the old carrier's history.
+  UPDATE freight_stop f SET state_at_cancel=s.state,collected_at_cancel=s.collected_at
+  FROM freight_call c,sale s WHERE f.call_id=c.id AND s.id=f.sale_id AND c.booking_id=NEW.id;
  ELSIF NEW.state='active' AND EXISTS(
   SELECT FROM freight_call c JOIN freight_stop f ON f.call_id=c.id JOIN sale s ON s.id=f.sale_id
   WHERE c.booking_id=NEW.id AND s.state<>'collected')
@@ -117,7 +122,9 @@ BEGIN
  RETURN (SELECT coalesce(jsonb_object_agg(m.key,m.stops),'{}'::jsonb) FROM (
   SELECT coalesce(c.booking_id,c.id) AS key,
    jsonb_agg(jsonb_build_object('pickup',l.pickup,'product',l.product,'packs',l.packs,
-    'state',s.state,'collected_at',s.collected_at,'sale',CASE WHEN s.buyer_id=o THEN s.id END)
+    'state',coalesce(f.state_at_cancel,s.state),
+    'collected_at',CASE WHEN f.state_at_cancel IS NULL THEN s.collected_at ELSE f.collected_at_cancel END,
+    'sale',CASE WHEN s.buyer_id=o THEN s.id END)
     ORDER BY f.position) AS stops
   FROM freight_call c JOIN freight_stop f ON f.call_id=c.id JOIN sale s ON s.id=f.sale_id
    JOIN transport_load l ON l.id=s.id LEFT JOIN booking j ON j.id=c.booking_id

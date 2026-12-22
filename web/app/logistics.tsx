@@ -17,7 +17,7 @@ type Stop = {
   sale: string | null; collected_at: string | null;
 };
 
-function Itinerary({ stops }: { stops: Stop[] }) {
+function Itinerary({ stops, cancelled }: { stops: Stop[]; cancelled?: boolean }) {
   const done = stops.filter(s => s.collected_at).length;
   return <section className="tripStops">
     <strong>{done} of {stops.length} pickups confirmed</strong>
@@ -25,7 +25,7 @@ function Itinerary({ stops }: { stops: Stop[] }) {
       <b>{s.pickup}</b> · {s.product} · {s.packs} packs
       {s.sale && <small>Order {s.sale}</small>}
       <small>{s.collected_at ? "Collected " + stamp(s.collected_at) :
-        s.state === "confirmed" ? "Awaiting handover" : s.state}</small>
+        s.state === "confirmed" ? (cancelled ? "Not collected on this trip" : "Awaiting handover") : s.state}</small>
     </li>)}</ol>
   </section>;
 }
@@ -361,7 +361,7 @@ function Booking({ j, save }: { j: Job; save: Save }) {
       </p>
       {j.stops && <>
         <p>{j.packs} packs → {j.destination}</p>
-        <Itinerary stops={j.stops} />
+        <Itinerary stops={j.stops} cancelled={j.state === "cancelled"} />
         {j.state === "cancelled" && j.stops.some(s => s.collected_at) &&
           <p>Trip cancelled after a handover. Coordinate the collected goods directly with the other party.</p>}
         <Receipt job={j} />

@@ -72,6 +72,9 @@ def test_secondary_seller_cancellation():
     assert sellers[1].post(f"/v1/orders/{ids[1]}/cancelled").is_success
     assert book(carrier)["bookings"][0]["state"] == "cancelled"
     assert [s["id"] for s in book(buyer)["sales"]] == ids[:1]
+    assert sellers[0].post(f"/v1/orders/{ids[0]}/collected").is_success
+    previous = book(carrier)["bookings"][0]["stops"][0]
+    assert previous["state"] == "confirmed" and previous["collected_at"] is None
 
 
 def test_direct_booking_races_trip():
