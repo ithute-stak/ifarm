@@ -74,7 +74,7 @@ def run():
         owner.set_viewport_size({"width": 390, "height": 850})
         assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
         owner.set_viewport_size({"width": 1180, "height": 850})
-        staff, _, _ = create("buyer", 390)
+        staff, reviewer_email, _ = create("buyer", 390)
         for page in (owner, staff):
             page.get_by_role("button", name="Account", exact=True).click()
         account = staff.locator("code").first.inner_text()
@@ -144,6 +144,53 @@ def run():
         owner.get_by_text("Save weight", exact=True).click()
         owner.get_by_text("2025-01-01 · 205 kg").wait_for()
         assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        from sqlalchemy import create_engine, text
+
+        vet, _, _ = create("buyer", 390)
+        vet.get_by_role("button", name="Animal health", exact=True).click()
+        vet.get_by_text("Register as a veterinary provider").click()
+        licence = str(uuid4())
+        for label, val in [
+            ("Practice name", "Sample Leribe"),
+            ("Licensing body", "Example"),
+            ("Licence number", licence),
+            ("Licence valid until", "2099-01-01"),
+            ("Credential reference", "test"),
+        ]:
+            vet.get_by_label(label, exact=True).fill(val)
+        vet.get_by_label("Service area").select_option("Leribe")
+        vet.get_by_text("Submit application").click()
+        vet.get_by_text("Pending verification", exact=False).wait_for()
+        with create_engine(os.environ["MIGRATION_URL"]).begin() as db:
+            db.execute(
+                text(
+                    "select ifarm.verify_vet(p.id,l.person) from ifarm.professional p, ifarm.login_profile l where p.licence=upper(:licence) and l.email=:email"
+                ),
+                dict(licence=licence, email=reviewer_email),
+            )
+        owner.get_by_role("button", name="Animal health", exact=True).click()
+        owner.get_by_label("Service district").select_option("Leribe")
+        owner.get_by_label("Verified provider").select_option(
+            label="Sample Leribe · Leribe · cattle"
+        )
+        owner.get_by_label("Symptoms and when").fill("Pilot observation")
+        owner.get_by_label("I agree to share").check()
+        owner.get_by_text("Send referral", exact=True).click()
+        owner.get_by_text("Withdraw consent").wait_for()
+        vet.get_by_text("Refresh health records").click()
+        vet.get_by_text("Pilot observation", exact=True).wait_for()
+        vet.get_by_label("Private assessment").fill("Example report")
+        vet.get_by_label("Visit type").select_option("vaccination")
+        vet.get_by_label("Follow-up date").fill("2098-01-01")
+        vet.get_by_label("Passport entry shared").fill("Example vaccination")
+        vet.get_by_text("Save visit and close referral").click()
+        vet.get_by_text("Saved.", exact=True).wait_for()
+        owner.get_by_text("Refresh health records").click()
+        owner.get_by_text("Follow-up schedule").wait_for()
+        owner.get_by_text("Upcoming · 2098-01-01").wait_for()
+        for page in (owner, vet):
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("PASS provider application, referral, visit and schedule")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

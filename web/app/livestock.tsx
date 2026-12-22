@@ -384,7 +384,7 @@ export default function Livestock({
           </details>
           {d.events.map((v, i) => (
             <p key={i}>
-              {v.day} · {v.weight ? v.weight + " kg" : v.notes}
+              {v.day} · {v.weight ? v.weight + " kg" : v.kind + " · " + v.notes}
             </p>
           ))}
           {d.flags.length ? (

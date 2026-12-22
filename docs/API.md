@@ -59,3 +59,10 @@ See [Production](PRODUCTION.md) for production actions, request keys, pending in
 - POST /v1/livestock takes a UUID request_id and an action. Reuse the same key and payload for a retry. Supported actions are register, tag, photo, weight, breeding, flag, list, buy, bid, withdraw, close, confirm and cancel. The result includes animal, number and the related id when applicable. Use integer lisente, ISO dates and a time zone offset for auction deadlines.
 
 See [Livestock](LIVESTOCK.md) for access and manual review. Completion has no HTTP endpoint.
+
+## Animal health
+
+- GET /v1/health returns today in Lesotho, applications, verified providers, owned animals, referring cases, the assigned provider inbox and passport health records. The public GET /health remains a service readiness check.
+- POST /v1/health accepts apply, refer, withdraw or review with a fresh UUID request_id. Retry an unchanged command with its original key. The response id identifies the application or referral. See OpenAPI for each payload. Only the selected verified account can review a currently shared case.
+
+See [Animal health](HEALTH.md) for credential approval and privacy boundaries.
