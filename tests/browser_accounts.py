@@ -631,7 +631,7 @@ def run():
         module(buyer, "Logistics")
         buyer.get_by_text("Compare carrier prices").click()
         buyer.get_by_label("Order for quotes").select_option(order)
-        buyer.get_by_label("Destination district", exact=True).select_option(label="Leribe")
+        buyer.get_by_label("Destination district").select_option(label="Leribe")
         buyer.get_by_label("Collection from").fill("2098-02-02T08:00")
         buyer.get_by_label("Delivery by").fill("2098-02-02T09:30")
         buyer.get_by_role("checkbox", name=vehicle).check()
