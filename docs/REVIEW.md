@@ -2,6 +2,8 @@
 
 Reviewed the merged Phase 18 code at a118c18, schema revision 019, against the original farmer, buyer and livestock journeys. Findings are based on the repository, synthetic tests and browser flows. No real farms, external partners or government systems were tested. The application is suitable for a controlled demonstration with fictional data. Field onboarding remains gated by the items below.
 
+**Phase 20 update.** The [nearby split-order pilot](NEARBY.md) now addresses the original first priority below. This document preserves the Phase 19 baseline.
+
 ## The Maputsoe test
 
 Theko needs 15 trays of 30 eggs. In Market, a single eligible offer of 20 trays at M60 can fulfil this request for M900. Collection leaves five trays. The search radius uses a pickup point. The buyer does not need the private farm position.

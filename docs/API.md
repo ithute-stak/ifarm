@@ -131,3 +131,9 @@ GET /v1/machinery returns the local date, permission flag, sites, unlinked equip
 - All other commands take resource and revision. publish takes an hourly price.
 - use, service, breakdown and repair take day and note. use takes minutes and fuel. service requires the next due date. A positive paid amount requires confirmed true and is unavailable for breakdowns.
 - Refresh after a 409. Use Logistics to unlist equipment after closing open bookings.
+
+## Nearby split orders
+
+POST /v1/nearby/plans takes the same product, packs, lon, lat and metres as /v1/search. It returns an array of complete multi-offer allocations with token, strategy, pack, size, unit, grade, total in lisente and lines. Each line contains offer, area, km, packs and price in lisente per pack. The result can be empty.
+
+POST /v1/nearby/reserve takes those original search fields plus the selected token and a fresh request_id UUID. The server selects a matching current plan and creates all orders in one transaction. Success returns checkout and orders (UUIDs). Retry the identical body after an uncertain outcome. An unavailable plan or reuse with changed input returns 409. The buyer's GET /v1/workspace order rows include pickup details and the shared checkout ID for these reservations. See [Nearby pickups](NEARBY.md).

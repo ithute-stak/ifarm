@@ -577,6 +577,25 @@ def run():
         buyer.get_by_text("My cooperative orders").wait_for()
         print("PASS overview, module search and cooperative fallback")
         print("PASS machinery valuation, fuel, cost, service and rental suspension")
+        # Keep the test radius separate from the other synthetic markets.
+        from test_nearby import offer
+
+        pack = "Tray " + str(uuid4())[:8]
+        offer(pack, 8, 28.401, area="North pickup")
+        offer(pack, 7, 28.406, area="South pickup")
+        module(buyer, "Market")
+        buyer.get_by_label("Longitude", exact=True).fill("28.4")
+        buyer.get_by_label("Radius (metres)").fill("1500")
+        buyer.get_by_label("Packs", exact=True).fill("15")
+        buyer.get_by_text("Search nearby", exact=True).click()
+        buyer.get_by_text("8 packs × M60.00", exact=True).wait_for()
+        buyer.get_by_text("7 packs × M60.00", exact=True).wait_for()
+        assert buyer.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        buyer.get_by_text("Reserve all 15 packs · M900.00", exact=True).click()
+        buyer.get_by_text("Pickup at North pickup", exact=False).wait_for()
+        buyer.get_by_text("Pickup at South pickup", exact=False).wait_for()
+        assert buyer.get_by_text("Combined checkout", exact=False).count() == 2
+        print("PASS private independent farms, split review and two pickups")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

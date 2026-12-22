@@ -1,4 +1,5 @@
 "use client";
+import NearbyPlans, { type Pickup, type SplitSearch } from "./nearby";
 import Navigation from "./navigation";
 import Machinery from "./machinery";
 import Workforce from "./workforce";
@@ -27,7 +28,7 @@ type Data = {
   products: Row[];
   districts: string[];
   lots: Row[];
-  orders: Row[];
+  orders: (Row & { pickup?: Pickup })[];
   forecasts: Row[];
 };
 const cost = (v: unknown) => "M" + (Number(v) / 100).toFixed(2);
@@ -54,10 +55,15 @@ export default function Home() {
     [err, warn] = useState(""),
     [busy, lock] = useState(false);
   const [tab, go] = useState("Market"),
-    [offers, show] = useState<Row[]>(),
+    [offers, setOffers] = useState<Row[]>(),
+    [split, setSplit] = useState<SplitSearch>(),
     [packs, quantity] = useState(15);
   const [landVersion, reloadLand] = useState(0);
   const [backup, setBackup] = useState("");
+  function show(result: Row[] | undefined) {
+    setOffers(result);
+    if (!result) setSplit(undefined);
+  }
   function clearSession() {
     key("");
     set(undefined);
@@ -674,16 +680,22 @@ export default function Home() {
             <>
               <article>
                 <h3>Find nearby produce</h3>
+                <p>Search single offers and matching packs across farms.</p>
                 <form
+                  onChange={() => show(undefined)}
                   className="grid"
                   onSubmit={(e) => {
                     e.preventDefault();
                     const v = Object.fromEntries(new FormData(e.currentTarget));
                     show(undefined);
                     run(async () => {
-                      const result = await api("search", v);
+                      const [result, plans] = await Promise.all([
+                        api("search", v),
+                        api("nearby/plans", v),
+                      ]);
                       quantity(Number(v.packs));
                       show(result);
+                      setSplit({ query: v, plans, requestId: id() });
                     });
                   }}
                 >
@@ -695,9 +707,27 @@ export default function Home() {
                   <button>Search nearby</button>
                 </form>
               </article>
-              {offers?.length === 0 && (
+              {split && (
+                <NearbyPlans
+                  search={split}
+                  reserve={(token) =>
+                    run(async () => {
+                      await api("nearby/reserve", {
+                        ...split.query,
+                        token,
+                        request_id: split.requestId,
+                      });
+                      show(undefined);
+                      go("Orders");
+                      await refresh();
+                      warn("Reserved together. Check each pickup and hold deadline.");
+                    })
+                  }
+                />
+              )}
+              {offers?.length === 0 && !split?.plans.length && (
                 <article>
-                  No single offer matches. Try a wider radius or fewer packs.
+                  No complete match. Try a wider radius or fewer packs.
                   {care && (
                     <>
                       <p>
@@ -756,6 +786,14 @@ export default function Home() {
                   <h2>
                     {o.packs} packs · {o.product} · {cost(o.total_minor)}
                   </h2>
+                  {o.pickup && (
+                    <p>
+                      Pickup at {o.pickup.area} · {o.pickup.pack} of{" "}
+                      {o.pickup.size} {o.pickup.unit}
+                      <br />
+                      <small>Combined checkout {o.pickup.checkout}</small>
+                    </p>
+                  )}
                   {o.state === "held" && (
                     <p>Hold ends {new Date(o.until).toLocaleString()}</p>
                   )}
