@@ -78,3 +78,7 @@ GET /v1/insights returns the current workspace's weekly production, outlook, cro
 ## Soil laboratory
 
 GET /v1/labs returns the current owner's fields, directory and requests or an assigned provider's permitted cases. POST /v1/labs supports request, collect, receive, report, advise and withdraw. Use a new UUID request_id for each operation and preserve it on an unchanged retry. Provide the selected field revision for a request and the latest report version for submissions. See [Soil pilot](LABS.md) and the OpenAPI schema.
+
+## Cooperatives
+
+GET /v1/cooperatives returns the directory, the current account's eligible offers and applications, shared market, member purchasing rounds and buyer reservations. POST /v1/cooperatives accepts create, apply, accept, decline, leave, share, unshare, open, pledge, close and checkout. Reuse request_id only for an identical retry. Each checkout line supplies the offer UUID, pack count, price in lisente and pack size. The response contains the shared checkout id and individual order IDs. See [Cooperatives](COOPERATIVES.md) for the walkthrough.

@@ -42,6 +42,10 @@ Open **Insights** as a registered farmer owner or manager to compare four weeks 
 
 Open **Soil tests** as a farm owner to request a test for a mapped field. The [soil pilot guide](docs/LABS.md) explains provider enrolment, laboratory reports, independent advice and withdrawal.
 
+## Cooperatives
+
+Open **Cooperatives** with a registered owner or buyer account. Farm owners can start a group, approve members, share eligible offers and pool supply requests. Buyers can reserve compatible packs across farms. See the [cooperative walkthrough](docs/COOPERATIVES.md).
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.

@@ -39,3 +39,5 @@ Revision 008 applies database/010_pharmacy.sql. tests/test_pharmacy.py covers cl
 Revision 009 applies database/011_insights.sql. tests/test_insights.py verifies incomplete weeks, seven-day estimates, crop windows, owner and manager access, small and dominated cohorts, stale choices, independent review, expiry and withdrawal. Chromium exercises the Insights tab and consent controls at 375px.
 
 Revision 010 applies database/012_labs.sql. tests/test_labs.py checks consent, participant isolation, sequence, version races, corrections, expiry and revocation. The Chromium account journey uses three separate sessions and MIGRATION_URL on an isolated test database to enrol two synthetic providers.
+
+Revision 011 applies database/013_cooperatives.sql. tests/test_cooperatives.py exercises requests, permissions, pledges, leaving, split holds, replay, rollback, cross-market competition and incompatible packs. The browser account test covers membership, shared stock, a purchasing round and a reservation at phone widths.
