@@ -742,6 +742,21 @@ def run():
         for page in (owner,buyer):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS verified farm and carrier feedback, privacy and listing score")
+        owner.get_by_role("button", name="Notifications").click()
+        panel = owner.get_by_role("region", name="Notification centre")
+        note = panel.locator("article").filter(has_text="New carrier review").filter(has_text="Unread").first
+        note.wait_for()
+        panel.get_by_label("Alert category").select_option(label="Reviews")
+        panel.get_by_role("button", name="Mark visible as read").click()
+        panel.get_by_text("Reviews · Read", exact=True).first.wait_for()
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        owner.get_by_role("button", name="Refresh", exact=True).click()
+        owner.get_by_role("button", name="Notifications").click()
+        reviewed = panel.locator("article").filter(has_text="Reviews · Read").first
+        reviewed.get_by_role("button", name="Open Orders").click()
+        owner.get_by_role("heading", name="Orders", exact=True).wait_for()
+        panel.wait_for(state="hidden")
+        print("PASS notification filter, read persistence and module navigation")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

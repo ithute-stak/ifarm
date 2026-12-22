@@ -180,3 +180,7 @@ See [the review walkthrough](DISPUTES.md) for permissions, outcomes and limitati
 GET /v1/reviews returns eligible transactions and the signed-in workspace's sent and received feedback. POST /v1/reviews takes request_id, kind (farm or carrier), target (sale or booking UUID), stars (integer 1–5), optional note (1–400 characters), and quality (integer 1–5, farm only). Repeat the original payload and request ID for a retry. A second review conflicts.
 
 Search offers, vehicle resources and buyer-visible freight bids include rating. Combined plans carry ratings keyed by offer ID outside the reservation token. A missing score is null. See [reviews](REVIEWS.md) for scope and averaging.
+
+### Notifications
+
+GET /v1/notifications returns unread and items for the authenticated account and workspace. Each item includes an opaque item key, category, destination module, message, optional due date, priority and seen flag. POST /v1/notifications/read accepts an items array of 1–100 keys and returns the updated feed. Repeats are safe. Out-of-scope or stale keys are ignored. See [inbox rules](NOTIFICATIONS.md).

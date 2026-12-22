@@ -505,3 +505,12 @@ label + p {
 .reviewEvent { border-top: 1px solid #d8e2da; padding: .8rem 0; }
 .reviewEvent small { display: block; }
 .reviewEvent p { margin: .4rem 0; }
+
+.inboxButton b { background: #185940; color: white; border-radius: 20px; padding: 2px 7px; }
+.inboxPanel { order: 2; flex: 1 0 100%; min-width: 0; background: #f0f5ed; padding: 1rem; border: 1px solid #cbdcca; border-radius: 16px; overflow-wrap: anywhere; }
+.inboxPanel fieldset { min-width: 0; }
+.inboxPanel > h3 { margin: 0; }
+.inboxPanel article { padding: 14px; margin: 10px 0; }
+.inboxPanel .newAlert { border-left: 4px solid #20714b; }
+.inboxPanel .seenAlert { background: #f9fbf8; }
+.inboxPanel button[aria-pressed=true] { background: #185940; color: #fff; }
