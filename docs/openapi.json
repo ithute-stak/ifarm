@@ -1280,6 +1280,75 @@
         "title": "Farm",
         "type": "object"
       },
+      "FarmEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "entry",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "category": {
+            "maxLength": 90,
+            "minLength": 1,
+            "title": "Category",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "income",
+              "expense"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "farm": {
+            "format": "uuid",
+            "title": "Farm",
+            "type": "string"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "farm",
+          "day",
+          "direction",
+          "category",
+          "amount"
+        ],
+        "title": "FarmEntry",
+        "type": "object"
+      },
       "Finish": {
         "additionalProperties": false,
         "properties": {
@@ -1991,6 +2060,67 @@
           "action"
         ],
         "title": "Membership",
+        "type": "object"
+      },
+      "MonthlyPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "plan",
+            "title": "Action",
+            "type": "string"
+          },
+          "budget": {
+            "maximum": 10000000000.0,
+            "minimum": 0.0,
+            "title": "Budget",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "expected": {
+            "maximum": 10000000000.0,
+            "minimum": 0.0,
+            "title": "Expected",
+            "type": "integer"
+          },
+          "farm": {
+            "format": "uuid",
+            "title": "Farm",
+            "type": "string"
+          },
+          "opening": {
+            "maximum": 10000000000.0,
+            "minimum": -10000000000.0,
+            "title": "Opening",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 2147483646.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "farm",
+          "day",
+          "revision",
+          "opening",
+          "expected",
+          "budget"
+        ],
+        "title": "MonthlyPlan",
         "type": "object"
       },
       "Movement": {
@@ -3594,7 +3724,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.15.0"
+    "version": "0.16.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3699,6 +3829,133 @@
         "summary": "Switch",
         "tags": [
           "Accounts"
+        ]
+      }
+    },
+    "/v1/accounting": {
+      "get": {
+        "operationId": "current_book_v1_accounting_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Current Book",
+        "tags": [
+          "Farm accounting"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_accounting_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "entry": "#/components/schemas/FarmEntry",
+                    "plan": "#/components/schemas/MonthlyPlan"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/FarmEntry"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MonthlyPlan"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Farm accounting"
+        ]
+      }
+    },
+    "/v1/accounting/{month}": {
+      "get": {
+        "operationId": "book_v1_accounting__month__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book",
+        "tags": [
+          "Farm accounting"
         ]
       }
     },

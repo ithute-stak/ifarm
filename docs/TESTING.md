@@ -51,3 +51,5 @@ Revision 014 installs database/016_weather.sql. tests/test_weather.py covers dat
 Revision 015 installs database/017_learning.sql. tests/test_learning.py checks progress, consent, retry behaviour, question isolation, withdrawal, expiry and competing replies. tests/browser_accounts.py switches languages, bookmarks and completes a lesson and checks the question and reply across two phone-sized sessions.
 
 Revision 016 installs database/018_districts.sql. tests/test_districts.py exercises market roles, reporting windows, quantities, duplicate prevention, small groups, dominance, independent review, withdrawal and frozen cohorts. tests/test_insights.py verifies production visibility across both views. Chromium covers product and district selection, week switching and seller and buyer withdrawal at phone widths.
+
+Revision 017 installs database/019_accounting.sql. tests/test_accounting.py checks shared Production cash entries, period and farm isolation, staff access, concurrent retries, stale plans, unassigned expenses, missing output and collected cooperative orders. The Chromium test enters wages, checks an overrun and switches between months at phone width.
