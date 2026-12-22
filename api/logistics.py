@@ -1,11 +1,14 @@
 """Pilot vehicle dispatch and farm equipment scheduling."""
 
+import base64
+from io import BytesIO
+from PIL import Image, ImageOps
 from hashlib import sha256
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Body
-from pydantic import AwareDatetime, Field, model_validator
+from fastapi import APIRouter, Body, HTTPException
+from pydantic import BaseModel, AwareDatetime, Field, model_validator
 from sqlalchemy import text
 
 from api.access import DB
@@ -82,12 +85,62 @@ class DemoHold(Command):
     expected: int = Field(gt=0, le=9007199254740990, strict=True)
 
 
+class ReportIssue(Command):
+    action: Literal["report_issue"]
+    escrow: UUID
+    reason: Literal["damage", "missing", "wrong_product", "failed_delivery"]
+    details: str = Field(min_length=5, max_length=1000)
+    photo: str | None = Field(default=None, max_length=1400000)
+
+
+class RefundLine(BaseModel):
+    model_config = {"extra": "forbid"}
+    id: UUID
+    refund: int = Field(ge=0, le=9007199254740990, strict=True)
+
+
+class ResolveIssue(Command):
+    action: Literal["resolve_issue"]
+    escrow: UUID
+    reason: Literal["automatic", "damage", "missing", "wrong_product", "failed_delivery"]
+    booking_state: Literal["completed", "cancelled", "active"]
+    decision: str = Field(min_length=5, max_length=1000)
+    lines: list[RefundLine] = Field(min_length=2, max_length=21)
+
+
+def clean_photo(encoded: str) -> str:
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+        if len(raw) > 1048576:
+            raise ValueError
+        with Image.open(BytesIO(raw), formats=["JPEG", "PNG"]) as img:
+            if img.width * img.height > 6000000 or getattr(img, "is_animated", False):
+                raise ValueError
+            img.thumbnail((1600, 1600))
+            pixels = ImageOps.exif_transpose(img).convert("RGB")
+            pixels.info.clear()
+            output = BytesIO()
+            pixels.save(output, "JPEG", quality=80)
+            if output.tell() > 1048576:
+                raise ValueError
+            return base64.b64encode(output.getvalue()).decode("ascii")
+    except (ValueError, OSError, SyntaxError, Image.DecompressionBombError, OverflowError):
+        raise HTTPException(422, "Use a still JPEG or PNG of up to 1 MiB and 6 megapixels.") from None
+
+
+@router.get("/evidence/{escrow}")
+def evidence(escrow: UUID, db: DB):
+    image = db.scalar(text("SELECT ifarm.dispute_photo(:id)"), {"id": escrow})
+    return {"photo": base64.b64encode(image).decode("ascii")}
+
+
 @router.get("")
 def book(db: DB):
-    data, calls, manifests, demo = db.execute(text(
-        "SELECT ifarm.logistics_book(), ifarm.freight_board(), ifarm.manifests(), ifarm.demo_book()"
+    data, calls, manifests, demo, issues = db.execute(text(
+        "SELECT ifarm.logistics_book(), ifarm.freight_board(), ifarm.manifests(), ifarm.demo_book(), ifarm.dispute_board()"
     )).one()
     data["calls"] = calls
+    demo["issues"] = issues
     data["demo"] = demo
     reserved = set()
     for entry in calls + data["bookings"]:
@@ -107,7 +160,7 @@ def book(db: DB):
 @router.post("")
 def save(
     body: Annotated[
-        Listing | Unlist | Booking | Transition | FreightInvite | FreightPrice | FreightWithdraw | FreightClose | DemoHold,
+        Listing | Unlist | Booking | Transition | FreightInvite | FreightPrice | FreightWithdraw | FreightClose | DemoHold | ReportIssue | ResolveIssue,
         Body(discriminator="action")
     ],
     db: DB,
@@ -115,6 +168,7 @@ def save(
     # Preserve the original single-order replay fingerprint.
     omit = {"additional_sales"} if isinstance(body, FreightInvite) and not body.additional_sales else set()
     data = body.model_dump_json(exclude=omit)
+    fingerprint = sha256(data.encode()).hexdigest()
     statement = (
         "SELECT ifarm.freight_save(:req,:hash,CAST(:body AS jsonb))"
         if isinstance(body, (FreightInvite, FreightPrice, FreightWithdraw, FreightClose))
@@ -122,12 +176,16 @@ def save(
     )
     if isinstance(body, DemoHold):
         statement = "SELECT ifarm.demo_hold(:req,:hash,CAST(:body AS jsonb))"
+    if isinstance(body, (ReportIssue, ResolveIssue)):
+        statement = "SELECT ifarm.dispute_action(:req,:hash,CAST(:body AS jsonb))"
+        if isinstance(body, ReportIssue) and body.photo is not None:
+            data = body.model_copy(update={"photo": clean_photo(body.photo)}).model_dump_json()
     return {
         "id": db.scalar(
             text(statement),
             {
                 "req": body.request_id,
-                "hash": sha256(data.encode()).hexdigest(),
+                "hash": fingerprint,
                 "body": data,
             },
         )

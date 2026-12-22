@@ -32,7 +32,7 @@ from api.workforce import router as workforce_router
 from api.machinery import router as machinery_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.24.0")
+app = FastAPI(title="iFarm Lesotho", version="0.25.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -155,6 +155,8 @@ async def db_failure(request, exc):
     if request.url.path.startswith("/v1/logistics"):
         hints = {
             "out of service": "Equipment is out of service.",
+            "case changed": "Refresh logistics. Check the case and delivery status.",
+            "invalid refund": "Review all shares. Uncollected goods require a full refund.",
             "escrow changed": "Refresh logistics. Check the total, payment history and pickup status.",
             "missing pickups": "Wait for all sellers to confirm collection.",
             "open trip": "An order already has a quote request. Refresh logistics.",

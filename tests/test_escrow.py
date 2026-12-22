@@ -35,7 +35,7 @@ def test_hold_and_release():
     assert hold(buyer,job,request_id=key).json() == first.json()
     assert hold(buyer,job,request_id=key,amount=1).status_code == 409
     assert hold(buyer,job).status_code == 409
-    assert demo(client("buyer")) == {"quotes":{}, "payments":{}, "shares":[]}
+    assert demo(client("buyer")) == {"quotes":{}, "payments":{}, "shares":[], "issues":[]}
     for seller, sale, amount in zip(sellers,ids,[48000,42000]):
         view = demo(seller)
         assert not view["payments"] and not view["quotes"]
