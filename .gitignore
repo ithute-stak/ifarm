@@ -24,3 +24,5 @@ dist/
 .DS_Store
 private/
 uploads/
+local_mobile/
+web/next-env.d.ts

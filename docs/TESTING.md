@@ -1,0 +1,26 @@
+# Repeatable verification
+
+Use an isolated new PostgreSQL 17 cluster with PostGIS 3.5 available. Tests create roles, sample farms and orders. Never use a shared database. Python 3.12, Node 24, psql and a local Chromium browser are used in development.
+
+Set standard PostgreSQL PGUSER, PGPASSWORD, PGHOST, PGPORT and PGDATABASE variables for the fixture administrator. Set MIGRATION_URL to its SQLAlchemy postgresql+psycopg URI. APP_PASSWORD is a fresh local hex password. Set DATABASE_URL for ifarm_api on the same database with APP_PASSWORD. Use only synthetic fixtures.
+
+    python -m pip install -r requirements-test.txt
+    python scripts/init.py
+    psql -X -v ON_ERROR_STOP=1 -f database/003_test.sql
+    python database/race_test.py
+    IFARM_DEMO=1 python -m pytest -q
+    (cd web && npm ci && npm run build)
+
+The restricted role must pass tests for workspace isolation, event replay, stock competition, scoped history and collection. Database scripts 001 and 002 are embedded in Alembic. 004 is applied by revision 002. Do not apply the standalone SQL files again. To check migration state run alembic current.
+
+## Browser journey
+
+Use a separate freshly migrated database with no demo records so only one matching seller is listed. Start uvicorn api.main:app --no-access-log and in web run npm start. Install Playwright for Python and set CHROMIUM_PATH to the local Chromium executable or use Playwright's installed default. Run:
+
+    PYTHONPATH=. IFARM_DEMO=1 python tests/browser_smoke.py
+
+The test signs in two independent users on desktop and narrow layouts. It reserves 15 trays, verifies M900, confirms handover and checks the remaining five trays. It does not collect money.
+
+## Testing limits
+
+Run mobile verification as described in mobile/README.md. Verify the Compose stack on a Docker host before relying on it. No real identity provider, national animal registry, external payments or clinical actions are connected.

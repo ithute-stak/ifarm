@@ -1,4 +1,5 @@
 """Install the SQL baseline without committing outside Alembic's transaction."""
+
 from pathlib import Path
 from alembic import op
 
@@ -17,4 +18,6 @@ def upgrade():
 
 
 def downgrade():
-    raise RuntimeError("Baseline removal destroys farm data. Restore a verified snapshot.")
+    raise RuntimeError(
+        "Baseline removal destroys farm data. Restore a verified snapshot."
+    )

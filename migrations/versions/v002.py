@@ -1,4 +1,5 @@
 """Narrow API commands and authenticated workspace projections."""
+
 from pathlib import Path
 from alembic import op
 
@@ -8,7 +9,9 @@ down_revision = "001"
 
 def upgrade():
     with op.get_bind().connection.driver_connection.cursor() as cursor:
-        cursor.execute((Path(__file__).resolve().parents[2] / "database/004_api.sql").read_text())
+        cursor.execute(
+            (Path(__file__).resolve().parents[2] / "database/004_api.sql").read_text()
+        )
 
 
 def downgrade():

@@ -1,4 +1,8 @@
 **
+!api
+!scripts
+!migrations
+!database
 !api/**
 !scripts/**
 !migrations/**
