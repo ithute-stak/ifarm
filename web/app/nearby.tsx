@@ -1,3 +1,4 @@
+import { Score, type Rating } from "./reviews";
 type Line = {
   offer: string;
   area: string;
@@ -23,6 +24,7 @@ export type Plan = {
   unit: string;
   total: number;
   lines: Line[];
+  ratings: Record<string, Rating | null>;
 };
 
 export type SplitSearch = {
@@ -65,6 +67,7 @@ export default function NearbyPlans({
             <div className="lotLine" key={line.offer}>
               <div>
                 <strong>{line.area}</strong> · {Number(line.km).toFixed(1)} km
+                <Score value={plan.ratings?.[line.offer]} />
                 <div>{line.packs} packs × {money(line.price)}</div>
               </div>
               <strong>{money(line.packs * line.price)}</strong>

@@ -1,9 +1,11 @@
 "use client";
+import { Score, type Rating } from "./reviews";
 import { CaseFile } from "./disputes";
 import { DeliveryPayment, MyShares, type Demo } from "./delivery-payment";
 import { FormEvent, useEffect, useState, useRef } from "react";
 type Slot = { start: string; end: string };
 type Resource = {
+  rating?: Rating | null;
   id: string;
   name: string;
   kind: string;
@@ -74,6 +76,7 @@ type Save = (body: object, form?: HTMLFormElement) => Promise<void>;
 const money = (n: number) => "M" + (n / 100).toFixed(2);
 const stamp = (v: string) => new Date(v).toLocaleString();
 type Bid = {
+  rating?: Rating | null;
   id: string;
   vehicle: string;
   capacity: number;
@@ -176,6 +179,7 @@ function Freight({ book, districts, save }: { book: Book; districts: string[]; s
       <p>{c.stops ? "Combined load" : c.product} · {c.packs} packs<br />{stamp(c.start)} – {stamp(c.end)}</p>
       {c.bids.map(b => <div key={b.id} className="freightBid">
         <strong>{b.vehicle} · {b.capacity} packs · {b.id.slice(0,8)}</strong>
+        {c.sale && <Score carrier value={b.rating} />}
         <p>{b.unavailable ? "Unavailable" : b.amount === null ? "Awaiting price" : money(b.amount) + " all in"}</p>
         {!b.unavailable && (c.sale ? b.amount !== null && (
           <button onClick={() => {
@@ -245,6 +249,7 @@ function Listing({
         {r.kind} · {r.district}
       </span>
       <h3>{r.name}</h3>
+      {vehicle && <Score carrier value={r.rating} />}
       <p>
         {money(r.price)} per started hour{" "}
         {vehicle && " · Up to " + r.capacity + " packs"}
