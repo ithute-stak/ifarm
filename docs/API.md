@@ -51,3 +51,11 @@ GET /v1/workspace includes a profile for registered users. Demo accounts have a 
 See [Land](LAND.md) for private GPS boundaries, field activities, seasonal planning and evidence endpoints.
 
 See [Production](PRODUCTION.md) for production actions, request keys, pending inventory and aggregate reports.
+
+## Livestock
+
+- GET /v1/livestock returns workspace animals, market offers and participating transfers.
+- GET /v1/livestock/{animal} returns an owned passport and base64 PNG QR plus optional JPEG thumbnail.
+- POST /v1/livestock takes a UUID request_id and an action. Reuse the same key and payload for a retry. Supported actions are register, tag, photo, weight, breeding, flag, list, buy, bid, withdraw, close, confirm and cancel. The result includes animal, number and the related id when applicable. Use integer lisente, ISO dates and a time zone offset for auction deadlines.
+
+See [Livestock](LIVESTOCK.md) for access and manual review. Completion has no HTTP endpoint.

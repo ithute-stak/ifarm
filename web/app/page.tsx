@@ -1,4 +1,5 @@
 "use client";
+import Livestock from "./livestock";
 import Production from "./production";
 import dynamic from "next/dynamic";
 const Land = dynamic(() => import("./land"), { ssr: false });
@@ -171,6 +172,7 @@ export default function Home() {
     : worker
       ? ["Farm", "Production"]
       : ["Market", "Orders"];
+  if (data.profile && !worker) tabs.push("Livestock");
   if (data.profile) tabs.push("Account");
   async function command(path: string, body: object) {
     let code: string | undefined;
@@ -294,6 +296,13 @@ export default function Home() {
             p={data.profile}
             sites={data.sites}
             command={command}
+          />
+        )}
+        {tab === "Livestock" && data.profile && !worker && (
+          <Livestock
+            key={data.profile.current + landVersion}
+            api={api}
+            role={data.profile.role}
           />
         )}
         {tab === "Production" && (data.manager || worker) && (

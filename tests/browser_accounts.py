@@ -123,6 +123,27 @@ def run():
         owner.get_by_label("Password", exact=True).fill(password)
         owner.get_by_role("button", name="Sign in").click()
         owner.get_by_text("Add a stock lot").wait_for()
+        owner.set_viewport_size({"width": 375, "height": 800})
+        owner.get_by_role("button", name="Livestock", exact=True).click()
+        owner.get_by_text("Register an animal", exact=True).click()
+        tag = str(uuid4())
+        for label, value in [
+            ("Breed", "Highland"),
+            ("Birth date", "2021-01-01"),
+            ("Markings", "White nose"),
+            ("Proof reference", "Example"),
+            ("Tag issuer", "Pilot"),
+            ("Tag number", tag),
+        ]:
+            owner.get_by_label(label, exact=True).first.fill(value)
+        owner.get_by_text("Create passport", exact=True).click()
+        owner.get_by_alt_text("Download passport QR code").wait_for()
+        owner.get_by_text("Record weight or breeding").click()
+        owner.get_by_label("weight date").fill("2025-01-01")
+        owner.get_by_label("Weight (kg)", exact=True).fill("205")
+        owner.get_by_text("Save weight", exact=True).click()
+        owner.get_by_text("2025-01-01 · 205 kg").wait_for()
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

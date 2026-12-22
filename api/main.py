@@ -15,12 +15,14 @@ from api.access import DB, engine
 from api.identity import router
 from api.land import router as land_router
 from api.production import router as production_router
+from api.passports import router as passport_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.4.0")
+app = FastAPI(title="iFarm Lesotho", version="0.5.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
+app.include_router(passport_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -45,6 +47,28 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path.startswith("/v1/livestock") and code == "22023":
+        return JSONResponse(
+            {
+                "detail": "Check birth date, event date, and parent species, sex and age."
+            },
+            422,
+        )
+    if request.url.path.startswith("/v1/livestock"):
+        hints = {
+            "bid rejected": "Refresh the auction and check the minimum bid and closing time.",
+            "listing closed": "This listing is unavailable. Refresh livestock.",
+            "active bids": "A listing with bids cannot be withdrawn.",
+            "transaction pending": "Finish or cancel the current transfer first.",
+            "animal on hold": "This passport has a sale restriction.",
+            "auction active": "Wait until the auction closes.",
+        }
+        if message in hints:
+            return JSONResponse({"detail": hints[message]}, 409)
+        if code == "23505":
+            return JSONResponse(
+                {"detail": "A tag, listing or request already exists."}, 409
+            )
     if request.url.path.startswith("/v1/production"):
         errors = {
             "day already closed": "Enter a day later than the last recorded day.",

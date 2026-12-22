@@ -354,3 +354,31 @@ label + p {
   background: #fff1c9;
   border-radius: 10px;
 }
+.livestock details {
+  margin: 18px 0;
+}
+.livestock label,
+.livestock input,
+.livestock select,
+.livestock button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.livestock img {
+  width: 155px;
+  max-width: 100%;
+  border-radius: 10px;
+}
+.livestock [role="status"]:not(:empty) {
+  position: sticky;
+  top: 10px;
+  z-index: 1;
+  padding: 12px;
+  background: #fff1ce;
+  color: #493808;
+  border-radius: 10px;
+}
+.livestock button[aria-pressed="true"] {
+  background: #103f36;
+  box-shadow: 0 0 0 3px #f7cb6e;
+}
