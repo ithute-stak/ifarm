@@ -22,7 +22,7 @@ The automated test in tests/test_staging.py uses disposable settings and checks 
 
 ## Acceptance on the approved host
 
-After a separately authorised launch, check that migrations complete at revision 026, the API reads the product table and the web health check reaches both the home page and /service/health. Confirm that only the local web listener is published. Verify the land upload directory is writable by the unprivileged API container.
+After a separately authorised launch, check that migrations complete at revision 027, the API reads the product table and the web health check reaches both the home page and /service/health. Confirm that only the local web listener is published. Verify the land upload directory is writable by the unprivileged API container.
 
 Use separate owner, worker and buyer sessions. Record 93 eggs and three rejects. Verify 90 usable eggs and three offered trays after review. Repeat the 15-tray journey described in [Nearby pickups](NEARBY.md) with sufficient new stock. Check duplicate holds and rejection of restricted stock. Test mobile module search, worker isolation, PDF print and a sample file round trip. No real money, farm data or clinical records may be used.
 

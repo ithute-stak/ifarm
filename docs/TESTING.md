@@ -73,3 +73,5 @@ Revision 024 installs database/026_escrow.sql. tests/test_escrow.py covers autho
 Revision 025 installs database/027_disputes.sql. tests/test_disputes.py covers automatic cases, private images, rejection of conflicted reviewers, decision races, full and partial refunds, stale requests and failed delivery. The mobile test checks a M60 refund from a M950 trip with synthetic evidence.
 
 Revision 026 installs database/028_reviews.sql. tests/test_reviews.py covers buyer ownership, score validation, one review under contention, dispute gating, provider privacy and summary fields. Chromium submits feedback after resolving the synthetic two-farm dispute, checks provider isolation and reads the carrier score.
+
+Revision 027 installs database/029_notifications.sql. tests/test_notifications.py covers scoped worker weather, forecast replacement, planting, stock changes, personal read state, veterinary follow-ups and trade visibility. Chromium checks the review notification filter, persistence after refresh and opening Orders.

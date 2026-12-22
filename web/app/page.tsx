@@ -1,4 +1,5 @@
 "use client";
+import Notifications from "./notifications";
 import Reviews, { Score, type Rating } from "./reviews";
 import NearbyPlans, { type Pickup, type SplitSearch } from "./nearby";
 import Navigation from "./navigation";
@@ -337,6 +338,12 @@ export default function Home() {
         </section>
         <div className="bar">
           <h2>{tab}</h2>
+          {data.profile && <Notifications key={data.profile.current + landVersion} api={api} disabled={busy}
+            open={destination => run(async () => {
+              await refresh();
+              navigate(destination);
+              reloadLand(i => i + 1);
+            })} />}
           <button
             disabled={busy}
             onClick={() =>

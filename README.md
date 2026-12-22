@@ -2,6 +2,10 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 27 · Personal notifications
+
+Open **Notifications** beside the module heading to see trade updates and farm reminders, filter unread items and open the relevant module. See [notification rules](docs/NOTIFICATIONS.md).
+
 ## Phase 26 · Verified buyer reviews
 
 Open **Orders → View and write reviews** for farm and carrier feedback. Market and Logistics show averages with sample counts. See [how ratings work](docs/REVIEWS.md).
