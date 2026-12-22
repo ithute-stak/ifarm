@@ -675,9 +675,40 @@ def run():
         owner.get_by_role("button", name="Dispatch order").click()
         owner.get_by_text("Providing · In transit").wait_for()
         buyer.get_by_role("button", name="Refresh logistics", exact=True).click()
+        from io import BytesIO
+        from PIL import Image
+
+        proof = BytesIO()
+        Image.new("RGB", (24, 24), "blue").save(proof, "PNG")
+        marker = "Damaged tray " + uuid4().hex[:8]
+        panel.get_by_text("Report a delivery problem").click()
+        panel.get_by_label("Problem type").select_option("damage")
+        panel.get_by_label("What happened?").fill(marker)
+        panel.get_by_label("Optional evidence photo").set_input_files({
+            "name": "sample.png", "mimeType": "image/png", "buffer": proof.getvalue()
+        })
+        panel.get_by_text("Submit dispute").click()
+        panel.get_by_text("Simulation · Under review").wait_for()
         buyer.get_by_role("button", name="Confirm delivery").click()
-        panel.get_by_text("Simulation · Released after delivery").wait_for()
-        print("PASS simulated M950 escrow and delivery release")
+        buyer.get_by_text("My dispute · completed").wait_for()
+        panel.get_by_text("Simulation · Under review").wait_for()
+        sql("insert into ifarm.dispute_reviewer select p.person,m.org_id,current_date+1 "
+            "from ifarm.login_profile p join ifarm.membership m on m.account_id=p.person "
+            "where p.email=:email", email=finance_email)
+        module(reviewer, "Logistics")
+        case = reviewer.locator(".caseFile").filter(has_text=marker)
+        case.get_by_text("View evidence").click()
+        case.get_by_alt_text("Delivery evidence").wait_for()
+        case.get_by_label("Refund (M) · North pickup").fill("60")
+        case.get_by_label("Refund (M) · South pickup").fill("0")
+        case.get_by_label("Refund (M) · Transport").fill("0")
+        case.get_by_label("Decision shared with buyer").fill("Refund one damaged tray")
+        reviewer.once("dialog", lambda dialog: dialog.accept())
+        case.get_by_text("Finalize simulation").click()
+        case.wait_for(state="detached")
+        buyer.get_by_role("button", name="Refresh logistics", exact=True).click()
+        buyer.get_by_text("Refunded M60.00 · Released M890.00").wait_for()
+        print("PASS mobile dispute, evidence and independent M60 refund")
         with buyer.expect_download() as download:
             buyer.get_by_text("Download combined delivery receipt").click()
         receipt = download.value.path().read_text()

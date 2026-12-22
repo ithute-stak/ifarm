@@ -1,6 +1,8 @@
 "use client";
 
-type State = "held" | "released" | "refunded" | "review";
+import { ReportIssue, type Issue } from "./disputes";
+
+type State = "partial" | "held" | "released" | "refunded" | "review";
 type Split = {
   items: { sale: string; amount: number }[];
   transport: number;
@@ -13,11 +15,13 @@ type Payment = Split & {
   changed_at: string | null;
 };
 export type Demo = {
+  issues: Issue[];
   quotes: Record<string, Split>;
   payments: Record<string, Payment>;
   shares: {
     sale: string | null;
     booking: string | null;
+    refund: number | null;
     state: State;
     amount: number;
     updated: string;
@@ -27,7 +31,8 @@ export type Demo = {
 const money = (n: number) => "M" + (n / 100).toFixed(2);
 const status = {
   held: "Held until delivery",
-  released: "Released after delivery",
+  released: "Released",
+  partial: "Partial refund",
   refunded: "Refunded to buyer",
   review: "Under review",
 };
@@ -43,7 +48,7 @@ export function DeliveryPayment({ demo, booking, save }: {
   const when = payment && (payment.changed_at ?? payment.held_at);
   return <section className="deliveryPayment" aria-label="Simulated trip payment">
     <h3>Simulated escrow</h3>
-    <p>No real money moves. The buyer confirms delivery to release all shares.</p>
+    <p>No real money moves. Report problems before confirming delivery. Open disputes pause automatic release.</p>
     {split.items.map(item => {
       const area = booking.stops?.find(s => s.sale === item.sale)?.pickup ?? booking.pickup;
       return <div className="allocation" key={item.sale}>
@@ -57,7 +62,9 @@ export function DeliveryPayment({ demo, booking, save }: {
       <strong>Simulation · {status[payment.state]}</strong>
       {when && <small>{new Date(when).toLocaleString()}</small>}
       <small>Demo reference {payment.id}</small>
-      {payment.state === "review" && <p>Disputed or partly collected trip. Automatic release and refund are paused.</p>}
+      {payment.state === "review" && <p>Automatic release and refund are paused.</p>}
+      {(payment.state === "held" || demo.issues.some(i => i.id === payment.id && !i.resolved && i.reason === "automatic")) &&
+        <ReportIssue id={payment.id} save={save} />}
     </> : <>
       <p>Optional before pickup. Cancellation before handover refunds the simulation unless disputed. After handover a cancellation requires review.</p>
       <button onClick={() => {
@@ -79,6 +86,7 @@ export function MyShares({ demo }: { demo: Demo }) {
         <small>{status[s.state]} · {new Date(s.updated).toLocaleString()}</small>
       </div>
       <b>{money(s.amount)}</b>
+      {s.refund !== null && <small>Your released share {money(s.amount-s.refund)} · Returned to buyer {money(s.refund)}</small>}
     </div>)}
   </article>;
 }

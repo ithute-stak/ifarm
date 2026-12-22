@@ -491,3 +491,9 @@ label + p {
 .allocation { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem; padding: .75rem 0; border-top: 1px solid #d8d6c5; }
 .allocation b { font-variant-numeric: tabular-nums; }
 .deliveryPayment small, .allocation small { display: block; }
+
+.caseFile { overflow-wrap: anywhere; }
+.caseFile img { display: block; width: min(100%, 32rem); margin: 1rem 0; }
+.caseFile textarea, .deliveryPayment textarea { font: inherit; padding: .7rem; min-height: 6rem; width: 100%; min-width: 0; border-radius: .6rem; resize: vertical; }
+.caseFile label, .deliveryPayment label { margin: .8rem 0; }
+.deliveryPayment input[type=file] { width: 100%; min-width: 0; }

@@ -1,4 +1,5 @@
 "use client";
+import { CaseFile } from "./disputes";
 import { DeliveryPayment, MyShares, type Demo } from "./delivery-payment";
 import { FormEvent, useEffect, useState, useRef } from "react";
 type Slot = { start: string; end: string };
@@ -428,7 +429,7 @@ export default function Logistics({
   sites,
   districts,
 }: {
-  api: (path: string, body?: object) => Promise<Book | { id: string }>;
+  api: (path: string, body?: object) => Promise<Book | { id: string } | { photo: string }>;
   sites: Record<string, string | number>[];
   districts: string[];
 }) {
@@ -554,6 +555,12 @@ export default function Logistics({
       <p role="status">{busy ? "Updating…" : message}</p>
       {book && (
         <>
+          {book.demo.issues.map(issue => <CaseFile key={issue.id + issue.reason + issue.booking_state}
+            issue={issue} save={load} photo={async id => {
+              const result = await api("logistics/evidence/" + id);
+              if (!("photo" in result)) throw Error("Evidence unavailable");
+              return result.photo;
+            }} />)}
           <Freight book={book} districts={districts} save={load} />
           <MyShares demo={book.demo} />
           {!!book.bookings.length && <h2>My bookings</h2>}

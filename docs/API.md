@@ -165,3 +165,12 @@ The invite action accepts an optional additional_sales array of up to 19 distinc
 ### Simulated delivery escrow
 
 GET /v1/logistics includes demo.quotes and demo.payments keyed by buyer booking ID, plus demo.shares restricted to the recipient. POST /v1/logistics accepts action demo_hold, request_id, booking and expected (positive integer lisente). No client-supplied recipients or allocations are accepted. Reuse the same key and body on retry. Refresh on 409. The booking transition controls release, refund or review. See [escrow simulation](ESCROW.md).
+
+### Delivery disputes
+
+GET /v1/logistics returns demo.issues scoped to the buyer and eligible reviewers. GET /v1/logistics/evidence/{escrow} returns a private base64 JPEG in photo. POST /v1/logistics uses a request_id UUID per intent.
+
+- report_issue accepts escrow, reason (damage, missing, wrong_product, failed_delivery), details and optional raw base64 photo.
+- resolve_issue accepts escrow, reason and booking_state from the current case, decision and lines. Supply every allocation id exactly once with refund in whole lisente. Zero releases a share in full. On conflict refresh the case.
+
+See [the review walkthrough](DISPUTES.md) for permissions, outcomes and limitations.

@@ -2,6 +2,10 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 25 · Buyer disputes and simulated refunds
+
+In **Logistics**, report a delivery problem before confirming receipt. An independent reviewer can refund all or part of each simulated allocation. See [disputes and evidence](docs/DISPUTES.md).
+
 ## Phase 24 · Simulated delivery escrow
 
 Open an accepted vehicle booking in **Logistics** to preview one simulated payment for produce and transport. See [the M950 example](docs/ESCROW.md) for release, refund and review rules.
