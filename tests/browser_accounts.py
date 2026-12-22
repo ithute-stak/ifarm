@@ -54,6 +54,11 @@ def run():
             owner.get_by_label(label, exact=True).fill(value)
         owner.get_by_text("Save farm").click()
         owner.get_by_text("Add a stock lot").wait_for()
+        owner.get_by_text("Pickup map privacy").click()
+        owner.once("dialog", lambda dialog: dialog.accept())
+        owner.get_by_text("Publish pickup pin").click()
+        owner.get_by_text("Hide pickup pin").click()
+        owner.get_by_text("Publish pickup pin").wait_for()
         # Land workspace
         module(owner, "Land")
         owner.locator(".plotMap").wait_for()
@@ -578,11 +583,14 @@ def run():
         print("PASS overview, module search and cooperative fallback")
         print("PASS machinery valuation, fuel, cost, service and rental suspension")
         # Keep the test radius separate from the other synthetic markets.
-        from test_nearby import offer
+        from test_nearby import offer, workspace
+        from test_routes import publish
 
         pack = "Tray " + str(uuid4())[:8]
-        offer(pack, 8, 28.401, area="North pickup")
-        offer(pack, 7, 28.406, area="South pickup")
+        north, _ = offer(pack, 8, 28.401, area="North pickup")
+        south, _ = offer(pack, 7, 28.406, area="South pickup")
+        publish(north)
+        publish(south)
         module(buyer, "Market")
         buyer.get_by_label("Longitude", exact=True).fill("28.4")
         buyer.get_by_label("Radius (metres)").fill("1500")
@@ -590,11 +598,26 @@ def run():
         buyer.get_by_text("Search nearby", exact=True).click()
         buyer.get_by_text("8 packs × M60.00", exact=True).wait_for()
         buyer.get_by_text("7 packs × M60.00", exact=True).wait_for()
+        buyer.get_by_text("Show pickup map").click()
+        buyer.locator(".pickupPlot.leaflet-container").wait_for()
+        buyer.get_by_text("Plan pickup route").click()
+        buyer.get_by_text("2 pickup stops").wait_for()
+        buyer.get_by_text("1.17 km · Round trip").wait_for()
+        buyer.get_by_label("Transport quote").fill("50")
+        buyer.get_by_text("Produce plus hired transport · M950.00", exact=False).wait_for()
+        buyer.get_by_text("Produce plus fuel · M902.34", exact=False).wait_for()
         assert buyer.evaluate("document.documentElement.scrollWidth <= innerWidth")
         buyer.get_by_text("Reserve all 15 packs · M900.00", exact=True).click()
         buyer.get_by_text("Pickup at North pickup", exact=False).wait_for()
         buyer.get_by_text("Pickup at South pickup", exact=False).wait_for()
         assert buyer.get_by_text("Combined checkout", exact=False).count() == 2
+        assert buyer.get_by_role("link", name="Open North pickup in Google Maps").count() == 0
+        order = workspace(north)["orders"][0]["id"]
+        assert north.post("/v1/orders/" + order + "/confirmed").is_success
+        buyer.get_by_role("button", name="Refresh", exact=True).click()
+        link = buyer.get_by_role("link", name="Open North pickup in Google Maps")
+        assert "destination=-28.9,28.401" in link.get_attribute("href")
+        print("PASS pickup privacy, mobile route, trip costs and confirmed navigation")
         print("PASS private independent farms, split review and two pickups")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")

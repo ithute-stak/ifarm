@@ -25,6 +25,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://ifarm_api:${APP_PASSWORD}@database/ifarm
       IFARM_OPEN_METEO: ${IFARM_OPEN_METEO:-0}
+      IFARM_ROAD_URL: ${IFARM_ROAD_URL:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -2233,6 +2233,32 @@
         "title": "Manual",
         "type": "object"
       },
+      "MapVisibility": {
+        "additionalProperties": false,
+        "properties": {
+          "pickup": {
+            "format": "uuid",
+            "title": "Pickup",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pickup",
+          "revision",
+          "visible"
+        ],
+        "title": "MapVisibility",
+        "type": "object"
+      },
       "MarketReport": {
         "additionalProperties": false,
         "properties": {
@@ -2687,6 +2713,89 @@
           "image"
         ],
         "title": "Photo",
+        "type": "object"
+      },
+      "PickupTrip": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "default": false,
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "metres": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 300000.0,
+            "title": "Metres",
+            "type": "integer"
+          },
+          "offer": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer"
+          },
+          "packs": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Packs",
+            "type": "integer"
+          },
+          "product": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Product",
+            "type": "string"
+          },
+          "returning": {
+            "default": true,
+            "title": "Returning",
+            "type": "boolean"
+          },
+          "roads": {
+            "default": false,
+            "title": "Roads",
+            "type": "boolean"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          }
+        },
+        "required": [
+          "product",
+          "lon",
+          "lat",
+          "metres",
+          "packs"
+        ],
+        "title": "PickupTrip",
         "type": "object"
       },
       "Pledge": {
@@ -4330,7 +4439,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.20.0"
+    "version": "0.21.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6291,6 +6400,47 @@
         ]
       }
     },
+    "/v1/nearby/map": {
+      "post": {
+        "operationId": "pickup_map_v1_nearby_map_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Search"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pickup Map"
+      }
+    },
     "/v1/nearby/plans": {
       "post": {
         "operationId": "nearby_plans_v1_nearby_plans_post",
@@ -6371,6 +6521,47 @@
           }
         ],
         "summary": "Nearby Reserve"
+      }
+    },
+    "/v1/nearby/trip": {
+      "post": {
+        "operationId": "pickup_trip_v1_nearby_trip_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickupTrip"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pickup Trip"
       }
     },
     "/v1/orders/{order}/{state}": {
@@ -6522,6 +6713,47 @@
         "tags": [
           "Clinic pharmacy"
         ]
+      }
+    },
+    "/v1/pickups/visibility": {
+      "post": {
+        "operationId": "pickup_visibility_v1_pickups_visibility_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapVisibility"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pickup Visibility"
       }
     },
     "/v1/production": {

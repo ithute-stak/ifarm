@@ -12,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from api.access import DB, engine
+from api.routing import plan_trip, road_server
 from api.identity import router
 from api.land import router as land_router
 from api.production import router as production_router
@@ -31,7 +32,7 @@ from api.workforce import router as workforce_router
 from api.machinery import router as machinery_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.20.0")
+app = FastAPI(title="iFarm Lesotho", version="0.21.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -73,6 +74,8 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if message == "stale map":
+        return JSONResponse({"detail": "Refresh before changing pickup visibility."}, 409)
     if request.url.path == "/v1/nearby/reserve" and code == "P0001":
         return JSONResponse(
             {"detail": "This pickup plan changed or was already submitted. Check Orders and search again."},
@@ -324,6 +327,20 @@ class Search(Input):
     packs: int = Field(gt=0, le=1000000)
 
 
+class MapVisibility(Input):
+    pickup: UUID
+    revision: int = Field(ge=0, strict=True)
+    visible: bool = Field(strict=True)
+
+
+class PickupTrip(Search):
+    token: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    offer: UUID | None = None
+    returning: bool = Field(default=True, strict=True)
+    roads: bool = Field(default=False, strict=True)
+    consent: bool = Field(default=False, strict=True)
+
+
 class NearbyReservation(Search):
     token: str = Field(pattern=r"^[0-9a-f]{64}$")
     request_id: UUID
@@ -353,10 +370,18 @@ def workspace(db: DB):
             text("SELECT ifarm.nearby_receipts(CAST(:ids AS uuid[]))"),
             {"ids": [UUID(order["id"]) for order in data["orders"]]},
         )
+        destinations = db.scalar(
+            text("SELECT ifarm.confirmed_pins(CAST(:ids AS uuid[]))"),
+            {"ids": [UUID(order["id"]) for order in data["orders"]]},
+        )
         for order in data["orders"]:
+            if order["id"] in destinations:
+                order["destination"] = destinations[order["id"]]
             if order["id"] in receipts:
                 order["pickup"] = receipts[order["id"]]
     data["profile"] = db.scalar(text("SELECT ifarm.my_profile()"))
+    if (data["profile"] or {}).get("role") == "owner":
+        data["map_settings"] = db.scalar(text("SELECT ifarm.pickup_settings()"))
     if (data["profile"] or {}).get("role") == "worker":
         data["lots"] = db.scalar(text("SELECT ifarm.worker_stock()"))
     if data["lots"]:
@@ -441,6 +466,47 @@ def search(body: Search, db: DB):
         .mappings()
         .all()
     )
+
+
+@app.post("/v1/pickups/visibility")
+def pickup_visibility(body: MapVisibility, db: DB):
+    return {"revision": db.scalar(
+        text("SELECT ifarm.pickup_visibility(:pickup,CAST(:revision AS integer),:visible)"),
+        body.model_dump(),
+    )}
+
+
+@app.post("/v1/nearby/map")
+def pickup_map(body: Search, db: DB):
+    pins = db.scalar(
+        text("SELECT ifarm.market_pins(CAST(:data AS jsonb),NULL)"),
+        {"data": body.model_dump_json()},
+    )
+    return {"pins": pins, "road_enabled": bool(road_server())}
+
+
+@app.post("/v1/nearby/trip")
+def pickup_trip(body: PickupTrip, db: DB):
+    if (body.offer is None) == (body.token is None):
+        raise HTTPException(422, "Select one offer or one pickup plan.")
+    if body.roads and not body.consent:
+        raise HTTPException(403, "Consent is required before sharing the route.")
+    params = {"data": body.model_dump_json()}
+    if body.token:
+        plans = db.scalar(text("SELECT ifarm.nearby_plans(CAST(:data AS jsonb))"), params)
+        chosen = next((p for p in plans if p["token"] == body.token), None)
+        if not chosen:
+            raise HTTPException(409, "Pickup plan changed. Search again.")
+        ids = [UUID(line["offer"]) for line in chosen["lines"]]
+    else:
+        ids = [body.offer]
+    pins = db.scalar(
+        text("SELECT ifarm.market_pins(CAST(:data AS jsonb),CAST(:ids AS uuid[]))"),
+        {**params, "ids": ids},
+    )
+    if len(pins) != len(ids) or (body.offer and pins[0]["available"] < body.packs):
+        raise HTTPException(409, "Some pickups are unavailable or private. Check the offer areas.")
+    return plan_trip((body.lat, body.lon), pins, body.returning, body.roads)
 
 
 @app.post("/v1/nearby/plans")

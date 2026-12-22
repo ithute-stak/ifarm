@@ -8,6 +8,7 @@ services:
     restart: unless-stopped
     environment:
       IFARM_OPEN_METEO: "0"
+      IFARM_ROAD_URL: ""
       IFARM_DEMO: "0"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).close()"]
