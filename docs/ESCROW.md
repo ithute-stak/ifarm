@@ -16,10 +16,10 @@ Use synthetic accounts and orders. This is a local simulation. It does not hold 
 | --- | --- |
 | Cancellation before collection with no dispute | Refunded. A new booking can have its own simulation. |
 | Disputed order or cancellation after any collection | Review. No automatic refund or release. |
-| Buyer confirms delivery after dispatch | Released to the recorded shares. |
+| Buyer confirms delivery after dispatch without an open dispute | Released to the recorded shares. |
 | No hold before first collection | The booking continues without trip escrow. |
 
-Review is a stopping point in this phase. There is no override or resolution workflow. The individual Finance simulator excludes orders already held, released or under review here. If an accepted booking has no preview, refresh and check for handovers or previous simulations.
+See [independent dispute review](DISPUTES.md) for resolution, refunds and release. The individual Finance simulator excludes orders already held, released or under review here. If an accepted booking has no preview, refresh and check for handovers or previous simulations.
 
 ## Integration boundary
 
