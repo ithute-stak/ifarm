@@ -573,6 +573,7 @@ def run():
         buyer.get_by_label("Packs", exact=True).fill("99999")
         buyer.get_by_text("Search nearby", exact=True).click()
         buyer.get_by_text("Check cooperative offers").click()
+        buyer.get_by_label("Choose cooperative").select_option(label=title)
         buyer.get_by_text("My cooperative orders").wait_for()
         print("PASS overview, module search and cooperative fallback")
         print("PASS machinery valuation, fuel, cost, service and rental suspension")
