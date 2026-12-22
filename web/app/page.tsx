@@ -1,7 +1,9 @@
 "use client";
 import { useState, FormEvent } from "react";
+import { Entry, Account, Recovery, type Profile } from "./accounts";
 type Row = Record<string, string | number>;
 type Data = {
+  profile: Profile | null;
   name: string;
   manager: boolean;
   sites: Row[];
@@ -35,16 +37,28 @@ export default function Home() {
   const [tab, go] = useState("Market"),
     [offers, show] = useState<Row[]>(),
     [packs, quantity] = useState(15);
-  async function api(path: string, body?: object) {
+  const [backup, setBackup] = useState("");
+  function clearSession() {
+    key("");
+    set(undefined);
+    show(undefined);
+    go("Market");
+    setBackup("");
+  }
+  function first(w: Data) {
+    return w.manager || w.profile?.role === "worker" ? "Farm" : "Market";
+  }
+  async function api(path: string, body?: object, token = pass) {
     const r = await fetch("/service/v1/" + path, {
       method: body ? "POST" : "GET",
       headers: {
-        Authorization: "Bearer " + pass.trim(),
+        ...(token ? { Authorization: "Bearer " + token.trim() } : {}),
         "Content-Type": "application/json",
       },
       body: body ? JSON.stringify(body) : undefined,
     });
     if (!r.ok) {
+      if (r.status === 401 && data && path !== "auth/password") clearSession();
       const j = await r.json().catch(() => null);
       throw Error(
         typeof j?.detail === "string"
@@ -97,6 +111,21 @@ export default function Home() {
       iFarm
     </strong>
   );
+  if (backup)
+    return (
+      <main className="entry">
+        <article>
+          {brand}
+          <Recovery
+            code={backup}
+            done={() => {
+              setBackup("");
+              warn("");
+            }}
+          />
+        </article>
+      </main>
+    );
   if (!data)
     return (
       <main className="entry">
@@ -110,36 +139,61 @@ export default function Home() {
               to market.
             </h1>
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
+          <Entry
+            busy={busy}
+            notice={notice}
+            submit={(mode, body) =>
               run(async () => {
-                const w = await refresh();
-                go(w.manager ? "Farm" : "Market");
-              });
-            }}
-          >
-            <h2>Open your workspace</h2>
-            <label>
-              Private demo pass
-              <input
-                type="password"
-                required
-                autoComplete="off"
-                value={pass}
-                onChange={(e) => key(e.target.value)}
-              />
-            </label>
-            <button disabled={busy}>Continue</button>
-            {notice}
-            <small>
-              Simulated stock and orders. Use the pass issued by your local
-              demo.
-            </small>
-          </form>
+                const result =
+                  mode === "demo"
+                    ? { token: body.pass }
+                    : await api("auth/" + mode, body, "");
+                if (result.recovery_code) setBackup(result.recovery_code);
+                if (result.token) {
+                  const w = await api("workspace", undefined, result.token);
+                  key(result.token);
+                  set(w);
+                  go(first(w));
+                }
+              })
+            }
+          />
         </article>
       </main>
     );
+  const worker = data.profile?.role === "worker";
+  const tabs = data.manager
+    ? ["Farm", "Crops", "Market", "Orders"]
+    : worker
+      ? ["Farm"]
+      : ["Market", "Orders"];
+  if (data.profile) tabs.push("Account");
+  async function command(path: string, body: object) {
+    let code: string | undefined;
+    await run(async () => {
+      const result = await api(path, body);
+      if (result.recovery_code) {
+        clearSession();
+        setBackup(result.recovery_code);
+        return;
+      }
+      code = result.code;
+      if (path === "account/switch") {
+        show(undefined);
+        set(undefined);
+        const w = await refresh();
+        go(first(w));
+      } else {
+        await refresh();
+        warn(
+          path === "team/accept"
+            ? "Joined. Select Switch workspace to open the farm."
+            : "Changes saved.",
+        );
+      }
+    });
+    return code;
+  }
   const site = (
     <label>
       Farm
@@ -172,11 +226,9 @@ export default function Home() {
       <header>
         {brand}
         <nav>
-          {(data.manager
-            ? ["Farm", "Crops", "Market", "Orders"]
-            : ["Market", "Orders"]
-          ).map((x) => (
+          {tabs.map((x) => (
             <button
+              disabled={busy}
               key={x}
               className={tab === x ? "active" : ""}
               onClick={() => {
@@ -189,10 +241,26 @@ export default function Home() {
             </button>
           ))}
         </nav>
-        <button onClick={() => location.reload()}>Sign out</button>
+        <button
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              try {
+                await api("auth/logout", {});
+              } finally {
+                clearSession();
+              }
+            })
+          }
+        >
+          Sign out
+        </button>
       </header>
       <section className="banner">
-        <span>LESOTHO &nbsp; / &nbsp; DEMO WORKSPACE</span>
+        <span>
+          LESOTHO &nbsp; / &nbsp;{" "}
+          {data.profile?.role.toUpperCase() || "DEMO WORKSPACE"}
+        </span>
         <h1>{data.name}</h1>
         <div>
           {open} active orders{" "}
@@ -215,6 +283,14 @@ export default function Home() {
       </div>
       {notice}
       <fieldset disabled={busy}>
+        {tab === "Account" && data.profile && (
+          <Account
+            key={data.profile.current}
+            p={data.profile}
+            sites={data.sites}
+            command={command}
+          />
+        )}
         {tab === "Farm" && (
           <>
             {data.lots.map((l) => (
@@ -228,7 +304,7 @@ export default function Home() {
                     {l.free} free ({l.unit})
                   </b>
                   <b>{l.reserved} reserved</b>
-                  <b>{l.available_packs} packs offered</b>
+                  {!worker && <b>{l.available_packs} packs offered</b>}
                 </div>
                 <form
                   className="grid"
@@ -242,9 +318,13 @@ export default function Home() {
                     Movement
                     <select name="kind">
                       <option value="production">Production</option>
-                      <option value="direct_sale">Direct sale</option>
-                      <option value="loss">Loss</option>
-                      <option value="use">Household use</option>
+                      {!worker && (
+                        <>
+                          <option value="direct_sale">Direct sale</option>
+                          <option value="loss">Loss</option>
+                          <option value="use">Household use</option>
+                        </>
+                      )}
                     </select>
                   </label>
                   {field("Quantity in " + l.unit, "amount", "", "number")}
@@ -252,47 +332,64 @@ export default function Home() {
                 </form>
               </article>
             ))}
-            <details>
-              <summary>Register a farm</summary>
-              <form className="grid" onSubmit={submit("farms", (v) => v)}>
-                {field("Farm name", "name")}
-                {field("Village", "village")}
-                <label>
-                  District
-                  <select name="district">
-                    {data.districts.map((d) => (
-                      <option key={d}>{d}</option>
-                    ))}
-                  </select>
-                </label>
-                {field("Private longitude", "lon", "", "number")}
-                {field("Private latitude", "lat", "", "number")}
-                {field("Public pickup area", "pickup")}
-                {field("Pickup longitude", "pickup_lon", "", "number")}
-                {field("Pickup latitude", "pickup_lat", "", "number")}
-                <button>Save farm</button>
-              </form>
-            </details>
-            {data.sites.length > 0 && (
-              <details>
-                <summary>Add a stock lot</summary>
-                <form
-                  className="grid"
-                  onSubmit={submit("lots", (v) => ({
-                    ...v,
-                    until: new Date(v.until).toISOString(),
-                  }))}
-                >
-                  {site}
-                  {products}
-                  {field("Unique batch name", "batch")}
-                  {field("Pack name", "pack", "tray")}
-                  {field("Base units per pack", "size", "30", "number")}
-                  {field("Price in lisente", "price_minor", "6000", "number")}
-                  {field("Offer until (local)", "until", "", "datetime-local")}
-                  <button>Create lot</button>
-                </form>
-              </details>
+            {worker && data.lots.length === 0 && (
+              <article>No lots at your assigned site yet.</article>
+            )}
+            {!worker && (
+              <>
+                <details>
+                  <summary>Register a farm</summary>
+                  <form className="grid" onSubmit={submit("farms", (v) => v)}>
+                    {field("Farm name", "name")}
+                    {field("Village", "village")}
+                    <label>
+                      District
+                      <select name="district">
+                        {data.districts.map((d) => (
+                          <option key={d}>{d}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {field("Private longitude", "lon", "", "number")}
+                    {field("Private latitude", "lat", "", "number")}
+                    {field("Public pickup area", "pickup")}
+                    {field("Pickup longitude", "pickup_lon", "", "number")}
+                    {field("Pickup latitude", "pickup_lat", "", "number")}
+                    <button>Save farm</button>
+                  </form>
+                </details>
+                {data.sites.length > 0 && (
+                  <details>
+                    <summary>Add a stock lot</summary>
+                    <form
+                      className="grid"
+                      onSubmit={submit("lots", (v) => ({
+                        ...v,
+                        until: new Date(v.until).toISOString(),
+                      }))}
+                    >
+                      {site}
+                      {products}
+                      {field("Unique batch name", "batch")}
+                      {field("Pack name", "pack", "tray")}
+                      {field("Base units per pack", "size", "30", "number")}
+                      {field(
+                        "Price in lisente",
+                        "price_minor",
+                        "6000",
+                        "number",
+                      )}
+                      {field(
+                        "Offer until (local)",
+                        "until",
+                        "",
+                        "datetime-local",
+                      )}
+                      <button>Create lot</button>
+                    </form>
+                  </details>
+                )}
+              </>
             )}
           </>
         )}

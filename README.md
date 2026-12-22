@@ -10,10 +10,13 @@ Use Docker Compose v2 and Python 3. Run from the repository root on a new instal
 python3 scripts/configure.py
 docker compose up --build -d
 docker compose ps -a
-docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo
 ```
 
-Wait for migrate to exit successfully before generating passes. The last command creates a new simulated farm and buyer with eight-hour access passes. Treat them as private. Open http://localhost:3000 in two tabs and use one pass per tab. Open http://localhost:8000/docs to explore API schemas. Stop with `docker compose down`. This preserves the database. Do not regenerate .env for an existing volume.
+Wait for migrate to exit successfully. Open http://localhost:3000 and choose Create account. See [account setup and farm team permissions](docs/ACCOUNTS.md). Open http://localhost:8000/docs to explore API schemas. Stop with `docker compose down`. This preserves the database. Do not regenerate .env for an existing volume.
+
+## Optional seeded demonstration
+
+Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.
 
 1. The manager starts with 600 eggs at 30 eggs per tray. Log production or a loss and verify the stock balance.
 2. Search as the buyer near Maputsoe at longitude 27.9, latitude −28.9. Reserve 15 trays at M60 each.
@@ -30,4 +33,4 @@ Wait for migrate to exit successfully before generating passes. The last command
 - [FastAPI](api), [web](web), [mobile](mobile) and [tests](tests)
 - [Local verification instructions](docs/TESTING.md)
 
-This is an initial implementation. The schema covers later services whose APIs and screens are still pending. Local development access passes do not replace production authentication. No partner APIs, SMS, funds or live infrastructure are connected.
+The web pilot includes local farmer and buyer accounts, recovery codes, staff invitations and site-specific production permissions.  The schema covers later services whose APIs and screens are still pending. Mailbox verification and production hardening remain pending. No partner APIs, SMS, funds or live infrastructure are connected.

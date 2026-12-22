@@ -242,3 +242,44 @@ footer {
     font-size: 13px;
   }
 }
+.accountFields {
+  display: grid;
+  gap: 16px;
+}
+.links,
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.member {
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid #dce4db;
+}
+.links button {
+  padding: 0;
+  background: transparent;
+  color: #125d46;
+  font-size: 14px;
+  margin: 0;
+  width: auto;
+  text-decoration: underline;
+}
+.recovery {
+  padding: 28px;
+}
+code {
+  display: block;
+  overflow-wrap: anywhere;
+  background: #e8f3eb;
+  font-size: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.accountFields label {
+  min-width: 0;
+}
