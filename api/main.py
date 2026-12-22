@@ -22,6 +22,7 @@ from api.pharmacy import router as pharmacy_router
 from api.insights import router as insights_router
 from api.labs import router as labs_router
 from api.cooperatives import router as coop_router
+from api.planning import router as planning_router
 from api.market_intelligence import router as market_intelligence_router
 from api.notifications import router as notification_router
 from api.reviews import router as review_router, scores
@@ -35,7 +36,7 @@ from api.workforce import router as workforce_router
 from api.machinery import router as machinery_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.28.0")
+app = FastAPI(title="iFarm Lesotho", version="0.29.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -49,6 +50,7 @@ app.include_router(logistics_router)
 app.include_router(review_router)
 app.include_router(notification_router)
 app.include_router(market_intelligence_router)
+app.include_router(planning_router)
 app.include_router(finance_router)
 app.include_router(weather_router)
 app.include_router(learning_router)

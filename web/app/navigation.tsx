@@ -9,6 +9,7 @@ const groups = [
     "Accounting",
     "Workforce",
     "Machinery",
+    "Production planner",
     "Insights",
     "Districts",
   ],
@@ -32,6 +33,7 @@ const keywords: Record<string, string> = {
   Accounting: "expenses budgets income",
   Workforce: "employees wages payroll payslips attendance",
   Machinery: "tractors equipment fuel breakdown",
+  "Production planner": "yield sales target costs break even profit scenario",
   Insights: "research consent forecast",
   Districts: "statistics survey price",
 };
