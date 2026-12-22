@@ -9,7 +9,8 @@ BASE = "/v1/production"
 
 
 def client(role="farmer"):
-    c = TestClient(app)
+    # Each synthetic workspace uses its own client address. Keep login throttling active.
+    c = TestClient(app, client=(f"farm-{uuid4().hex}.test", 50000))
     result = c.post(
         "/v1/auth/register",
         json=dict(
@@ -20,6 +21,7 @@ def client(role="farmer"):
             kind=role,
         ),
     )
+    assert result.is_success, result.text
     c.headers.update({"Authorization": "Bearer " + result.json()["token"]})
     return c
 
