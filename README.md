@@ -2,6 +2,10 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 28 · Agricultural market intelligence
+
+Open **Market intelligence** for four weeks of reviewed asking prices, demand, supply and role-restricted production summaries. See [how to read the comparisons](docs/MARKET_INTELLIGENCE.md).
+
 ## Phase 27 · Personal notifications
 
 Open **Notifications** beside the module heading to see trade updates and farm reminders, filter unread items and open the relevant module. See [notification rules](docs/NOTIFICATIONS.md).

@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 const groups = [
   ["Workspace", "Overview", "Farm", "Production", "Land", "Crops", "Weather"],
   ["Animals & advice", "Livestock", "Animal health", "Soil tests", "Learn"],
-  ["Trade", "Market", "Orders", "Cooperatives", "Logistics", "Finance"],
+  ["Trade", "Market", "Market intelligence", "Orders", "Cooperatives", "Logistics", "Finance"],
   [
     "Management",
     "Accounting",
@@ -24,6 +24,7 @@ const keywords: Record<string, string> = {
   "Soil tests": "laboratory adviser",
   Learn: "guides education Sesotho extension",
   Market: "nearby eggs trays maize buyer",
+  "Market intelligence": "prices trends demand supply gaps opportunities",
   Orders: "collect reservations",
   Cooperatives: "split pooled bulk purchase trays",
   Logistics: "transport hire rentals delivery",
