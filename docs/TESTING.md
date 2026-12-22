@@ -25,3 +25,5 @@ The test signs in two independent users on desktop and narrow layouts. It reserv
 
 Run mobile verification as described in mobile/README.md. Verify the Compose stack on a Docker host before relying on it. No real identity provider, national animal registry, external payments or clinical actions are connected.
 For the account and staff browser test, run PYTHONPATH=. IFARM_DEMO=1 python tests/browser_accounts.py with the same servers. It creates two independent synthetic users and a staff invitation.
+
+Revision 004 installs database/006_land.sql. The browser account check now exercises map clicks, field area, soil observations, PDF round trips and narrow layouts. Test the API file directory in disposable storage.

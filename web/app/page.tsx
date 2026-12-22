@@ -1,4 +1,6 @@
 "use client";
+import dynamic from "next/dynamic";
+const Land = dynamic(() => import("./land"), { ssr: false });
 import { useState, FormEvent } from "react";
 import { Entry, Account, Recovery, type Profile } from "./accounts";
 type Row = Record<string, string | number>;
@@ -37,6 +39,7 @@ export default function Home() {
   const [tab, go] = useState("Market"),
     [offers, show] = useState<Row[]>(),
     [packs, quantity] = useState(15);
+  const [landVersion, reloadLand] = useState(0);
   const [backup, setBackup] = useState("");
   function clearSession() {
     key("");
@@ -163,7 +166,7 @@ export default function Home() {
     );
   const worker = data.profile?.role === "worker";
   const tabs = data.manager
-    ? ["Farm", "Crops", "Market", "Orders"]
+    ? ["Farm", "Land", "Crops", "Market", "Orders"]
     : worker
       ? ["Farm"]
       : ["Market", "Orders"];
@@ -275,6 +278,7 @@ export default function Home() {
             run(async () => {
               show(undefined);
               await refresh();
+              reloadLand((i) => i + 1);
             })
           }
         >
@@ -289,6 +293,14 @@ export default function Home() {
             p={data.profile}
             sites={data.sites}
             command={command}
+          />
+        )}
+        {tab === "Land" && data.manager && (
+          <Land
+            key={landVersion}
+            api={api}
+            refresh={refresh}
+            owner={data.profile?.role === "owner"}
           />
         )}
         {tab === "Farm" && (

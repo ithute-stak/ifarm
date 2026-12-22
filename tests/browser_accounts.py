@@ -41,6 +41,39 @@ def run():
             owner.get_by_label(label, exact=True).fill(value)
         owner.get_by_text("Save farm").click()
         owner.get_by_text("Add a stock lot").wait_for()
+        # Land workspace
+        owner.get_by_role("button", name="Land", exact=True).click()
+        owner.locator(".plotMap").wait_for()
+        owner.locator(".plotMap").click(position={"x": 130, "y": 140})
+        owner.get_by_text("Undo point").click()
+        for x, y in [(28, -29), (28.001, -29), (28.001, -29.001), (28, -29.001)]:
+            owner.get_by_label("Corner longitude").fill(str(x))
+            owner.get_by_label("Corner latitude").fill(str(y))
+            owner.get_by_text("Add corner", exact=True).click()
+        owner.get_by_label("Field name").fill("West")
+        owner.get_by_text("Save boundary").click()
+        owner.get_by_text("Field journal").wait_for()
+        owner.get_by_label("Activity date").fill("2026-01-01")
+        owner.get_by_label("Soil pH").fill("6.4")
+        owner.get_by_label("Notes").fill("Soil sample")
+        owner.get_by_text("Save activity").click()
+        owner.get_by_text("Soil sample", exact=False).wait_for()
+        owner.get_by_text("Private land documents").click()
+        owner.get_by_label("Document title").fill("Lease record")
+        owner.locator("input[type=file]").set_input_files(
+            {
+                "name": "test.pdf",
+                "mimeType": "application/pdf",
+                "buffer": b"%PDF-1.4\n% sample\n%%EOF",
+            }
+        )
+        owner.get_by_text("Store PDF").click()
+        with owner.expect_download() as saved:
+            owner.get_by_text("Download PDF").click()
+        assert saved.value.path().read_bytes() == b"%PDF-1.4\n% sample\n%%EOF"
+        owner.set_viewport_size({"width": 390, "height": 850})
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        owner.set_viewport_size({"width": 1180, "height": 850})
         staff, _, _ = create("buyer", 390)
         for page in (owner, staff):
             page.get_by_role("button", name="Account", exact=True).click()

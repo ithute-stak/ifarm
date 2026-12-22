@@ -13,10 +13,12 @@ from sqlalchemy.exc import DBAPIError
 
 from api.access import DB, engine
 from api.identity import router
+from api.land import router as land_router
 from fastapi.exceptions import RequestValidationError
 
 app = FastAPI(title="iFarm Lesotho", version="0.2.0")
 app.include_router(router)
+app.include_router(land_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -44,6 +46,11 @@ async def db_failure(request, exc):
         return JSONResponse(
             {"detail": "Request conflicts with current records. Refresh and review."},
             409,
+        )
+    if code == "22023":
+        return JSONResponse(
+            {"detail": "Check dates or map a valid boundary within 50 km of the site."},
+            422,
         )
     if code in {"23514", "22003", "23502"}:
         return JSONResponse({"detail": "Check quantities, references and dates."}, 422)

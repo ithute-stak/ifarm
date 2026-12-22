@@ -47,3 +47,5 @@ All commands below accept POST. Consult the generated OpenAPI schema for field t
 | /v1/team/member/{id}/remove | Revoke a staff membership using its membership ID |
 
 GET /v1/workspace includes a profile for registered users. Demo accounts have a null profile. See [Accounts](ACCOUNTS.md).
+
+See [Land](LAND.md) for private GPS boundaries, field activities, seasonal planning and evidence endpoints.

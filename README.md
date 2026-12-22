@@ -14,6 +14,10 @@ docker compose ps -a
 
 Wait for migrate to exit successfully. Open http://localhost:3000 and choose Create account. See [account setup and farm team permissions](docs/ACCOUNTS.md). Open http://localhost:8000/docs to explore API schemas. Stop with `docker compose down`. This preserves the database. Do not regenerate .env for an existing volume.
 
+## Farm and land management
+
+Open **Land** in an owner or manager workspace to map field boundaries, calculate hectares, record soil and irrigation activities and plan crops. Owners can attach sample PDFs. See the [land guide](docs/LAND.md) for access rules and map settings.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.
