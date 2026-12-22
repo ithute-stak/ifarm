@@ -145,6 +145,46 @@
         "title": "Apply",
         "type": "object"
       },
+      "Authorise": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "authorise",
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "packs": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000.0,
+            "title": "Packs",
+            "type": "integer"
+          },
+          "referral": {
+            "format": "uuid",
+            "title": "Referral",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "referral",
+          "batch",
+          "packs"
+        ],
+        "title": "Authorise",
+        "type": "object"
+      },
       "Boundary": {
         "additionalProperties": false,
         "properties": {
@@ -254,6 +294,33 @@
           "notes"
         ],
         "title": "Breeding",
+        "type": "object"
+      },
+      "Cancel": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "cancel",
+            "title": "Action",
+            "type": "string"
+          },
+          "order": {
+            "format": "uuid",
+            "title": "Order",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "order"
+        ],
+        "title": "Cancel",
         "type": "object"
       },
       "Cash": {
@@ -536,6 +603,52 @@
           "deal"
         ],
         "title": "Deal",
+        "type": "object"
+      },
+      "Dispense": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "dispense",
+            "title": "Action",
+            "type": "string"
+          },
+          "assessment": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Assessment",
+            "type": "string"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "order": {
+            "format": "uuid",
+            "title": "Order",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "order",
+          "assessment"
+        ],
+        "title": "Dispense",
         "type": "object"
       },
       "Edit": {
@@ -1460,6 +1573,94 @@
         "title": "Publish",
         "type": "object"
       },
+      "Quarantine": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "quarantine",
+            "title": "Action",
+            "type": "string"
+          },
+          "batch": {
+            "format": "uuid",
+            "title": "Batch",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "batch",
+          "reason"
+        ],
+        "title": "Quarantine",
+        "type": "object"
+      },
+      "Receive": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "receive",
+            "title": "Action",
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "expiry": {
+            "format": "date",
+            "title": "Expiry",
+            "type": "string"
+          },
+          "item": {
+            "format": "uuid",
+            "title": "Item",
+            "type": "string"
+          },
+          "packs": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000.0,
+            "title": "Packs",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "supplier": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Supplier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "action",
+          "item",
+          "supplier",
+          "code",
+          "expiry",
+          "packs"
+        ],
+        "title": "Receive",
+        "type": "object"
+      },
       "Recovery": {
         "additionalProperties": false,
         "properties": {
@@ -2015,7 +2216,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3192,6 +3393,99 @@
           }
         ],
         "summary": "Advance"
+      }
+    },
+    "/v1/pharmacy": {
+      "get": {
+        "operationId": "book_v1_pharmacy_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book",
+        "tags": [
+          "Clinic pharmacy"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_pharmacy_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "authorise": "#/components/schemas/Authorise",
+                    "cancel": "#/components/schemas/Cancel",
+                    "dispense": "#/components/schemas/Dispense",
+                    "quarantine": "#/components/schemas/Quarantine",
+                    "receive": "#/components/schemas/Receive"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Receive"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Quarantine"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Authorise"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Cancel"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Dispense"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Clinic pharmacy"
+        ]
       }
     },
     "/v1/production": {

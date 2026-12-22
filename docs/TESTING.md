@@ -33,3 +33,5 @@ Apply revision 005 for production. tests/test_production.py covers concurrent re
 Revision 006 applies database/008_passports.sql. Run tests/test_passports.py against a disposable database with both test URLs configured. It checks tag uniqueness, photo handling, lineage, auction deadlines, simultaneous purchases, reported animals and access before and after review. The account browser test registers a cow, displays a QR and records weight at 375px width.
 
 Revision 007 applies database/009_health.sql. tests/test_health.py covers owner isolation, credential checks, explicit consent, access expiry, withdrawal, transfer, visit replay and private assessments. The account browser test uses MIGRATION_URL to approve a synthetic application and exercises both sides of the referral at phone widths.
+
+Revision 008 applies database/010_pharmacy.sql. tests/test_pharmacy.py covers clinic isolation, stock contention, retry safety, quarantine, expiry, consent withdrawal, cancellation, sale blocks and manual release. The browser journey verifies a two-pack receipt, authorisation and one-pack issue with an owner-visible passport entry.

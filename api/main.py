@@ -17,14 +17,16 @@ from api.land import router as land_router
 from api.production import router as production_router
 from api.passports import router as passport_router
 from api.health import router as health_router
+from api.pharmacy import router as pharmacy_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.6.0")
+app = FastAPI(title="iFarm Lesotho", version="0.7.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
 app.include_router(passport_router)
 app.include_router(health_router)
+app.include_router(pharmacy_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -49,6 +51,19 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path.startswith("/v1/pharmacy"):
+        if code in {"22023", "23514"}:
+            return JSONResponse(
+                {"detail": "Check the product, expiry and follow-up date."}, 422
+            )
+        if code == "23505":
+            return JSONResponse(
+                {"detail": "Batch or authorisation already exists."}, 409
+            )
+        if message == "unavailable batch":
+            return JSONResponse(
+                {"detail": "Check available stock, expiry and quarantine status."}, 409
+            )
     if request.url.path.startswith("/v1/health"):
         if code in {"22023", "23514"}:
             return JSONResponse(

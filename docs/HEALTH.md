@@ -29,6 +29,6 @@ The reviewer must be enabled, distinct from the applicant and outside the applic
 
 Consent is limited to one referral and 168 hours. The referring workspace can withdraw it. The server checks access again when saving a visit. Review, withdrawal, expiry or a transfer ends access for that referral. A provider who already viewed data may retain it on screen until refresh. No system can retract information already copied.
 
-The referring workspace keeps its case and assessment. Subsequent owners see only the passport entry and follow-up date. Avoid personal data in this entry. Health records use animal events and never issue prescriptions, release sale restrictions, update stock or certify withdrawal periods.
+The referring workspace keeps its case and assessment. Subsequent owners see only the passport entry and follow-up date. Avoid personal data in this entry. Direct visit recording leaves clinic stock unchanged. New vaccination and treatment entries block animal sales under revision 008. Use the [clinic pharmacy](PHARMACY.md) workflow for simulated inventory issues. No real prescription or withdrawal certification is produced.
 
 Before field use, add verified clinical identities, credential renewal and revocation workflows, appointment availability, audited clinical documents, authorised medication and batch records, reviewed restrictions on affected animals and lots, and local veterinary oversight.

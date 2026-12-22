@@ -66,3 +66,7 @@ See [Livestock](LIVESTOCK.md) for access and manual review. Completion has no HT
 - POST /v1/health accepts apply, refer, withdraw or review with a fresh UUID request_id. Retry an unchanged command with its original key. The response id identifies the application or referral. See OpenAPI for each payload. Only the selected verified account can review a currently shared case.
 
 See [Animal health](HEALTH.md) for credential approval and privacy boundaries.
+
+## Clinic pharmacy
+
+GET /v1/pharmacy returns enabled=false for an owner or buyer without a verified provider credential. Verified providers see their clinic catalogue, batches, active authorisations and dispensing history. POST /v1/pharmacy accepts receive, quarantine, authorise, cancel or dispense. Supply a new UUID request_id per command and reuse it only for an identical retry. See [Clinic pharmacy](PHARMACY.md) for dispensing and hold semantics.
