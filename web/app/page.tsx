@@ -1,4 +1,5 @@
 "use client";
+import Workforce from "./workforce";
 import Accounting from "./accounting";
 import Districts from "./districts";
 import Learning from "./learning";
@@ -185,7 +186,8 @@ export default function Home() {
   if (data.profile && !worker) tabs.push("Livestock");
   const care = data.profile && ["owner", "buyer"].includes(data.profile.role);
   if ((data.manager || worker) && data.profile) tabs.push("Weather");
-  if (data.manager && data.profile) tabs.push("Insights", "Accounting");
+  if (data.manager && data.profile)
+    tabs.push("Insights", "Accounting", "Workforce");
   if (data.profile && !worker) tabs.push("Districts");
   if (care)
     tabs.push(
@@ -345,6 +347,9 @@ export default function Home() {
         )}
         {tab === "Districts" && data.profile && !worker && (
           <Districts api={api} key={data.profile.current + landVersion} />
+        )}
+        {tab === "Workforce" && data.manager && data.profile && (
+          <Workforce api={api} key={data.profile.current + landVersion} />
         )}
         {tab === "Accounting" && data.manager && data.profile && (
           <Accounting api={api} key={data.profile.current + landVersion} />

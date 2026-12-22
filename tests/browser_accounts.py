@@ -467,6 +467,45 @@ def run():
         assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not staff.get_by_role("button", name="Accounting", exact=True).count()
         print("PASS monthly cash, budget, period switching and worker isolation")
+        owner.get_by_role("button", name="Workforce", exact=True).click()
+        owner.get_by_text("Register employee", exact=True).click()
+        for label, value in [
+            ("Staff number", "P-001"),
+            ("Employee name", "Pilot Worker"),
+            ("Job title", "Egg packer"),
+            ("Contract start", "2025-05-01"),
+            ("Base rate (M)", "20"),
+            ("Overtime hourly rate (M)", "30"),
+        ]:
+            owner.get_by_label(label, exact=True).fill(value)
+        owner.get_by_text("Save contract", exact=True).click()
+        owner.get_by_label("Work date", exact=True).fill("2025-05-10")
+        owner.get_by_label("Regular minutes").fill("480")
+        owner.get_by_label("Overtime minutes").fill("90")
+        owner.get_by_text("Save attendance", exact=True).click()
+        owner.get_by_text("Gross M205.00", exact=True).wait_for()
+        owner.get_by_label("Task description").fill("Inspect packing area")
+        owner.get_by_label("Task due").fill("2025-05-11")
+        owner.get_by_text("Assign task", exact=True).click()
+        owner.get_by_text("Complete task", exact=True).click()
+        owner.get_by_text("Tasks · 1 of 1 complete", exact=True).wait_for()
+        owner.get_by_label("I reviewed the hours").check()
+        owner.get_by_text("Issue payslip", exact=True).click()
+        owner.get_by_text("Print payslip", exact=True).wait_for()
+        owner.emulate_media(media="print")
+        assert owner.get_by_text("Gross M205.00", exact=True).is_visible()
+        assert not owner.get_by_text("Register employee", exact=True).is_visible()
+        assert not owner.get_by_text("Inspect packing area", exact=False).is_visible()
+        assert owner.pdf(format="A4").startswith(b"%PDF")
+        owner.emulate_media(media="screen")
+        owner.get_by_label("I paid the full gross amount").check()
+        owner.get_by_text("Post wages to cashbook", exact=True).click()
+        owner.get_by_text("Payment recorded", exact=False).wait_for()
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        owner.get_by_role("button", name="Accounting", exact=True).click()
+        owner.get_by_text("In M0.00 · Out M205.00", exact=True).wait_for()
+        assert not staff.get_by_role("button", name="Workforce", exact=True).count()
+        print("PASS employee, attendance, tasks, printable payslip and wages")
         browser.close()
         print("PASS registration, worker invitation, workspace switching and login")
 

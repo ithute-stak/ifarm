@@ -400,3 +400,18 @@ label + p {
 .weatherDays a {
   color: inherit;
 }
+
+@media print {
+  body:has(.wageSlip) *:not(:has(.wageSlip), .wageSlip, .wageSlip *) {
+    display: none !important;
+  }
+  body:has(.wageSlip) {
+    background: white;
+    color: black;
+  }
+  .wageSlip {
+    padding: 1rem;
+    overflow-wrap: anywhere;
+    break-inside: avoid;
+  }
+}

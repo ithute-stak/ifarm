@@ -27,9 +27,10 @@ from api.weather import router as weather_router
 from api.learning import router as learning_router
 from api.districts import router as districts_router
 from api.accounting import router as accounting_router
+from api.workforce import router as workforce_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.16.0")
+app = FastAPI(title="iFarm Lesotho", version="0.17.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -45,6 +46,7 @@ app.include_router(weather_router)
 app.include_router(learning_router)
 app.include_router(districts_router)
 app.include_router(accounting_router)
+app.include_router(workforce_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -69,6 +71,26 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path.startswith("/v1/workforce"):
+        errors = {
+            "invalid period": "Use the first day of a completed contract month to issue a payslip.",
+            "future attendance": "Attendance cannot be recorded in advance.",
+            "payment date": "Use a date from issue through today.",
+            "contract dates": "Choose a date within the contract.",
+        }
+        if message in errors:
+            return JSONResponse({"detail": errors[message]}, 422)
+        if message in ("locked period", "already posted"):
+            return JSONResponse(
+                {
+                    "detail": "Refresh the employee. Hours changed, pay is zero or the record is already final."
+                },
+                409,
+            )
+        if code == "23505":
+            return JSONResponse(
+                {"detail": "Employee number or pay period already recorded."}, 409
+            )
     if request.url.path.startswith("/v1/accounting"):
         if message == "future cash":
             return JSONResponse({"detail": "Use the budget for future amounts."}, 422)
