@@ -86,3 +86,7 @@ GET /v1/cooperatives returns the directory, the current account's eligible offer
 ## Transport and equipment hire
 
 GET /v1/logistics returns public listings and reserved windows, eligible confirmed purchases and participating bookings. POST /v1/logistics takes a fresh UUID request_id and one of list, unlist, book, accept, cancel, start, return or finish. Keep the same key and payload for retries. Send timestamps with offsets, hourly price in lisente and a sale UUID and destination district for transport. The result id identifies a resource or booking. See [Logistics](LOGISTICS.md).
+
+## Finance pilot
+
+GET /v1/finance returns scoped partner options, requests, reviewer inbox, eligible purchases and local comparison history. POST /v1/finance accepts submit, review, close, withdraw, simulate and reconcile. Monetary inputs are whole lisente. Keep request_id unchanged only for an identical retry. The simulator has no external payment endpoint, credentials or callback handler. See [Finance pilot](FINANCE.md).

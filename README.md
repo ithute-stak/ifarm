@@ -50,6 +50,10 @@ Open **Cooperatives** with a registered owner or buyer account. Farm owners can 
 
 Open **Logistics** to find vehicles or equipment by district, request a time slot and track handovers. Providers need an owner workspace with a farm site. See [Logistics](docs/LOGISTICS.md) for the pilot rules and limitations.
 
+## Farm finance
+
+Open **Finance** to submit a synthetic loan or insurance enquiry or compare simulated payment results for collected orders. See [Finance pilot](docs/FINANCE.md) for reviewer setup and the boundary between simulation and external services.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.
