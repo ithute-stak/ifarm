@@ -1895,6 +1895,74 @@
         "title": "Manual",
         "type": "object"
       },
+      "MarketReport": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "report",
+            "title": "Action",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,4}0*$",
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "code": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "consent": {
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "district": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "District",
+            "type": "string"
+          },
+          "price_minor": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Minor"
+          },
+          "week": {
+            "format": "date",
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "code",
+          "district",
+          "week",
+          "amount",
+          "consent"
+        ],
+        "title": "MarketReport",
+        "type": "object"
+      },
       "Membership": {
         "additionalProperties": false,
         "properties": {
@@ -3176,6 +3244,27 @@
         "title": "WithdrawQuestion",
         "type": "object"
       },
+      "WithdrawReport": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "withdraw",
+            "title": "Action",
+            "type": "string"
+          },
+          "report": {
+            "format": "uuid",
+            "title": "Report",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "report"
+        ],
+        "title": "WithdrawReport",
+        "type": "object"
+      },
       "api__finance__Review": {
         "additionalProperties": false,
         "properties": {
@@ -3505,7 +3594,7 @@
   },
   "info": {
     "title": "iFarm Lesotho",
-    "version": "0.14.0"
+    "version": "0.15.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3925,6 +4014,87 @@
         "summary": "Save",
         "tags": [
           "Cooperatives"
+        ]
+      }
+    },
+    "/v1/districts": {
+      "get": {
+        "operationId": "districts_v1_districts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Districts",
+        "tags": [
+          "Districts"
+        ]
+      },
+      "post": {
+        "operationId": "save_v1_districts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "report": "#/components/schemas/MarketReport",
+                    "withdraw": "#/components/schemas/WithdrawReport"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MarketReport"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WithdrawReport"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save",
+        "tags": [
+          "Districts"
         ]
       }
     },

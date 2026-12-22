@@ -112,6 +112,8 @@ def test_district_review():
         release, day=week, person=observer.get("/v1/workspace").json()["profile"]["id"]
     )
     data = board(observer)["districts"]
+    assert observer.get("/v1/districts").json()["production"][0]["usable"] == 300
+    assert not client("buyer").get("/v1/districts").json()["production"]
     assert data == [
         {
             "district": "Leribe",
@@ -124,6 +126,7 @@ def test_district_review():
         }
     ]
     assert choice(people[0], False, 1).is_success
+    assert not observer.get("/v1/districts").json()["production"]
     assert choice(people[0], True, 0).status_code == 409
     assert not board(observer)["districts"]
     assert choice(people[0], True, 2).is_success
