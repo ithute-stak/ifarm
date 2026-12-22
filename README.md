@@ -2,9 +2,13 @@
 
 A working local pilot for agricultural production and nearby trade, alongside the Research Information Tank (RIT) database design. **Use synthetic data only. No live payments, veterinary treatment or official animal transfers.**
 
+## Phase 20 · Nearby orders across farms
+
+Open **Market** to compare single offers and combined pickup options. Independent sellers can fill one request without joining a cooperative. See [the 15-tray walkthrough](docs/NEARBY.md) for the pickup and reservation rules.
+
 ## Phase 19 · Pilot review
 
-Use **View overview** after sign-in for stock, active orders and crop plans. Find a module in the desktop sidebar or open **Modules** on a phone. When a single nearby seller cannot fill a request, check cooperative offers and review each pickup separately.
+Use **View overview** after sign-in for stock, active orders and crop plans. Find a module in the desktop sidebar or open **Modules** on a phone. Cooperative offers remain available through the separate Cooperatives module.
 
 Read the [18-phase review](docs/REVIEW.md) and [private staging checklist](docs/STAGING.md). Deployment is on hold pending a new VPS.
 

@@ -31,7 +31,7 @@ from api.workforce import router as workforce_router
 from api.machinery import router as machinery_router
 from fastapi.exceptions import RequestValidationError
 
-app = FastAPI(title="iFarm Lesotho", version="0.18.0")
+app = FastAPI(title="iFarm Lesotho", version="0.20.0")
 app.include_router(router)
 app.include_router(land_router)
 app.include_router(production_router)
@@ -73,6 +73,11 @@ async def db_failure(request, exc):
     if denied:
         return JSONResponse({"detail": "Insufficient workspace permissions."}, 403)
     message = getattr(getattr(exc.orig, "diag", None), "message_primary", "")
+    if request.url.path == "/v1/nearby/reserve" and code == "P0001":
+        return JSONResponse(
+            {"detail": "This pickup plan changed or was already submitted. Check Orders and search again."},
+            409,
+        )
     if request.url.path.startswith("/v1/machinery"):
         if message == "machine dates":
             return JSONResponse(
@@ -319,6 +324,11 @@ class Search(Input):
     packs: int = Field(gt=0, le=1000000)
 
 
+class NearbyReservation(Search):
+    token: str = Field(pattern=r"^[0-9a-f]{64}$")
+    request_id: UUID
+
+
 class Hold(Input):
     offer: UUID
     packs: int = Field(gt=0, le=1000000)
@@ -338,6 +348,14 @@ def health():
 @app.get("/v1/workspace")
 def workspace(db: DB):
     data = db.scalar(text("SELECT ifarm.workspace()"))
+    if data["orders"]:
+        receipts = db.scalar(
+            text("SELECT ifarm.nearby_receipts(CAST(:ids AS uuid[]))"),
+            {"ids": [UUID(order["id"]) for order in data["orders"]]},
+        )
+        for order in data["orders"]:
+            if order["id"] in receipts:
+                order["pickup"] = receipts[order["id"]]
     data["profile"] = db.scalar(text("SELECT ifarm.my_profile()"))
     if (data["profile"] or {}).get("role") == "worker":
         data["lots"] = db.scalar(text("SELECT ifarm.worker_stock()"))
@@ -422,6 +440,22 @@ def search(body: Search, db: DB):
         )
         .mappings()
         .all()
+    )
+
+
+@app.post("/v1/nearby/plans")
+def nearby_plans(body: Search, db: DB):
+    return db.scalar(
+        text("SELECT ifarm.nearby_plans(CAST(:data AS jsonb))"),
+        {"data": body.model_dump_json()},
+    )
+
+
+@app.post("/v1/nearby/reserve")
+def nearby_reserve(body: NearbyReservation, db: DB):
+    return db.scalar(
+        text("SELECT ifarm.nearby_reserve(CAST(:data AS jsonb))"),
+        {"data": body.model_dump_json()},
     )
 
 
