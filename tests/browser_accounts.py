@@ -507,6 +507,31 @@ def run():
         assert owner.get_by_label("Sales target").input_value() == ""
         assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
         print("PASS mobile production planner, saved scenario, downside and crop switch")
+        owner.get_by_label("Source scenario").select_option(index=1)
+        for label, value in [
+            ("Business objective", "Five trays weekly"),
+            ("Buyers and delivery plan", "Deliver to a local shop"),
+            ("Use of funds", "Feed and transport"),
+            ("Risks and mitigation", "Keep reserve feed"),
+            ("Farm contribution (M)", "50"),
+        ]:
+            owner.get_by_label(label, exact=True).fill(value)
+        owner.get_by_text("Funding requested M150.00", exact=False).wait_for()
+        owner.get_by_role("button", name="Save business plan").click()
+        owner.get_by_text("Business plan saved.", exact=True).wait_for()
+        owner.get_by_role("button", name="Refresh", exact=True).click()
+        owner.get_by_label("Saved business plans").select_option(index=1)
+        document = owner.locator(".businessPrint")
+        document.get_by_text("Five trays weekly", exact=True).wait_for()
+        document.get_by_text("M150.00", exact=True).wait_for()
+        document.get_by_text("M16.00", exact=True).wait_for()
+        assert owner.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        owner.emulate_media(media="print")
+        assert document.is_visible() and not owner.locator(".banner").first.is_visible()
+        assert not owner.get_by_label("Source scenario").is_visible()
+        assert owner.pdf(format="A4").startswith(b"%PDF-")
+        owner.emulate_media(media="screen")
+        print("PASS mobile business plan, saved funding proposal and isolated PDF print")
         module(owner, "Accounting")
         owner.get_by_label("Reporting month").fill("2025-03")
         owner.get_by_text("Cash profit and loss · 2025-03").wait_for()

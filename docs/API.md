@@ -198,3 +198,7 @@ Owners and managers can use these routes within their active workspace.
 - `POST /v1/planning` accepts the same assumptions plus a UUID `request_id`. The server recalculates the snapshot. Reuse the key only for an identical retry.
 
 See [Production planning](PLANNING.md) for units and examples.
+
+## Business plans
+
+Registered owners and managers can call `GET /v1/planning/business-plans` for the latest 50 workspace snapshots. Use `POST /v1/planning/business-plans` with a saved scenario UUID (`scenario`), a new `request_id` UUID, integer `contribution` in lisente, and four required texts of up to 400 characters each (`objective`, `customers`, `spending`, `risks`). The server derives the request from period cost less contribution and captures the site's recent output. Retry the same payload with the same key to retrieve the original snapshot. A changed payload under the same key returns 409.

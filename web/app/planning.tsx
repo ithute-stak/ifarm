@@ -159,5 +159,127 @@ export default function Planning({api, open}:{
         </details>;
       })}
     </article>
+    <BusinessPlans book={book} api={api}/>
   </fieldset>;
+}
+
+type Proposal = {
+  id:string; date:string; farm:string; site:string; start:string; usable:number|null; recorded_days:number;
+  inputs:Inputs; result:Projection; requested:number;
+  proposal:{objective:string;customers:string;spending:string;risks:string;contribution:number};
+};
+const topics = [
+  ["objective","Business objective"], ["customers","Buyers and delivery plan"],
+  ["spending","Use of funds"], ["risks","Risks and mitigation"],
+] as const;
+
+function BusinessDocument({doc, product:p}:{doc:Proposal; product:Product}) {
+  const {inputs:i,result:r,proposal:b} = doc;
+  const unit = units(p);
+  return <div className="businessPrint">
+    <small>iFarm Lesotho · Planning draft · {doc.date}</small>
+    <h2>{doc.farm} · {i.name}</h2>
+    <p>{doc.site} · {p.name} · {i.days} days · Maloti (LSL)</p>
+    <section>
+      <h3>Business objective</h3>
+      <p>{b.objective}</p>
+      <h3>Buyers and delivery plan</h3>
+      <p>{b.customers}</p>
+    </section>
+    <section>
+      <h3>Recorded production · {doc.start} to {doc.date}</h3>
+      <p>{doc.usable == null ? "No production records for this product at this site during these 28 days." :
+        qty(doc.usable)+" usable "+unit+" across "+doc.recorded_days+" recorded days out of 28."}</p>
+      <h3>Production and sales assumptions</h3>
+      <p>Plan for {qty(r.scale)} {r.basis}{Number(r.scale)===1 || r.basis==="sheep" ? "" : "s"} at {qty(i.gross_yield)} {unit} per {r.basis}.
+        With {qty(i.loss_percent)}% loss, expected usable output is {qty(r.output)} {unit}.
+        Sell {qty(i.target)} {unit} at {cash(i.price)} per {single(p)}. Surplus earns no projected revenue.</p>
+    </section>
+    <section>
+      <h3>Budget and funding proposal</h3>
+      <dl>
+        <dt>Inputs at {cash(i.cost_per_input)} per {r.basis}</dt><dd>{cash(r.variable)}</dd>
+        <dt>Fixed expenses</dt><dd>{cash(i.fixed)}</dd>
+        <dt>Transport</dt><dd>{cash(i.transport)}</dd>
+        <dt>Total period cost</dt><dd>{cash(r.cost)}</dd>
+        <dt>Farm contribution</dt><dd>{cash(b.contribution)}</dd>
+        <dt>Funding requested</dt><dd>{cash(doc.requested)}</dd>
+      </dl>
+      <p><strong>Use of funds</strong> · {b.spending}</p>
+    </section>
+    <section>
+      <h3>Financial projections</h3>
+      <dl>
+        <dt>Sales revenue</dt><dd>{cash(r.revenue)}</dd>
+        <dt>Estimated profit</dt><dd>{cash(r.profit)}</dd>
+        <dt>Break-even per {single(p)}</dt><dd>{cash(r.break_even)}</dd>
+        <dt>Downside profit</dt><dd>{cash(r.downside)}</dd>
+      </dl>
+      <p>With 20% lower output and a 10% lower price, sales reach at most {qty(r.downside_sales)} {unit}. Costs stay unchanged.</p>
+      <p><strong>Risks and mitigation</strong> · {b.risks}</p>
+    </section>
+    <small>Farmer estimates for one period. Sales and funding are unconfirmed. No application has been submitted through this planner.</small>
+  </div>;
+}
+
+function BusinessPlans({book,api}:{book:Book;api:(path:string,body?:object)=>Promise<any>}) {
+  const path = "planning/business-plans";
+  const [docs, list] = useState<Proposal[]>([]);
+  const [current, select] = useState("");
+  const [scenario, choose] = useState("");
+  const [amount, change] = useState("");
+  const [message, tell] = useState("");
+  const [busy, lock] = useState(true);
+  const [key, retry] = useState("");
+  useEffect(()=>{
+    let live=true;
+    api(path).then(rows=>{if(live) list(rows);})
+      .catch(e=>{if(live) tell(String(e));})
+      .finally(()=>{if(live) lock(false);});
+    return ()=>{live=false;};
+  },[]);
+  const plan = book.plans.find(x=>x.id===scenario);
+  const doc = docs.find(x=>x.id===current);
+  const contribution = Math.round(Number(amount)*100);
+  async function save(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const request_id = key || crypto.randomUUID();
+    retry(request_id); lock(true); tell("");
+    try {
+      const saved:Proposal = await api(path,{...Object.fromEntries(new FormData(form)),scenario,contribution,request_id});
+      list(rows=>[saved,...rows.filter(x=>x.id!==saved.id)].slice(0,50));
+      select(saved.id); retry(""); choose(""); change(""); form.reset();
+      tell("Business plan saved.");
+    } catch(e) { tell(String(e)); } finally { lock(false); }
+  }
+  return <article className="businessPlans">
+    <h3>Business plans</h3>
+    <p>Build a one-period proposal from a saved scenario. Only owners and managers in this workspace can open saved plans here.</p>
+    <fieldset disabled={busy}>
+      <form onSubmit={save} onChange={()=>{retry("");tell("");}}>
+        <label>Source scenario<select required value={scenario} onChange={e=>{choose(e.target.value);change("");select("");}}>
+          <option value="">Choose a saved scenario</option>
+          {book.plans.map(x=><option key={x.id} value={x.id}>{x.inputs.name} · {book.sites.find(s=>s.id===x.inputs.site)?.name} · {x.inputs.days} days · {cash(x.result.cost)} · {x.saved.slice(0,16).replace("T"," ")}</option>)}
+        </select></label>
+        {plan && <div key={plan.id}>
+          {topics.map(([name,label])=><label key={name}>{label}<textarea required maxLength={400} name={name} rows={3}/></label>)}
+          <label>Farm contribution (M)<input type="number" required min="0" max={plan.result.cost/100} step="0.01"
+            value={amount} onChange={e=>change(e.target.value)}/></label>
+          <p>Total cost {cash(plan.result.cost)}. {amount && (contribution>=0 && contribution<=plan.result.cost ?
+            "Funding requested "+cash(plan.result.cost-contribution) : "Enter a contribution between zero and the total cost.")}</p>
+          <button>Save business plan</button>
+        </div>}
+      </form>
+      <p role="status">{busy ? "Updating business plans…" : message}</p>
+      {!!docs.length && <label>Saved business plans (latest 50)<select value={current} onChange={e=>{select(e.target.value);tell("");}}>
+        <option value="">Choose a plan to review</option>
+        {docs.map(d=><option key={d.id} value={d.id}>{d.date} · {d.inputs.name} · {d.site} · {cash(d.requested)} · {d.id.slice(0,6)}</option>)}
+      </select></label>}
+    </fieldset>
+    {doc && <>
+      <button type="button" onClick={()=>window.print()}>Print or save as PDF</button>
+      <BusinessDocument doc={doc} product={book.products.find(x=>x.code===doc.inputs.code)!}/>
+    </>}
+  </article>;
 }
