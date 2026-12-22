@@ -34,6 +34,10 @@ Open **Animal health** as a farmer owner or buyer to find a provider by district
 
 A verified provider can open **Animal health → Stock by batch** to receive fictional products, quarantine a batch and authorise stock for an active referral. See [Clinic pharmacy](docs/PHARMACY.md) for the training workflow and livestock holds.
 
+## Research and forecasts
+
+Open **Insights** as a registered farmer owner or manager to compare four weeks of usable output, see seven-day egg and milk estimates, and review crop plans. District sharing is off by default. See [Research Information Tank](docs/INSIGHTS.md) for participation, coverage and review.
+
 ## Optional seeded demonstration
 
 Run `docker compose run --rm --no-deps -e IFARM_DEMO=1 migrate python -m api.demo` to create two eight-hour passes on a disposable installation. Use Demo pass in two separate tabs.
